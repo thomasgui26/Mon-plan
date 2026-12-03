@@ -1,0 +1,55 @@
+name: Synchro Garmin
+
+on:
+  schedule:
+    # toutes les 3 heures de 5 h à 23 h (heure de Paris en hiver)
+    - cron: '17 4-22/3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: garmin-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TZ: Europe/Paris
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reprendre le fichier précédent
+        run: |
+          mkdir -p prev out
+          if git ls-remote --exit-code --heads origin garmin-data > /dev/null 2>&1; then
+            git fetch --depth=1 origin garmin-data
+            git show FETCH_HEAD:garmin.enc > prev/garmin.enc || rm -f prev/garmin.enc
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Récupérer les données Garmin et les chiffrer
+        env:
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
+          SYNC_PASSWORD: ${{ secrets.SYNC_PASSWORD }}
+          SYNC_SINCE: ${{ vars.SYNC_SINCE }}
+        run: node scripts/garmin_sync.mjs
+
+      - name: Publier le fichier chiffré (branche garmin-data)
+        if: ${{ hashFiles('out/garmin.enc') != '' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          git init -q -b garmin-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add garmin.enc
+          git commit -q -m "Données Garmin chiffrées"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" garmin-data
