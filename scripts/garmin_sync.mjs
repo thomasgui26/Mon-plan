@@ -49,10 +49,11 @@ async function encryptObj(obj, pass, salt) {
 let TOKEN = '';
 async function getToken() {
   const r = await fetch(`${BASE}/personalapitoken-service/personal-api/personal-api-key/token`, {
-    method: 'POST', headers: { Authorization: `ApiKey ${KEY}`, Accept: 'application/json' },
+    method: 'POST', headers: { Authorization: `ApiKey ${KEY}` },
   });
   const txt = await r.text();
-  if (!r.ok) fail(`Garmin refuse la clé (HTTP ${r.status}). Vérifiez le secret GARMIN_API_KEY : clé copiée en entier, non supprimée, non expirée.`);
+  if (r.status === 401 || r.status === 403) fail(`Garmin refuse la clé (HTTP ${r.status}). Vérifiez le secret GARMIN_API_KEY : clé copiée en entier, non supprimée, non expirée.`);
+  if (!r.ok) fail(`Demande de jeton refusée (HTTP ${r.status}, ${r.headers.get('content-type') || 'sans type'}) : ${txt.slice(0, 160).replace(/\s+/g, ' ')}`);
   let j = null;
   try { j = JSON.parse(txt); } catch { /* jeton en texte brut */ }
   const t = j ? (j.access_token || j.accessToken || j.token || (j.data && (j.data.access_token || j.data.accessToken))) : txt.trim();
@@ -64,10 +65,10 @@ async function api(p, params = {}) {
   const u = new URL(BASE + p);
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') u.searchParams.set(k, String(v));
   for (let a = 0; a < 4; a++) {
-    const r = await fetch(u, { headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/json' } });
+    const r = await fetch(u, { headers: { Authorization: `Bearer ${TOKEN}` } });
     if (r.status === 429 || r.status >= 500) { await sleep(3000 * (a + 1)); continue; }
     if (r.status === 204) return null;
-    if (!r.ok) throw new Error(`${p} : HTTP ${r.status}`);
+    if (!r.ok) throw new Error(`${p} : HTTP ${r.status} ${(await r.text()).slice(0, 120).replace(/\s+/g, ' ')}`);
     const t = await r.text();
     return t ? JSON.parse(t) : null;
   }
