@@ -181,6 +181,29 @@ ol.steps li{margin:6px 0}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:#b3361f;color:#fff}
 .drop{outline:4px dashed var(--track);outline-offset:-10px}
+.real{margin-top:14px;border:1.5px solid var(--ok);border-radius:12px;padding:10px 14px}
+.real .rh{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;align-items:baseline}
+.real .rh b{color:#0b7a68;font-size:14px}
+.real .rh span{font-size:14px;color:var(--bibmute)}
+.rf{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:4px}
+.rf div{display:flex;flex-direction:column}
+.rf span{font-size:13px;color:var(--bibmute)}
+.rf b{font:700 24px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+.real p{margin:6px 0 0;font-size:14px;color:var(--bibmute)}
+.gok{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:9px 16px;border-radius:12px;background:var(--ok);color:#fff;font-weight:600}
+.gok svg{width:18px;height:18px;flex:none}
+.xact{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:14px;margin-top:10px}
+.xact div{display:flex;flex-direction:column;flex:1}
+.xact .small{margin:0}
+.tagx{font-size:13px;color:var(--mute);white-space:nowrap}
+.mini small{display:block;font-size:13px;color:var(--mute)}
+.mini .hot{background:#fde7cf}
+@media(prefers-color-scheme:dark){.mini .hot{background:#4a2d12}}
+.col{position:relative}
+.rl{position:absolute;left:-2px;right:-2px;height:3px;border-radius:2px;background:var(--ink)}
+.rlk{display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--ink)}
+form.fld{max-width:340px}
+.gadv summary{padding:10px 0;font-size:15px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -565,6 +588,101 @@ var P = (function(){
   let plan = LS.get('mp.plan');
   if (!plan || plan.src !== 'file' || !Array.isArray(plan.sessions)) plan = demoPlan();
   let done = LS.get('mp.done') || {};
+
+  // ---------- Garmin : fichier chiffré produit par la tâche GitHub, déchiffré et gardé sur l'appareil ----------
+  let G = LS.get('mp.garmin');
+  let GK = LS.get('mp.gkey');
+  let actBy = {}, extraBy = {}, actsByDay = {}, gBusy = false;
+  const ghUrl = () => { const m = location.hostname.match(/^([^.]+)\.github\.io$/), repo = location.pathname.split('/').filter(Boolean)[0]; return m && repo ? `https://raw.githubusercontent.com/${m[1]}/${repo}/garmin-data/garmin.enc` : ''; };
+  const gUrl = () => (GK && GK.url) || LS.get('mp.gurl') || ghUrl();
+  const b64u = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const u8b64 = (u) => btoa(String.fromCharCode.apply(null, new Uint8Array(u)));
+  async function gDerive(pass, salt, iter) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64u(salt), iterations: iter || 310000 }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+  }
+  async function gFetch() {
+    const u = gUrl();
+    if (!u) throw new Error('Adresse du fichier Garmin inconnue : indiquez-la dans Fichier.');
+    let r;
+    try { r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); } catch (e) { throw new Error('Pas de connexion : données Garmin non actualisées.'); }
+    if (r.status === 404) throw new Error('Pas encore de données : la synchro GitHub n\u2019a pas encore tourné.');
+    if (!r.ok) throw new Error('Fichier Garmin injoignable (HTTP ' + r.status + ').');
+    return r.json();
+  }
+  async function gOpen(file, key) { const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u(file.iv) }, key, b64u(file.ct)); return JSON.parse(new TextDecoder().decode(pt)); }
+  function gStore(data) {
+    G = { acts: Array.isArray(data.acts) ? data.acts : [], days: data.days || {}, updated: data.updated, fetched: Date.now(), warn: data.warn || [] };
+    if (!LS.set('mp.garmin', G)) toast('Stockage plein : données Garmin gardées pour cette session seulement.', 1);
+    gMatch();
+  }
+  async function gConnect(pass) {
+    const file = await gFetch();
+    const key = await gDerive(pass, file.salt, file.iter);
+    let data;
+    try { data = await gOpen(file, key); } catch (e) { throw new Error('Mot de passe incorrect.'); }
+    GK = { salt: file.salt, iter: file.iter, key: u8b64(await crypto.subtle.exportKey('raw', key)), url: gUrl() };
+    LS.set('mp.gkey', GK);
+    gStore(data);
+  }
+  async function gSync(manual) {
+    if (!GK || GK.stale || gBusy) return;
+    gBusy = true;
+    try {
+      const file = await gFetch();
+      if (file.salt !== GK.salt) { GK.stale = true; LS.set('mp.gkey', GK); render(); if (manual) toast('Le mot de passe de synchronisation a changé : ressaisissez-le.', 1); return; }
+      const key = await crypto.subtle.importKey('raw', b64u(GK.key), 'AES-GCM', false, ['decrypt']);
+      gStore(await gOpen(file, key));
+      render();
+      if (manual) toast('Garmin à jour : ' + plural(G.acts.length, 'activité') + '.');
+    } catch (e) { if (manual) toast(e.message || 'Synchro Garmin impossible.', 1); }
+    finally { gBusy = false; }
+  }
+  const gDue = () => GK && !GK.stale && (!G || Date.now() - (G.fetched || 0) > 15 * 60e3);
+  const GT = (t) => (/run|trail|track|treadmill|jog|ultra|obstacle/.test(t) ? 'run' : /cycl|bik|ride|spin/.test(t) ? 'bike' : /walk|hik|mountaineer/.test(t) ? 'walk' : /swim/.test(t) ? 'swim' : /strength|fitness_equipment|hiit|cardio|yoga|pilates|mobility|breath|training|climb|boulder/.test(t) ? 'str' : 'oth');
+  const FITS = { run: ['easy', 'qual', 'long', 'race'], walk: ['easy', 'qual', 'long', 'race', 'cross'], bike: ['cross'], swim: ['cross'], str: ['str'], oth: ['oth', 'cross', 'str'] };
+  function gMatch() {
+    actBy = {}; extraBy = {}; actsByDay = {};
+    if (!G || !G.acts) return;
+    G.acts.forEach((a) => { const d = String(a.s || '').slice(0, 10); if (/^\d{4}-\d\d-\d\d$/.test(d)) (actsByDay[d] = actsByDay[d] || []).push(a); });
+    Object.keys(actsByDay).forEach((d) => {
+      const day = (byD[d] || []).filter((s) => s.cat !== 'rest');
+      actsByDay[d].forEach((a) => {
+        const ok = FITS[GT(String(a.t || ''))] || [];
+        let best = null, bs = Infinity;
+        day.forEach((s) => { if (actBy[s.id] || !ok.includes(s.cat)) return; const sc = s.dur != null && a.dur ? Math.abs(a.dur / 60 - s.dur) : 30; if (sc < bs) { bs = sc; best = s; } });
+        if (best) actBy[best.id] = a; else (extraBy[d] = extraBy[d] || []).push(a);
+      });
+    });
+  }
+  const isDone = (s) => !!(done[s.id] || actBy[s.id]);
+  const TEL = { RECOVERY: 'récupération', AEROBIC_BASE: 'base aérobie', BASE: 'base', TEMPO: 'tempo', LACTATE_THRESHOLD: 'seuil', THRESHOLD: 'seuil', VO2MAX: 'VO2max', ANAEROBIC_CAPACITY: 'capacité anaérobie', SPRINT: 'sprint' };
+  function pace(a) {
+    const km = (a.dist || 0) / 1000, sec = a.mov || a.dur;
+    if (!km || !sec) return '';
+    if (GT(String(a.t || '')) === 'bike') return (km / (sec / 3600)).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' km/h';
+    const t = Math.round(sec / km);
+    return `${Math.floor(t / 60)}'${pad(t % 60)}/km`;
+  }
+  function realFigs(a) {
+    const f = [];
+    if (a.dur) f.push(['Durée', fDur(a.dur / 60)]);
+    if (a.dist >= 100) f.push(['Distance', fKm(a.dist / 1000)]);
+    if (a.up >= 5) f.push(['D+', Math.round(a.up) + ' m']);
+    const p = a.dist >= 300 ? pace(a) : '';
+    if (p) f.push([GT(String(a.t || '')) === 'bike' ? 'Vitesse' : 'Allure', p]);
+    if (a.hr) f.push(['FC moy.', Math.round(a.hr) + ' bpm']);
+    return f;
+  }
+  function realBlock(s, a) {
+    const f = realFigs(a), dm = s.dur != null && a.dur ? Math.round(a.dur / 60 - s.dur) : null;
+    const hh = /\d\d:\d\d/.test(String(a.s).slice(11, 16)) ? String(a.s).slice(11, 16).replace(':', ' h ') : '';
+    const te = a.te ? `Effet d\u2019entraînement aérobie ${String(a.te).replace('.', ',')}${a.teL && TEL[a.teL] ? ', ' + TEL[a.teL] : ''}.` : '';
+    return `<div class="real"><div class="rh"><b>Réalisé avec Garmin</b><span>${esc(a.n || 'Activité')}${hh ? ', ' + esc(hh) : ''}</span></div>
+      <div class="rf">${f.map((x) => `<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')}</div>
+      ${dm != null && Math.abs(dm) >= 5 ? `<p>${dm > 0 ? 'Plus long' : 'Plus court'} que prévu de ${fDur(Math.abs(dm))}.</p>` : ''}${te ? `<p>${te}</p>` : ''}</div>`;
+  }
+  const extraCard = (a) => `<article class="xact">${dotS('oth')}<div><b>${esc(a.n || 'Activité')}</b><span class="small">${esc(realFigs(a).map((x) => x[1]).join(', '))}</span></div><span class="tagx">Hors plan</span></article>`;
   let sel = TODAY, S = [], byD = {}, weeks = [], openId = null;
 
   function resolve() {
@@ -581,11 +699,12 @@ var P = (function(){
     byD = {};
     arr.forEach((s) => { (byD[s.d] = byD[s.d] || []).push(s); s.k = byD[s.d].length - 1; s.id = s.d + '|' + s.k + '|' + P.norm(s.title).slice(0, 24); });
     S = arr; weeks = [];
-    if (!S.length) return;
+    if (!S.length) { gMatch(); return; }
     const m0 = P.monday(S[0].d), m1 = P.monday(S[S.length - 1].d);
     for (let m = m0, n = 1; m <= m1 && n <= 400; m = P.addD(m, 7), n++) weeks.push({ m, n, s: [] });
     S.forEach((s) => { const w = weeks[wIdx(s.d)]; if (w) w.s.push(s); });
     weeks.forEach((w) => { const c = {}; w.s.forEach((s) => { if (s.phase) c[s.phase] = (c[s.phase] || 0) + 1; }); w.ph = Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ''; });
+    gMatch();
   }
   const wIdx = (d) => (weeks.length ? Math.round((P.toU(P.monday(d)) - P.toU(weeks[0].m)) / 6048e5) : -1);
   const work = (l) => l.filter((s) => s.cat !== 'rest');
@@ -604,16 +723,17 @@ var P = (function(){
     if (s.dur != null) f.push(['Durée', fDur(s.dur)]); else if (s.durT) f.push(['Durée', s.durT, 1]);
     if (s.dist != null) f.push(['Distance', fKm(s.dist)]); else if (s.distT) f.push(['Distance', s.distT, 1]);
     if (s.int) f.push(['Intensité', s.int, s.int.length > 8 ? 1 : 0]);
-    const isD = !!done[s.id];
+    const ga = actBy[s.id], isD = isDone(s);
     const ex = s.ex && s.ex.length ? `<div class="ex"><table><thead><tr><th>Exercice</th><th>Séries</th><th>Rép.</th><th>Charge</th>${s.ex.some((e) => e.rs) ? '<th>Récup</th>' : ''}</tr></thead><tbody>${s.ex.map((e) => `<tr><td>${esc(e.n)}${e.no ? `<span class="nb">${esc(e.no)}</span>` : ''}</td><td class="n">${esc(e.s)}</td><td class="n">${esc(e.r)}</td><td class="n">${esc(e.l)}</td>${s.ex.some((x) => x.rs) ? `<td class="n">${esc(e.rs)}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '';
     return `<article class="bib">${PINS}
       <div class="bt"><span>${esc(label)}</span>${chip(s)}</div>
       <h2>${esc(s.title)}</h2>
       ${f.length ? `<div class="figs">${f.map((x) => `<div class="fig${x[2] ? ' txt' : ''}"><div class="l">${x[0]}</div><div class="v">${esc(x[1])}</div></div>`).join('')}</div>` : ''}
+      ${ga ? realBlock(s, ga) : ''}
       ${s.det ? `<p class="det">${esc(s.det)}</p>` : ''}${ex}
       ${s.notes ? `<div class="note"><b>Note</b>${esc(s.notes)}</div>` : ''}
       ${s.x && s.x.length ? `<dl class="xtra">${s.x.map((p) => `<dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd>`).join('')}</dl>` : ''}
-      ${s.cat !== 'rest' ? `<div class="bf"><button class="btn ${isD ? 'done' : 'pri'}" data-done="${esc(s.id)}" aria-pressed="${isD}">${isD ? CHECK + 'Séance faite' : 'Marquer comme faite'}</button>${s.phase ? `<span class="ph1">Phase ${esc(s.phase)}</span>` : ''}</div>` : ''}
+      ${s.cat !== 'rest' ? `<div class="bf">${ga ? `<span class="gok">${CHECK}Faite, enregistrée par Garmin</span>` : `<button class="btn ${isD ? 'done' : 'pri'}" data-done="${esc(s.id)}" aria-pressed="${isD}">${isD ? CHECK + 'Séance faite' : 'Marquer comme faite'}</button>`}${s.phase ? `<span class="ph1">Phase ${esc(s.phase)}</span>` : ''}</div>` : ''}
     </article>`;
   }
   function restBib(d) {
@@ -625,7 +745,7 @@ var P = (function(){
     return `<article class="bib">${PINS}<div class="bt"><span>${d === TODAY ? 'Aujourd\u2019hui' : 'Ce jour-là'}</span><span class="chip">${dotS('rest')}Repos</span></div><h2>Repos</h2><p class="det">${msg}</p>${nx ? `<div class="bf"><button class="btn pri" data-go="${nx.d}">Prochaine séance : ${esc(fLongL(nx.d))}, ${esc(nx.title)}</button></div>` : ''}</article>`;
   }
   function row(s) {
-    const isD = !!done[s.id], m = meta(s);
+    const ga = actBy[s.id], isD = isDone(s), m = ga ? 'Réalisé : ' + realFigs(ga).slice(0, 3).map((x) => x[1]).join(', ') : meta(s);
     return `<li><button class="row${s.d < TODAY ? ' past' : ''}" data-open="${esc(s.id)}"><span class="dt"><span class="a">${esc(fWd(s.d))}</span><span class="n">${+s.d.slice(8)}</span><span class="a">${esc(fMon(s.d))}</span></span><span class="rb"><span class="rc">${dotS(s.cat)}${esc(s.type || CAT[s.cat][0])}</span><span class="rt">${esc(s.title)}</span>${m ? `<span class="rm">${esc(m)}</span>` : ''}</span>${isD ? `<span class="ok" title="Faite">${CHECK}</span>` : '<span></span>'}</button></li>`;
   }
   const bar = () => `<div class="bar"><span class="app">${LOGO}Mon plan</span><button class="src" data-v="fichier">${plan.src === 'demo' ? 'Plan d\u2019exemple' : esc(plan.name)}</button></div>`;
@@ -648,10 +768,16 @@ var P = (function(){
     const bibs = l.length ? l.map((s, i) => bib(s, lbl + (l.length > 1 ? ` (${i + 1} sur ${l.length})` : ''))).join('') : restBib(sel);
     const next = S.filter((s) => s.d > sel).slice(0, 5);
     const ws = inP ? work(weeks[wi].s) : [];
-    const wm = sum(ws, 'dur'), wk = sum(ws, 'dist'), wd = ws.filter((s) => done[s.id]).length;
-    main.innerHTML = `<div class="in lift-main"><div class="grid2"><div>${bibs}${demoNote()}</div>
-      <aside><h3>${sel >= P.monday(TODAY) && sel <= P.addD(P.monday(TODAY), 6) ? 'Cette semaine' : 'Semaine affichée'}</h3>
-      ${inP ? `<dl class="mini"><div><dt>Séances</dt><dd>${ws.length}</dd></div>${wm ? `<div><dt>Durée</dt><dd>${fDur(wm)}</dd></div>` : ''}${wk ? `<div><dt>Distance</dt><dd>${fKm(wk)}</dd></div>` : ''}<div><dt>Faites</dt><dd>${wd} sur ${ws.length}</dd></div></dl>` : '<p class="empty">Hors du plan.</p>'}
+    const wm = sum(ws, 'dur'), wk = sum(ws, 'dist'), wd = ws.filter(isDone).length;
+    const wa = G ? Object.keys(actsByDay).filter((d) => d >= m && d <= P.addD(m, 6)).reduce((acc, d) => acc.concat(actsByDay[d]), []) : [];
+    const ra = wa.reduce((x, a) => x + (a.dur || 0), 0) / 60, rk = wa.reduce((x, a) => x + (a.dist || 0), 0) / 1000;
+    const hd0 = G && G.days ? G.days[sel] : null;
+    const tired = hd0 && ((hd0.rhr && hd0.rhr7 && hd0.rhr >= hd0.rhr7 + 5) || (hd0.sleepS && hd0.sleepS < 6 * 3600));
+    const morning = hd0 && (hd0.rhr || hd0.sleepS || hd0.hrv) ? `<h3>${sel === TODAY ? 'Ce matin' : 'Forme du jour'}</h3><dl class="mini">${hd0.rhr ? `<div class="${hd0.rhr7 && hd0.rhr >= hd0.rhr7 + 5 ? 'hot' : ''}"><dt>FC de repos</dt><dd>${esc(hd0.rhr)} bpm</dd>${hd0.rhr7 ? `<small>moy. 7 j : ${esc(hd0.rhr7)}</small>` : ''}</div>` : ''}${hd0.sleepS ? `<div class="${hd0.sleepS < 6 * 3600 ? 'hot' : ''}"><dt>Sommeil</dt><dd>${fDur(hd0.sleepS / 60)}</dd>${hd0.sleepScore ? `<small>score ${esc(hd0.sleepScore)}</small>` : ''}</div>` : ''}${hd0.hrv ? `<div><dt>VFC nuit</dt><dd>${esc(hd0.hrv)} ms</dd>${hd0.hrvWeek ? `<small>moy. 7 j : ${esc(hd0.hrvWeek)}</small>` : ''}</div>` : ''}</dl>${tired ? '<p class="small warn">Signal de fatigue (FC de repos haute ou nuit courte) : pensez à adapter la séance.</p>' : ''}` : '';
+    const xs = extraBy[sel] || [];
+    main.innerHTML = `<div class="in lift-main"><div class="grid2"><div>${bibs}${xs.length ? xs.map(extraCard).join('') : ''}${demoNote()}</div>
+      <aside>${morning}<h3>${sel >= P.monday(TODAY) && sel <= P.addD(P.monday(TODAY), 6) ? 'Cette semaine' : 'Semaine affichée'}</h3>
+      ${inP ? `<dl class="mini"><div><dt>Séances</dt><dd>${ws.length}</dd></div>${wm ? `<div><dt>Durée</dt><dd>${fDur(wm)}</dd></div>` : ''}${wk ? `<div><dt>Distance</dt><dd>${fKm(wk)}</dd></div>` : ''}<div><dt>Faites</dt><dd>${wd} sur ${ws.length}</dd></div>${wa.length ? `<div><dt>Réalisé</dt><dd>${fDur(ra)}</dd>${rk ? `<small>${fKm(rk)}</small>` : ''}</div>` : ''}</dl>` : '<p class="empty">Hors du plan.</p>'}
       <h3>Ensuite</h3><ul class="list">${next.map(row).join('') || '<li class="empty">Plus aucune séance prévue.</li>'}</ul>
       ${next.length ? '<button class="btn ghost" data-v="a-venir">Voir tout le programme à venir</button>' : ''}</aside></div></div>`;
   }
@@ -669,7 +795,7 @@ var P = (function(){
     if (!S.length) { hd.innerHTML = `<div class="in">${bar()}<h1>Plan complet</h1></div>`; main.innerHTML = `<div class="in"><p class="empty" style="margin-top:24px">Aucune séance à afficher.</p></div>`; return; }
     const first = S[0].d, last = S[S.length - 1].d, W = work(S);
     hd.innerHTML = `<div class="in">${bar()}<h1>Plan complet</h1><div class="sub"><span>Du ${esc(fShort(first))} ${first.slice(0, 4) !== last.slice(0, 4) ? first.slice(0, 4) + ' ' : ''}au ${esc(fShort(last))} ${last.slice(0, 4)}, ${plural(weeks.length, 'semaine')}</span></div></div>`;
-    const due = W.filter((s) => s.d <= TODAY), dn = W.filter((s) => done[s.id]).length, m = sum(W, 'dur'), k = sum(W, 'dist');
+    const due = W.filter((s) => s.d <= TODAY), dn = W.filter(isDone).length, m = sum(W, 'dur'), k = sum(W, 'dist');
     const t0 = P.toU(first), t1 = P.toU(last), all = Math.round((t1 - t0) / 864e5) + 1, dayN = Math.round((P.toU(TODAY) - t0) / 864e5) + 1;
     const pct = Math.max(0, Math.min(100, (dayN - 0.5) / all * 100));
     const pl = dayN < 1 ? `Départ dans ${plural(1 - dayN, 'jour')}` : dayN > all ? 'Plan terminé' : `Jour ${dayN} sur ${all}`;
@@ -677,7 +803,10 @@ var P = (function(){
     const val = (s) => (s.cat === 'rest' ? 0 : useM ? s.dur || 0 : useK ? s.dist || 0 : 1);
     const ci = wIdx(TODAY), order = ['easy', 'long', 'qual', 'race', 'str', 'cross', 'oth'];
     const data = weeks.map((w) => { const by = {}; w.s.forEach((s) => { const v = val(s); if (v) by[s.cat] = (by[s.cat] || 0) + v; }); return { by, t: Object.values(by).reduce((a, b) => a + b, 0) }; });
-    const mx = Math.max(1, ...data.map((d) => d.t)), many = weeks.length > 16;
+    const real = weeks.map(() => 0);
+    if (G) Object.keys(actsByDay).forEach((d) => { const i = wIdx(d); if (i >= 0 && i < weeks.length) actsByDay[d].forEach((a) => { real[i] += useM ? (a.dur || 0) / 60 : useK ? (a.dist || 0) / 1000 : 1; }); });
+    const hasReal = real.some((x) => x > 0);
+    const mx = Math.max(1, ...data.map((d) => d.t), ...real), many = weeks.length > 16;
     const fv = (t) => (useM ? fDurC(t) : useK ? String(Math.round(t)) : String(t));
     const phs = []; weeks.forEach((w) => { const p = phs[phs.length - 1]; if (p && p.ph === w.ph) p.k++; else phs.push({ ph: w.ph, k: 1 }); });
     const cats = {}; W.forEach((s) => { cats[s.cat] = (cats[s.cat] || 0) + 1; });
@@ -686,11 +815,11 @@ var P = (function(){
       <div class="prog"><div class="pl"><span>Départ<b>${esc(fShort(first))}</b></span><span class="c">${pl}</span><span>Arrivée<b>${esc(fShort(last))}</b></span></div><div class="pt"><i style="width:${pct.toFixed(1)}%"></i>${dayN >= 1 && dayN <= all ? `<b style="left:${pct.toFixed(1)}%"></b>` : ''}</div></div>
       <h3>${useM ? 'Heures par semaine' : useK ? 'Kilomètres par semaine' : 'Séances par semaine'}</h3>
       <div class="chart"><div class="cw" style="--n:${weeks.length}">
-        <div class="cols">${data.map((d, i) => `<div class="col${i === ci ? ' cur' : ''}" title="Semaine ${i + 1} : ${esc(fv(d.t))}"><span class="v">${(!many || i === ci) && d.t ? esc(fv(d.t)) : ''}</span><span class="stk" style="height:${Math.round(d.t / mx * 160)}px">${order.filter((c) => d.by[c]).map((c) => `<i style="--c:var(${CAT[c][1]});height:${(d.by[c] / d.t * 100).toFixed(2)}%"></i>`).join('')}</span></div>`).join('')}</div>
+        <div class="cols">${data.map((d, i) => `<div class="col${i === ci ? ' cur' : ''}" title="Semaine ${i + 1} : ${esc(fv(d.t))}"><span class="v">${(!many || i === ci) && d.t ? esc(fv(d.t)) : ''}</span><span class="stk" style="height:${Math.round(d.t / mx * 160)}px">${order.filter((c) => d.by[c]).map((c) => `<i style="--c:var(${CAT[c][1]});height:${(d.by[c] / d.t * 100).toFixed(2)}%"></i>`).join('')}</span>${real[i] ? `<b class="rl" style="bottom:${Math.round(real[i] / mx * 160)}px" title="Réalisé : ${esc(fv(real[i]))}"></b>` : ''}</div>`).join('')}</div>
         <div class="xl">${weeks.map((w, i) => `<span class="${i === ci ? 'cur' : ''}">${many && i % 2 && i !== ci ? '' : 'S' + w.n}</span>`).join('')}</div>
         ${phs.some((p) => p.ph) ? `<div class="phs">${phs.map((p) => `<span style="flex-grow:${p.k}" title="${esc(p.ph)}">${esc(p.ph)}</span>`).join('')}</div>` : ''}
       </div></div>
-      <ul class="leg">${Object.keys(CAT).filter((c) => cats[c]).map((c) => `<li>${dotS(c)}${CAT[c][0]} (${cats[c]})</li>`).join('')}</ul>
+      <ul class="leg">${Object.keys(CAT).filter((c) => cats[c]).map((c) => `<li>${dotS(c)}${CAT[c][0]} (${cats[c]})</li>`).join('')}${hasReal ? '<li><span class="rlk"></span>Réalisé (Garmin)</li>' : ''}</ul>
       <h3>Toutes les semaines</h3>
       ${weeks.map((w, i) => `<details${i === ci ? ' open' : ''}><summary><span class="st">Semaine ${w.n}${w.ph ? ', ' + esc(w.ph) : ''}${i === ci ? ' (en cours)' : ''}<small>${esc(rng(w.m))}, ${tot(w.s)}</small></span></summary><ul class="list">${w.s.map(row).join('') || '<li class="empty">Semaine sans séance.</li>'}</ul></details>`).join('')}
     </div>`;
@@ -710,12 +839,23 @@ var P = (function(){
       <section class="pan"><h3>Votre plan</h3>${src}
         <div class="bf"><label class="btn red" for="fi">${isF ? 'Importer une nouvelle version' : 'Importer un fichier Excel'}</label>${isF ? '<button class="btn" id="reset">Revenir à l\u2019exemple</button>' : ''}</div>
         <p class="small">Excel (.xlsx, .xls), Numbers, OpenDocument ou CSV. Le fichier est lu sur cet appareil et n'est envoyé nulle part. Les séances cochées restent cochées quand vous réimportez une version modifiée.</p></section>
+      <section class="pan"><h3>Garmin</h3>${gPanel()}</section>
       ${st}${rep}
       <section class="pan"><h3>Format attendu</h3><p>Une ligne par séance, avec une ligne d'en-têtes. Seule la date est indispensable, l'ordre et les noms exacts des colonnes sont libres.</p>
         <dl class="cl"><dt>Date</dt><dd>03/12/2026 ou date Excel</dd><dt>Séance</dt><dd>VMA 8 × 400 m</dd><dt>Type</dt><dd>Endurance, Fractionné, Seuil, Sortie longue, Renfo, Vélo, Repos…</dd><dt>Durée</dt><dd>55, 1h30 ou 1:30</dd><dt>Distance</dt><dd>10 (km)</dd><dt>Intensité</dt><dd>Allure, zone, % VMA</dd><dt>Détails, Notes</dt><dd>Texte libre, retours à la ligne conservés</dd><dt>Semaine, Phase</dt><dd>Pour regrouper le plan</dd></dl>
         <p class="small">Aussi reconnus : une grille avec une ligne par semaine et une colonne par jour (Lundi … Dimanche), des colonnes Semaine + Jour sans dates, et un tableau de musculation (Exercice, Séries, Répétitions, Charge). Les autres colonnes s'affichent dans le détail.</p></section>
       <section class="pan"><h3>Installer sur l'iPhone</h3><ol class="steps"><li>Ouvrez l'adresse de l'application dans Safari.</li><li>Touchez le bouton Partager, puis « Sur l'écran d'accueil » et « Ajouter ».</li><li>Lancez Mon plan depuis son icône, puis importez votre Excel ici (Fichiers, iCloud Drive, OneDrive…).</li></ol><p class="small">L'app installée garde ses propres données : faites l'import depuis l'icône, pas depuis Safari.</p></section>
     </div></div>`;
+  }
+
+  function gPanel() {
+    const fmt = (t) => { try { return DF({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); } catch (e) { return ''; } };
+    if (GK && !GK.stale && G) return `<p>${plural(G.acts.length, 'activité')} sur ce téléphone. Dernière synchro GitHub : ${esc(fmt(G.updated))}.</p>${(G.warn || []).map((w) => `<p class="small warn">${esc(w)}</p>`).join('')}
+      <div class="bf"><button class="btn red" id="gsync">Actualiser</button><button class="btn" id="gforget">Déconnecter</button></div>
+      <p class="small">Une séance se coche toute seule quand une activité Garmin du même jour lui correspond. Les données déchiffrées restent sur cet appareil.</p>`;
+    return `<p>${GK && GK.stale ? 'Le mot de passe de synchronisation a changé : ressaisissez-le.' : 'Entrez le mot de passe de synchronisation, celui du secret SYNC_PASSWORD de votre dépôt GitHub. Il est demandé une seule fois.'}</p>
+      <form id="gform" class="fld"><label for="gpw">Mot de passe</label><input type="password" id="gpw" autocomplete="current-password" required><button class="btn red" type="submit" id="gsub">Se connecter</button></form>
+      <details class="gadv"><summary>Adresse du fichier chiffré</summary><div class="fld" style="max-width:none"><input id="gurl" type="url" inputmode="url" value="${esc(gUrl())}" placeholder="https://raw.githubusercontent.com/…/garmin.enc"></div></details>`;
   }
 
   const view = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : 'aujourdhui'; };
@@ -792,10 +932,27 @@ var P = (function(){
     if (ds.wk) { sel = P.addD(sel, +ds.wk); render(); return; }
     if (ds.open) { openSheet(ds.open); return; }
     if (ds.done) { if (done[ds.done]) delete done[ds.done]; else done[ds.done] = 1; LS.set('mp.done', done); render(); return; }
+    if (t.id === 'gsync') { gSync(true); return; }
+    if (t.id === 'gforget') {
+      if (t.dataset.armed) { GK = null; G = null; try { localStorage.removeItem('mp.gkey'); localStorage.removeItem('mp.garmin'); } catch (x) {} gMatch(); render(); toast('Garmin déconnecté de cet appareil.'); }
+      else { t.dataset.armed = '1'; t.textContent = 'Confirmer la déconnexion'; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Déconnecter'; } }, 4000); }
+      return;
+    }
     if (t.id === 'reset') {
       if (t.dataset.armed) { plan = demoPlan(); try { localStorage.removeItem('mp.plan'); } catch (x) {} resolve(); sel = TODAY; render(); toast('Plan d\u2019exemple rétabli.'); }
       else { t.dataset.armed = '1'; t.textContent = 'Confirmer : effacer mon plan'; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Revenir à l\u2019exemple'; } }, 4000); }
     }
+  });
+  document.addEventListener('submit', (e) => {
+    if (e.target.id !== 'gform') return;
+    e.preventDefault();
+    const pw = $('#gpw').value, b = $('#gsub'), u = $('#gurl') ? $('#gurl').value.trim() : '';
+    if (!pw) return;
+    if (u && u !== ghUrl()) LS.set('mp.gurl', u); else { try { localStorage.removeItem('mp.gurl'); } catch (x) {} }
+    if (GK && GK.stale) GK = null;
+    b.disabled = true; b.textContent = 'Connexion…';
+    gConnect(pw).then(() => { render(); toast('Garmin connecté : ' + plural(G.acts.length, 'activité') + '.'); })
+      .catch((err) => { b.disabled = false; b.textContent = 'Se connecter'; toast(err.message || 'Connexion impossible.', 1); });
   });
   document.addEventListener('change', (e) => {
     const t = e.target;
@@ -822,12 +979,14 @@ var P = (function(){
   window.addEventListener('hashchange', render);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
+    if (gDue()) gSync(false);
     const t = localYmd();
     if (t !== TODAY) { if (sel === TODAY) sel = t; TODAY = t; if (plan.src === 'demo') plan = demoPlan(); resolve(); render(); }
   });
 
   resolve();
   render();
+  if (gDue()) gSync(false);
   setTimeout(() => { loadX().catch(() => {}); }, 2000);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

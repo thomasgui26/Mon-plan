@@ -32,3 +32,17 @@ Contenu du dossier
 
 Format du fichier : voir le modèle « Plan entrainement (modele).xlsx », feuille « Mode d'emploi ».
 Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont facultatives.
+
+5. Synchro Garmin (facultatif)
+   Une tâche GitHub (onglet Actions, « Synchro Garmin ») récupère vos activités, votre FC de repos
+   et votre sommeil toutes les 3 heures, les chiffre avec votre mot de passe et les dépose dans la
+   branche « garmin-data ». Le fichier est public mais illisible sans le mot de passe.
+   a. Garmin Connect (site web) > Paramètres > Personal API Key > Create Key (durée : 1 an). Copiez la clé.
+   b. GitHub > dépôt > Settings > Secrets and variables > Actions > New repository secret :
+      - GARMIN_API_KEY : la clé Garmin
+      - SYNC_PASSWORD : un mot de passe de votre choix (long), à garder
+   c. Onglet Actions > Synchro Garmin > Run workflow pour un premier passage.
+   d. Dans l'app : onglet Fichier > Garmin > saisissez le mot de passe (une seule fois).
+   Les séances se cochent toutes seules quand une activité du même jour leur correspond.
+   Clé expirée : créez-en une nouvelle et remplacez le secret GARMIN_API_KEY.
+   Option : variable SYNC_SINCE (AAAA-MM-JJ) pour fixer la date de départ du premier passage.
