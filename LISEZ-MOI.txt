@@ -1,0 +1,34 @@
+MON PLAN - application iPhone pour suivre un plan d'entraînement Excel
+=====================================================================
+
+Contenu du dossier
+- index.html            l'application
+- xlsx.full.min.js      lecteur Excel (SheetJS 0.18.5, licence Apache 2.0)
+- sw.js                 permet à l'app de fonctionner hors connexion
+- manifest.webmanifest, icon-*.png   nom et icône sur l'écran d'accueil
+
+1. Mettre l'application en ligne (une seule fois)
+   Exemple avec GitHub Pages (gratuit) :
+   a. Créez un compte sur github.com, puis un nouveau dépôt public, par exemple « mon-plan ».
+   b. Dans le dépôt : Add file > Upload files, glissez TOUS les fichiers de ce dossier, puis « Commit changes ».
+   c. Settings > Pages > Source : « Deploy from a branch », branche « main », dossier « / (root) » > Save.
+   d. Une à deux minutes plus tard, l'app est disponible à l'adresse
+      https://VOTRE-NOM.github.io/mon-plan/
+   Tout autre hébergeur de site statique convient aussi (Netlify, Cloudflare Pages...).
+   Seul le code de l'app est en ligne : votre plan Excel reste sur votre téléphone.
+
+2. L'installer sur l'iPhone
+   a. Ouvrez l'adresse dans Safari.
+   b. Bouton Partager > « Sur l'écran d'accueil » > Ajouter.
+   c. Ouvrez « Mon plan » depuis l'icône.
+
+3. Charger votre plan
+   Onglet Fichier > « Importer un fichier Excel », puis choisissez le fichier
+   (Fichiers, iCloud Drive, OneDrive...). Faites l'import depuis l'icône :
+   l'app installée garde ses propres données, séparées de Safari.
+
+4. Mettre à jour le plan
+   Modifiez votre Excel, puis réimportez-le. Les séances cochées « faites » restent cochées.
+
+Format du fichier : voir le modèle « Plan entrainement (modele).xlsx », feuille « Mode d'emploi ».
+Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont facultatives.
