@@ -295,11 +295,11 @@ var P = (function(){
 
   var CR = [
     ['rest', /\b(repos|rest|off|relache|jour libre)\b/],
-    ['race', /(competition|\bcompet\b|course officielle|jour j\b|\brace\b|dossard)/],
-    ['long', /(sortie longue|\bsl\b|long run|\blongue\b)/],
+    ['race', /(competition|\bcompet\b|course officielle|^course a$|jour j\b|\brace\b|dossard|backyard)/],
+    ['long', /(sortie longue|\bsl\b|long run|\blongue\b|\bchoc\b)/],
     ['str', /(renfo|muscu|gainage|\bppg\b|\bforce\b|crossfit|\bcore\b|yoga|pilates|mobilite|etirement|stretching|abdo|squat|haltere|haut du corps|bas du corps|\bpush\b|\bpull\b|\blegs\b|full ?body|circuit)/],
     ['cross', /(velo|\bbike\b|cyclisme|vtt|home ?trainer|natation|\bnage\b|swim|piscine|elliptique|rameur|marche|rando|\bski\b|aquajogging)/],
-    ['qual', /(fraction|\bvma\b|interval|seuil|tempo|fartlek|\bcotes?\b|piste|\d+\s*[x×*]\s*\d+|30\s*\/\s*30|allure|specifique|vitesse|threshold|\bpma\b|sweet spot)/],
+    ['qual', /(qualite|fraction|\bvma\b|interval|seuil|tempo|fartlek|\bcotes?\b|piste|\d+\s*[x×*]\s*\d+|30\s*\/\s*30|allure|specifique|vitesse|threshold|\bpma\b|sweet spot)/],
     ['easy', /(footing|endurance|\bef\b|jogging|\bjog\b|recup|easy|aisance|decrassage|activation|course|\bcap\b|\brun\b|running|trail)/]
   ];
   var RACE_T = /^(semi|marathon|10 ?km|5 ?km|triathlon|duathlon|ironman)\b/;
@@ -345,8 +345,8 @@ var P = (function(){
     else if (title.length > 60) { var L2 = splitTitle(title); title = L2[0]; det = [L2[1], det].filter(Boolean).join('\n'); }
     if (!title) title = 'Séance';
     var dur = o.dur != null ? o.dur : null, dist = o.dist != null ? o.dist : null;
-    if (dur == null && !o.durT) dur = textDur(title + '\n' + det);
-    if (dist == null && !o.distT) dist = textDist(title + '\n' + det);
+    if (dur == null && !o.durT && !o.hasDur) dur = textDur(title + '\n' + det);
+    if (dist == null && !o.distT && !o.hasDist) dist = textDist(title + '\n' + det);
     return { d: o.d || null, w: o.w != null ? o.w : null, di: o.di != null ? o.di : null, type: o.type || '', title: title, det: det, notes: o.notes || '', int: o.int || '', phase: o.phase || '',
       dur: dur, durT: dur == null ? (o.durT || '') : '', dist: dist, distT: dist == null ? (o.distT || '') : '', x: o.x || [], ex: o.ex || [], sh: o.sh || '', cat: cat(o.type, title, det) };
   }
@@ -419,7 +419,7 @@ var P = (function(){
       var durC = F.dur != null ? row[F.dur] : null, distC = F.dist != null ? row[F.dist] : null;
       var dur = parseDur(durC, hint('dur')), dist = parseDist(distC, hint('dist'));
       var xs = X.map(function(c){ return [H[c] || 'Colonne ' + (c + 1), txt(row[c])]; }).filter(function(p){ return p[1]; });
-      var base = { d: d, w: w, di: di, type: type, title: title, det: det, notes: notes, int: inten, phase: ph, dur: dur, durT: txt(durC), dist: dist, distT: txt(distC), x: xs, sh: opt.sheet };
+      var base = { d: d, w: w, di: di, type: type, title: title, det: det, notes: notes, int: inten, phase: ph, dur: dur, durT: txt(durC), dist: dist, distT: txt(distC), x: xs, sh: opt.sheet, hasDur: F.dur != null, hasDist: F.dist != null };
       if (exMode) {
         var dk = d || w + '.' + di, curT = title || type;
         if (!curT && last && last._dk === dk) curT = last._t;
