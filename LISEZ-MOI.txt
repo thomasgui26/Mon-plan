@@ -46,3 +46,16 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    Les séances se cochent toutes seules quand une activité du même jour leur correspond.
    Clé expirée : créez-en une nouvelle et remplacez le secret GARMIN_API_KEY.
    Option : variable SYNC_SINCE (AAAA-MM-JJ) pour fixer la date de départ du premier passage.
+
+6. Séances sur la montre (Intervals.icu, gratuit)
+   L'app envoie les séances de course et de vélo des 14 prochains jours vers Intervals.icu,
+   qui les pousse dans le calendrier Garmin Connect ; la montre les reçoit à sa prochaine synchro.
+   a. Créez un compte sur intervals.icu et reliez Garmin Connect (page Settings, bloc Garmin).
+   b. Dans ce bloc, cochez « Upload planned workouts » (tous les entraînements, pas seulement Outdoor).
+   c. En bas de intervals.icu/settings : Developer Settings > API Key > (view) > Generate. Copiez la clé.
+   d. App > Fichier > « Garmin : séances sur la montre » : collez la clé, puis « Envoyer les 14 prochains jours ».
+   Renvoyez après chaque modification du plan : les séances déplacées sont mises à jour.
+   La clé Intervals.icu reste sur le téléphone : elle n'est jamais dans GitHub.
+
+Confidentialité : ce dépôt ne contient que le code de l'app. Votre plan reste sur le téléphone,
+vos données Garmin sont chiffrées (branche garmin-data) et les journaux GitHub ne contiennent aucune donnée.

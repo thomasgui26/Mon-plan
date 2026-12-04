@@ -204,6 +204,7 @@ ol.steps li{margin:6px 0}
 .rlk{display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--ink)}
 form.fld{max-width:340px}
 .gadv summary{padding:10px 0;font-size:15px;color:var(--mute)}
+.ivtxt{margin:4px 0 12px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -548,6 +549,114 @@ var P = (function(){
 /*PARSER-END*/
 </script>
 <script>
+/*IV-START*/
+// Conversion d'une séance du plan en entraînement structuré Intervals.icu (texte du « workout builder »)
+var IV = (function(){
+  var RUN = { easy: 1, qual: 1, long: 1 };
+  var fmtT = function(sec){ sec = Math.max(5, Math.round(sec / 5) * 5); var m = Math.floor(sec / 60), s = sec % 60; return m ? (m + 'm' + (s ? s + 's' : '')) : (s + 's'); };
+  var paceOf = function(t){ var m = String(t || '').match(/(\d)'(\d\d)\s*(?:[–-]\s*(\d)'(\d\d))?\s*\/km/); return m ? { a: +m[1] * 60 + +m[2], b: m[3] ? +m[3] * 60 + +m[4] : null } : null; };
+  var paceTxt = function(p){ var f = function(x){ return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); }; return p.b ? f(Math.min(p.a, p.b)) + '-' + f(Math.max(p.a, p.b)) + '/km Pace' : f(p.a) + '/km Pace'; };
+  // durée « 1'30 », « 2' », « 30'' », « 10 min », « 90 s »
+  function secs(t){
+    var m;
+    if ((m = t.match(/^(\d+)\s*'\s*(\d\d)(?!\s*\/)/))) return +m[1] * 60 + +m[2];
+    if ((m = t.match(/^(\d+)\s*(''|"|”|s\b|sec)/))) return +m[1];
+    if ((m = t.match(/^(\d+(?:[.,]\d+)?)\s*('|’|min\b|mn\b)/))) return parseFloat(m[1].replace(',', '.')) * 60;
+    return null;
+  }
+  // découpe « a, b (c, d), e » au niveau des virgules hors parenthèses
+  function split(t){ var out = [], depth = 0, cur = ''; for (var i = 0; i < t.length; i++){ var c = t[i]; if (c === '(') depth++; if (c === ')') depth = Math.max(0, depth - 1); if (c === ',' && !depth){ out.push(cur.trim()); cur = ''; } else cur += c; } if (cur.trim()) out.push(cur.trim()); return out; }
+
+  function workTarget(seg, inten, sec){
+    var t = (seg + ' ' + inten).toLowerCase();
+    if (/seuil/.test(t)) return 'Z4 HR';
+    if (/facile/.test(seg.toLowerCase())) return 'Z2 HR';
+    if (/tapis 1[2-9]|endurance musculaire|marche active|montée|montee/.test(t) && sec >= 180) return 'Z3 HR';
+    if (/allure course/.test(t)) return 'Z3 HR';
+    return 'Z5 HR';
+  }
+  function recSec(seg){ var m = seg.match(/r[ée]cup[^\d(]*(\d+\s*'\s*\d\d|\d+\s*(?:''|"|'|min|s))/i); if (m) return secs(m[1].replace(/\s+/g, '')); if (/retour en marchant|en marchant/i.test(seg)) return 45; return null; }
+
+  // renvoie { text, structured } ou null si la séance n'est pas envoyée
+  function convert(s){
+    var cat = s.cat, total = s.dur ? s.dur * 60 : 0;
+    var title = String(s.title || ''), det = String(s.det || ''), inten = String(s.int || '');
+    var isBike = /v[ée]lo|home trainer|bike/i.test(s.type + ' ' + title);
+    if (cat === 'rest' || cat === 'race' || cat === 'str') return null;
+    if (isBike) return total ? { sport: 'Ride', text: '- ' + fmtT(total) + ' ' + (/\bZ1\b/.test(inten) && !/Z2/.test(inten) ? 'Z1' : 'Z2') + ' HR', structured: false } : null;
+    if (!RUN[cat] && cat !== 'oth') return null;
+    if (!total) return null;
+    var easy = { sport: 'Run', text: '- ' + fmtT(total) + ' Z2 HR', structured: false };
+    if (cat === 'long') return easy; // sorties longues en montagne : un seul bloc EF, le détail se lit dans l'app
+    var first = det.split(/\.\s+(?=[A-ZÉÈÀ])|\n/)[0];
+    var segs = split(first), steps = [], fill = -1, used = 0, fast = paceOf(inten);
+    function add(lines, sec){ steps.push(lines); used += sec; }
+    for (var i = 0; i < segs.length; i++){
+      var g = segs[i], gl = g.toLowerCase(), m;
+      // 2 séries de 8 × (30'' vite / 30'' trot lent)
+      if ((m = g.match(/(\d+)\s*s[ée]ries?\s*de\s*(\d+)\s*[×x]\s*\(?\s*(\d+\s*(?:''|"|'|s))[^\/]*\/\s*(\d+\s*(?:''|"|'|s))/i))){
+        var ns = +m[1], n = +m[2], w = secs(m[3].replace(/\s+/g, '')), r = secs(m[4].replace(/\s+/g, ''));
+        var between = 0, nx = segs[i + 1] || '';
+        if (/entre les s[ée]ries/i.test(nx)) { between = secs(nx.replace(/\s+/g, '').replace(/de.*$/, '')) || 0; i++; }
+        var tr = (inten.match(/trot\s*≈?\s*(\d'\d\d)/) || [])[1];
+        for (var k = 0; k < ns; k++){
+          add([n + 'x', '- ' + fmtT(w) + ' ' + (fast ? paceTxt(fast) : 'Z5 HR'), '- ' + fmtT(r) + ' ' + (tr ? paceTxt(paceOf(tr + '/km')) : 'Z1 HR')], n * (w + r));
+          if (between && k < ns - 1) add(['- ' + fmtT(between) + ' Z1 HR'], between);
+        }
+        continue;
+      }
+      // 5 × 400 m, 8 × 10'', 3 × 8', 6 × 80 m, 4 × 12' …
+      if ((m = g.match(/(\d+)\s*[×x]\s*(\d+(?:[.,]\d+)?)\s*(km|m\b|''|"|'|min|s\b)/i))){
+        var reps = +m[1], val = parseFloat(m[2].replace(',', '.')), unit = m[3], rec = recSec(g);
+        if (rec == null && /^r[ée]cup/i.test(segs[i + 1] || '')) { rec = recSec(segs[i + 1]); i++; }
+        var stride = /ligne/.test(gl), dist = unit === 'm' || unit === 'km';
+        var km = unit === 'km' ? val : val / 1000;
+        var wsec = dist ? km * (fast && !stride ? fast.a : 240) : secs(m[2] + unit);
+        if (!wsec) return easy;
+        var tgt = dist ? (stride ? '4:00/km Pace' : (fast ? paceTxt(fast) : 'Z5 HR')) : workTarget(g, inten, wsec);
+        var work = '- ' + (dist ? (Math.round(km * 1000) / 1000) + 'km' : fmtT(wsec)) + ' ' + tgt;
+        if (rec == null && stride) rec = 45;
+        if (rec == null && !dist && wsec <= 60) rec = 90; // côtes courtes sans récup écrite : retour au trot
+        var lines = [reps + 'x', work]; if (rec) lines.push('- ' + fmtT(rec) + ' Z1 HR');
+        add(lines, reps * (wsec + (rec || 0)));
+        continue;
+      }
+      // 6 lignes droites (sans distance)
+      if ((m = g.match(/(\d+)\s*lignes? droites?/i))){
+        add([+m[1] + 'x', '- 20s 4:00/km Pace', '- 45s Z1 HR'], +m[1] * 65);
+        if (/^ef\b|boucle|ef facile/i.test(g)) { fill = steps.length - 1; } // « EF facile à plat + 6 lignes droites » : EF avant
+        continue;
+      }
+      // 15' EF, 25' EF + gammes, 10' EF, 4' de trot
+      if ((m = g.match(/^(\d+)\s*('|’|min)\s*(?:d'|de\s+)?(ef|trot|footing)?/i)) && /ef|trot|footing/i.test(gl)){
+        var sec2 = +m[1] * 60; add(['- ' + fmtT(sec2) + ' Z2 HR'], sec2); continue;
+      }
+      // finir en EF, Boucle du Touet en EF, EF facile, EF 30'
+      if (/\bef\b|footing|boucle/i.test(gl)){
+        var ef = g.match(/ef\s*(\d+)\s*'/i);
+        if (ef) { add(['- ' + (+ef[1]) + 'm Z2 HR'], +ef[1] * 60); continue; }
+        if (fill < 0) { steps.push(null); fill = steps.length - 1; }
+        if ((m = g.match(/(\d+)\s*[×x]\s*(\d+)\s*(''|"|s)\s*en c[ôo]te/i))) { var w2 = +m[2]; add([+m[1] + 'x', '- ' + fmtT(w2) + ' Z5 HR', '- 90s Z1 HR'], +m[1] * (w2 + 90)); }
+        if ((m = g.match(/(\d+)\s*lignes? droites?/i))) add([+m[1] + 'x', '- 20s 4:00/km Pace', '- 45s Z1 HR'], +m[1] * 65);
+        continue;
+      }
+    }
+    // le temps restant ne sert qu'à remplir un « finir en EF » / « boucle en EF » écrit dans la séance
+    var left = total - used;
+    if (fill >= 0) { if (left >= 120) steps[fill] = ['- ' + fmtT(left) + ' Z2 HR']; else steps.splice(fill, 1); }
+    steps = steps.filter(Boolean);
+    var hasRep = steps.some(function(l){ return /^\d+x$/.test(l[0]); });
+    if (!hasRep || used > total + 300) return easy; // structure incertaine : simple durée en EF
+    var out = [];
+    steps.forEach(function(l){ if (/^\d+x$/.test(l[0])) { out.push('', l[0]); out.push.apply(out, l.slice(1)); out.push(''); } else out.push(l[0]); });
+    return { sport: 'Run', text: out.join('\n').replace(/\n{3,}/g, '\n\n').trim(), structured: true };
+  }
+  return { convert: convert };
+})();
+/*IV-END*/
+
+</script>
+<script>
 {
   const $ = (s) => document.querySelector(s);
   const hd = $('#hd'), main = $('#main'), ov = $('#ov'), shb = $('#shb'), fi = $('#fi'), toastEl = $('#toast');
@@ -656,6 +765,56 @@ var P = (function(){
     });
   }
   const isDone = (s) => !!(done[s.id] || actBy[s.id]);
+
+  // ---------- Intervals.icu -> Garmin Connect -> montre (la clé reste sur cet appareil) ----------
+  const IVB = LS.get('mp.ivbase') || 'https://intervals.icu/api/v1';
+  let IVK = LS.get('mp.ivk'), ivBusy = false;
+  const ivAuth = () => 'Basic ' + btoa('API_KEY:' + IVK.key);
+  async function ivFetch(path, opt) {
+    let r;
+    try { r = await fetch(IVB + path, opt); } catch (e) { throw new Error('Intervals.icu injoignable : vérifiez la connexion.'); }
+    if (r.status === 401 || r.status === 403) throw new Error('Intervals.icu refuse la clé API : vérifiez-la dans Fichier.');
+    if (!r.ok) throw new Error('Intervals.icu a répondu une erreur (HTTP ' + r.status + ').');
+    return r;
+  }
+  async function ivSave(key) {
+    IVK = { key: key.trim() };
+    try { await ivFetch('/athlete/0', { headers: { Authorization: ivAuth() } }); }
+    catch (e) { IVK = LS.get('mp.ivk'); throw e; }
+    IVK.at = Date.now(); LS.set('mp.ivk', IVK);
+  }
+  function ivBuild(from, to) {
+    const ev = [], shown = [], per = {};
+    S.filter((s) => s.d >= from && s.d <= to).forEach((s) => {
+      const c = IV.convert(s);
+      if (!c) return;
+      per[s.d] = (per[s.d] || 0) + 1;
+      const e = { category: 'WORKOUT', start_date_local: s.d + 'T00:00:00', type: c.sport, name: String(s.title).slice(0, 80), description: c.text, external_id: 'monplan-' + s.d + '-' + per[s.d] };
+      if (s.dur) e.moving_time = Math.round(s.dur * 60);
+      ev.push(e); shown.push({ d: s.d, name: s.title, text: c.text, st: c.structured });
+    });
+    return { ev, shown };
+  }
+  async function ivSend() {
+    if (!IVK || ivBusy) return;
+    ivBusy = true;
+    try {
+      const from = TODAY, to = P.addD(TODAY, 13), b = ivBuild(from, to), H = { Authorization: ivAuth(), 'Content-Type': 'application/json' };
+      // retire les séances envoyées avant et qui ne sont plus au plan sur cette période (jour déplacé, séance supprimée)
+      try {
+        const cur = await (await ivFetch(`/athlete/0/events?oldest=${from}&newest=${to}`, { headers: H })).json();
+        const keep = new Set(b.ev.map((e) => e.external_id));
+        const stale = (Array.isArray(cur) ? cur : []).filter((e) => e && typeof e.external_id === 'string' && e.external_id.indexOf('monplan-') === 0 && !keep.has(e.external_id)).map((e) => ({ external_id: e.external_id }));
+        if (stale.length) await ivFetch('/athlete/0/events/bulk-delete', { method: 'PUT', headers: H, body: JSON.stringify(stale) });
+      } catch (e) { if (/clé/.test(e.message)) throw e; }
+      if (b.ev.length) await ivFetch('/athlete/0/events/bulk?upsert=true', { method: 'POST', headers: H, body: JSON.stringify(b.ev) });
+      IVK.last = { at: Date.now(), from, to, n: b.ev.length, list: b.shown };
+      LS.set('mp.ivk', IVK);
+      render();
+      toast(b.ev.length ? plural(b.ev.length, 'séance') + ' envoyée' + (b.ev.length > 1 ? 's' : '') + ' vers Intervals.icu.' : 'Aucune séance de course ou de vélo à envoyer sur 14 jours.');
+    } catch (e) { toast(e.message || 'Envoi impossible.', 1); }
+    finally { ivBusy = false; }
+  }
   const TEL = { RECOVERY: 'récupération', AEROBIC_BASE: 'base aérobie', BASE: 'base', TEMPO: 'tempo', LACTATE_THRESHOLD: 'seuil', THRESHOLD: 'seuil', VO2MAX: 'VO2max', ANAEROBIC_CAPACITY: 'capacité anaérobie', SPRINT: 'sprint' };
   function pace(a) {
     const km = (a.dist || 0) / 1000, sec = a.mov || a.dur;
@@ -786,7 +945,7 @@ var P = (function(){
     hd.innerHTML = `<div class="in">${bar()}<h1>À venir</h1><div class="sub"><span>${up.length ? `${plural(up.length, 'séance')} d'ici le ${esc(fLongL(up[up.length - 1].d))}` : 'Rien de prévu pour la suite'}</span></div></div>`;
     const ci = wIdx(TODAY);
     const groups = weeks.filter((w, i) => i >= Math.max(ci, 0) && w.s.some((s) => s.d >= TODAY));
-    main.innerHTML = `<div class="in">${groups.map((w) => {
+    main.innerHTML = `<div class="in">${IVK ? '<div class="bf"><button class="btn red" id="ivsend">Envoyer vers la montre</button></div>' : ''}${groups.map((w) => {
       const l = w.s.filter((s) => s.d >= TODAY);
       return `<section><div class="wkh"><h3>${w.n - 1 === ci ? 'Cette semaine' : 'Semaine ' + w.n}<span class="tot"> ${esc(rng(w.m))}${w.ph ? ', ' + esc(w.ph) : ''}</span></h3><span class="tot">${tot(l)}</span></div><ul class="list">${l.map(row).join('')}</ul></section>`;
     }).join('') || `<p class="empty" style="margin-top:24px">Aucune séance à venir. ${S.length ? 'Le plan est terminé : importez le suivant dans l\u2019onglet Fichier.' : ''}</p>`}</div>`;
@@ -839,13 +998,26 @@ var P = (function(){
       <section class="pan"><h3>Votre plan</h3>${src}
         <div class="bf"><label class="btn red" for="fi">${isF ? 'Importer une nouvelle version' : 'Importer un fichier Excel'}</label>${isF ? '<button class="btn" id="reset">Revenir à l\u2019exemple</button>' : ''}</div>
         <p class="small">Excel (.xlsx, .xls), Numbers, OpenDocument ou CSV. Le fichier est lu sur cet appareil et n'est envoyé nulle part. Les séances cochées restent cochées quand vous réimportez une version modifiée.</p></section>
-      <section class="pan"><h3>Garmin</h3>${gPanel()}</section>
+      <section class="pan"><h3>Garmin : mes activités</h3>${gPanel()}</section>
+      <section class="pan"><h3>Garmin : séances sur la montre</h3>${ivPanel()}</section>
       ${st}${rep}
       <section class="pan"><h3>Format attendu</h3><p>Une ligne par séance, avec une ligne d'en-têtes. Seule la date est indispensable, l'ordre et les noms exacts des colonnes sont libres.</p>
         <dl class="cl"><dt>Date</dt><dd>03/12/2026 ou date Excel</dd><dt>Séance</dt><dd>VMA 8 × 400 m</dd><dt>Type</dt><dd>Endurance, Fractionné, Seuil, Sortie longue, Renfo, Vélo, Repos…</dd><dt>Durée</dt><dd>55, 1h30 ou 1:30</dd><dt>Distance</dt><dd>10 (km)</dd><dt>Intensité</dt><dd>Allure, zone, % VMA</dd><dt>Détails, Notes</dt><dd>Texte libre, retours à la ligne conservés</dd><dt>Semaine, Phase</dt><dd>Pour regrouper le plan</dd></dl>
         <p class="small">Aussi reconnus : une grille avec une ligne par semaine et une colonne par jour (Lundi … Dimanche), des colonnes Semaine + Jour sans dates, et un tableau de musculation (Exercice, Séries, Répétitions, Charge). Les autres colonnes s'affichent dans le détail.</p></section>
       <section class="pan"><h3>Installer sur l'iPhone</h3><ol class="steps"><li>Ouvrez l'adresse de l'application dans Safari.</li><li>Touchez le bouton Partager, puis « Sur l'écran d'accueil » et « Ajouter ».</li><li>Lancez Mon plan depuis son icône, puis importez votre Excel ici (Fichiers, iCloud Drive, OneDrive…).</li></ol><p class="small">L'app installée garde ses propres données : faites l'import depuis l'icône, pas depuis Safari.</p></section>
     </div></div>`;
+  }
+
+  function ivPanel() {
+    const fmt = (t) => { try { return DF({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); } catch (e) { return ''; } };
+    if (!IVK) return `<p>Les séances de course et de vélo des 14 prochains jours partent vers Intervals.icu, qui les envoie dans votre calendrier Garmin Connect, puis sur la montre.</p>
+      <form id="ivform" class="fld"><label for="ivkey">Clé API Intervals.icu</label><input type="password" id="ivkey" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn red" type="submit" id="ivsub">Enregistrer la clé</button></form>
+      <ol class="steps small"><li>Sur intervals.icu/settings, bloc Garmin : cochez « Upload planned workouts » (choisissez tous les entraînements, pas seulement « Outdoor »).</li><li>Tout en bas de la même page, Developer Settings : API Key, « (view) », puis « Generate » s'il n'y en a pas encore. Copiez-la.</li><li>Collez-la ci-dessus. Elle reste sur cet appareil et n'est envoyée qu'à Intervals.icu, jamais à GitHub.</li></ol>`;
+    const L = IVK.last;
+    return `<div class="bf"><button class="btn red" id="ivsend">Envoyer les 14 prochains jours</button><button class="btn" id="ivforget">Oublier la clé</button></div>
+      ${L ? `<p class="small">Dernier envoi : ${esc(fmt(L.at))}, ${plural(L.n, 'séance')}. La montre les reçoit à sa prochaine synchronisation (Intervals.icu envoie environ 7 jours à l'avance).</p>
+      <details class="gadv"><summary>Voir les séances envoyées</summary>${(L.list || []).map((x) => `<p><b>${esc(fShort(x.d))}, ${esc(x.name)}</b>${x.st ? '' : ' <span class="small">(bloc unique)</span>'}</p><pre class="ivtxt">${esc(x.text)}</pre>`).join('')}</details>` : '<p class="small">Pas encore d\u2019envoi. Renvoyez après chaque modification du plan : les séances déplacées sont mises à jour.</p>'}
+      <p class="small">Muscu, repos et courses ne sont pas envoyés. Cibles : zones de FC et allures de votre profil Intervals.icu.</p>`;
   }
 
   function gPanel() {
@@ -933,6 +1105,12 @@ var P = (function(){
     if (ds.open) { openSheet(ds.open); return; }
     if (ds.done) { if (done[ds.done]) delete done[ds.done]; else done[ds.done] = 1; LS.set('mp.done', done); render(); return; }
     if (t.id === 'gsync') { gSync(true); return; }
+    if (t.id === 'ivsend') { t.disabled = true; t.textContent = 'Envoi…'; ivSend().finally(() => { if (t.isConnected) { t.disabled = false; } }); return; }
+    if (t.id === 'ivforget') {
+      if (t.dataset.armed) { IVK = null; try { localStorage.removeItem('mp.ivk'); } catch (x) {} render(); toast('Clé Intervals.icu effacée de cet appareil.'); }
+      else { t.dataset.armed = '1'; t.textContent = 'Confirmer'; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Oublier la clé'; } }, 4000); }
+      return;
+    }
     if (t.id === 'gforget') {
       if (t.dataset.armed) { GK = null; G = null; try { localStorage.removeItem('mp.gkey'); localStorage.removeItem('mp.garmin'); } catch (x) {} gMatch(); render(); toast('Garmin déconnecté de cet appareil.'); }
       else { t.dataset.armed = '1'; t.textContent = 'Confirmer la déconnexion'; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Déconnecter'; } }, 4000); }
@@ -944,6 +1122,15 @@ var P = (function(){
     }
   });
   document.addEventListener('submit', (e) => {
+    if (e.target.id === 'ivform') {
+      e.preventDefault();
+      const k = $('#ivkey').value, b = $('#ivsub');
+      if (!k.trim()) return;
+      b.disabled = true; b.textContent = 'Vérification…';
+      ivSave(k).then(() => { render(); toast('Clé Intervals.icu enregistrée sur cet appareil.'); })
+        .catch((err) => { b.disabled = false; b.textContent = 'Enregistrer la clé'; toast(err.message, 1); });
+      return;
+    }
     if (e.target.id !== 'gform') return;
     e.preventDefault();
     const pw = $('#gpw').value, b = $('#gsub'), u = $('#gurl') ? $('#gurl').value.trim() : '';
