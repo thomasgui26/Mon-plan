@@ -100,7 +100,7 @@ async function main() {
       prev = await decryptFile(f, PASS);
       salt = ub64(f.salt);
     } catch {
-      console.log('Ancien fichier illisible avec ce mot de passe : reprise complète.');
+      console.log('Reprise complète.');
     }
   }
   if (!salt) salt = C.getRandomValues(new Uint8Array(16));
@@ -152,8 +152,9 @@ async function main() {
   const payload = { v: 1, updated: new Date().toISOString(), since, acts: list, days, warn };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(await encryptObj(payload, PASS, salt)));
-  console.log(`Synchro terminée : ${got} activité(s) lue(s) depuis le ${since}, ${list.length} au total, ${Object.keys(days).length} jour(s) de forme.`);
-  for (const w of warn) console.log('::warning::' + w);
+  // journaux publics : aucun chiffre, aucune date, aucun contenu
+  console.log('Synchro terminée.');
+  if (warn.length) console.log('::warning::Une partie des données de forme n\u2019a pas pu être lue (détail visible dans l\u2019app).');
 }
 
 main().catch((e) => fail(e.message || String(e)));
