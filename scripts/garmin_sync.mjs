@@ -75,6 +75,12 @@ async function api(p, params = {}) {
   throw new Error(`${p} : Garmin ne répond pas (trop de requêtes ?)`);
 }
 
+// temps passé dans chaque zone de FC (secondes), utilisé par le calcul de forme
+function zones(a) {
+  const z = [1, 2, 3, 4, 5].map((i) => a['hrTimeInZone_' + i]);
+  if (z.every((v) => v == null)) return a.averageHR ? [] : undefined;
+  return z.map((v) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0));
+}
 const num = (v, d = 1) => (typeof v === 'number' && isFinite(v) ? Math.round(v * 10 ** d) / 10 ** d : undefined);
 function pick(a) {
   const o = {
@@ -85,11 +91,12 @@ function pick(a) {
     cal: num(a.calories, 0), te: num(a.aerobicTrainingEffect), teA: num(a.anaerobicTrainingEffect), teL: a.trainingEffectLabel || undefined,
     load: num(a.activityTrainingLoad, 0), cad: num(a.averageRunningCadenceInStepsPerMinute, 0), pw: num(a.avgPower, 0),
     gap: num(a.avgGradeAdjustedSpeed, 3), sets: num(a.activeSets != null ? a.activeSets : a.totalSets, 0), reps: num(a.totalReps, 0),
-    desc: a.description || undefined, manual: a.isManualActivity || undefined,
+    desc: a.description || undefined, manual: a.isManualActivity || undefined, hz: zones(a),
   };
   for (const k of Object.keys(o)) if (o[k] === undefined || o[k] === '') delete o[k];
   return o;
 }
+const DAYS_WIN = 60;
 
 async function main() {
   // données précédentes (pour ne récupérer que les nouveautés et garder le même sel)
@@ -107,7 +114,10 @@ async function main() {
   const acts = new Map((prev && prev.acts || []).map((a) => [String(a.id), a]));
   const days = (prev && prev.days) || {};
   const lastAct = [...acts.values()].map((a) => a.s.slice(0, 10)).sort().pop();
-  const since = SINCE || (lastAct ? addDays(lastAct < TODAY ? lastAct : TODAY, -7) : addDays(TODAY, -150));
+  let since = SINCE || (lastAct ? addDays(lastAct < TODAY ? lastAct : TODAY, -7) : addDays(TODAY, -150));
+  // rattrapage unique : relire les activités récentes pour obtenir le temps par zone de FC
+  const W60 = addDays(TODAY, -DAYS_WIN);
+  if (!SINCE && [...acts.values()].some((a) => a.s.slice(0, 10) >= W60 && a.hr && !a.hz) && since > W60) since = W60;
 
   TOKEN = await getToken();
 
@@ -122,31 +132,45 @@ async function main() {
     start += 99;
   }
 
-  // forme du matin : FC de repos et sommeil (facultatif : une erreur ici n'arrête pas la synchro)
-  const nDays = prev ? 4 : 21;
+  // forme : FC de repos, sommeil, VFC sur 60 jours (les 4 derniers jours sont toujours relus ;
+  // les jours plus anciens une seule fois). Une erreur ici n'arrête pas la synchro.
+  const want = [];
+  for (let i = DAYS_WIN - 1; i >= 0; i--) want.push(addDays(TODAY, -i));
+  const recent = new Set(want.slice(-4));
+  const todo = want.filter((d) => recent.has(d) || !days[d] || !days[d]._c);
+  const put = (d, o) => { days[d] = Object.assign(days[d] || {}, o); };
   try {
-    for (let i = nDays - 1; i >= 0; i--) {
-      const d = addDays(TODAY, -i);
+    for (const d of todo) {
       const s = await api('/usersummary-service/usersummary/daily', { calendarDate: d });
-      if (s && (s.restingHeartRate || s.sleepingSeconds)) {
-        days[d] = Object.assign(days[d] || {}, { rhr: num(s.restingHeartRate, 0), rhr7: num(s.lastSevenDaysAvgRestingHeartRate, 0), sleepS: num(s.sleepingSeconds, 0) });
-      }
+      if (s && (s.restingHeartRate || s.sleepingSeconds)) put(d, { rhr: num(s.restingHeartRate, 0), rhr7: num(s.lastSevenDaysAvgRestingHeartRate, 0), sleepS: num(s.sleepingSeconds, 0) });
+      put(d, { _c: 1 }); // jour lu : il ne sera plus redemandé (sauf les 4 derniers jours)
     }
   } catch (e) { warn.push('FC de repos : ' + e.message); }
+  const from = todo.length ? todo[0] : TODAY;
+  const chunks = [];
+  for (let a = from; a <= TODAY; a = addDays(a, 28)) { const b = addDays(a, 27); chunks.push([a, b < TODAY ? b : TODAY]); }
   try {
-    const sl = await api('/sleep-service/sleep/dailySleepSummariesByDate', { startDate: addDays(TODAY, -(nDays - 1)), endDate: TODAY });
-    for (const x of Array.isArray(sl) ? sl : []) {
-      if (!x || !x.calendarDate || !x.sleepTimeSeconds) continue;
-      const sc = x.sleepScores && x.sleepScores.overall && x.sleepScores.overall.value;
-      days[x.calendarDate] = Object.assign(days[x.calendarDate] || {}, { sleepS: num(x.sleepTimeSeconds, 0), sleepScore: num(sc, 0) });
+    for (const [a, b] of chunks) {
+      const sl = await api('/sleep-service/sleep/dailySleepSummariesByDate', { startDate: a, endDate: b });
+      for (const x of Array.isArray(sl) ? sl : []) {
+        if (!x || !x.calendarDate || !x.sleepTimeSeconds) continue;
+        const sc = x.sleepScores && x.sleepScores.overall && x.sleepScores.overall.value;
+        put(x.calendarDate, { sleepS: num(x.sleepTimeSeconds, 0), sleepScore: num(sc, 0) });
+      }
     }
   } catch (e) { warn.push('Sommeil : ' + e.message); }
   try {
-    const h = await api(`/hrv-service/hrv/daily/${addDays(TODAY, -(nDays - 1))}/${TODAY}`);
-    const list = Array.isArray(h) ? h : (h && (h.hrvSummaries || h.hrvSummaryList)) || [];
-    for (const x of list) if (x && x.calendarDate && x.lastNightAvg) days[x.calendarDate] = Object.assign(days[x.calendarDate] || {}, { hrv: num(x.lastNightAvg, 0), hrvWeek: num(x.weeklyAvg, 0) });
+    for (const [a, b] of chunks) {
+      const h = await api(`/hrv-service/hrv/daily/${a}/${b}`);
+      const list = Array.isArray(h) ? h : (h && (h.hrvSummaries || h.hrvSummaryList)) || [];
+      for (const x of list) if (x && x.calendarDate && x.lastNightAvg) put(x.calendarDate, { hrv: num(x.lastNightAvg, 0), hrvWeek: num(x.weeklyAvg, 0) });
+    }
   } catch (e) { warn.push('VFC : ' + e.message); }
-  for (const d of Object.keys(days)) for (const k of Object.keys(days[d])) if (days[d][k] === undefined) delete days[d][k];
+  const oldest = addDays(TODAY, -90);
+  for (const d of Object.keys(days)) {
+    if (d < oldest) { delete days[d]; continue; }
+    for (const k of Object.keys(days[d])) if (days[d][k] === undefined) delete days[d][k];
+  }
 
   const list = [...acts.values()].sort((a, b) => (a.s < b.s ? -1 : 1));
   const payload = { v: 1, updated: new Date().toISOString(), since, acts: list, days, warn };
