@@ -61,5 +61,15 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    doublon. Le désactiver efface ces données du téléphone. Intervals.icu peut masquer les activités
    venues de Garmin ou de Strava (règles de ces services) : la synchro Garmin reste alors la source fiable.
 
+7. Calcul de forme (option)
+   Fichier > Forme : l'interrupteur ajoute un 5e onglet « Forme » et un encadré sous la séance du jour.
+   5 indicateurs (FC repos 35 %, charge 25 %, score sommeil 20 %, VFC 15 %, durée de sommeil 5 %) :
+   les 4 derniers jours comparés aux 28 précédents, pénalité de 0 à 3 chacun.
+   Indice = 75 % de la moyenne pondérée + 25 % de la pire pénalité.
+   Niveaux : très en forme < 0,5 ; en forme < 1,1 ; fatigué < 1,8 ; crevé au-delà.
+   Le ressenti peut dégrader le niveau sans limite et l'améliorer d'un cran au plus.
+   Le bouton de l'encadré envoie la séance du jour adaptée à la forme sur la montre (via Intervals.icu).
+   La synchro Garmin garde 60 jours de FC de repos, sommeil et VFC, et le temps par zone de FC.
+
 Confidentialité : ce dépôt ne contient que le code de l'app. Votre plan reste sur le téléphone,
 vos données Garmin sont chiffrées (branche garmin-data) et les journaux GitHub ne contiennent aucune donnée.

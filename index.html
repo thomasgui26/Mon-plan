@@ -165,10 +165,11 @@ details .list{padding-bottom:8px}
 .cl dt{font-weight:600}.cl dd{margin:0;color:var(--mute)}
 ol.steps{margin:8px 0 0;padding-left:22px}
 ol.steps li{margin:6px 0}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--sb)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--sb)}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.tabs{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
 .tabs button{border:0;background:none;padding:8px 0 6px;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;color:var(--mute);cursor:pointer}
 .tabs svg{width:25px;height:25px}
+.tabs button[hidden]{display:none}
 .tabs [aria-current=page]{color:var(--acc);font-weight:600}
 @media(min-width:900px){.tabs{left:50%;right:auto;bottom:16px;width:500px;transform:translateX(-50%);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px -12px rgba(0,0,0,.3);padding-bottom:0;overflow:hidden}}
 .ov{position:fixed;inset:0;z-index:30;background:rgba(25,10,5,.5);display:flex;align-items:flex-end;justify-content:center}
@@ -212,6 +213,33 @@ form.fld{max-width:340px}
 .sw input:checked::before{transform:translateX(20px)}
 .sw input:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.sw input,.sw input::before{transition:none}}
+.reco{margin-top:14px;border:1.5px solid var(--lc);border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--lc) 9%,transparent)}
+.reco .rh{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;align-items:baseline}
+.reco .rh b{color:var(--lc);font-size:15px}
+.reco .rh span{font-size:14px;color:var(--bibmute)}
+.reco p{margin:6px 0 0;font-size:15px}
+.reco .btn{margin-top:10px;border-color:var(--lc);color:var(--lc);background:transparent}
+.fhero{border-radius:20px;padding:22px 22px 20px;background:var(--lc);color:#fff;margin-top:22px}
+.fhero .lv{font:700 clamp(46px,13vw,72px)/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em}
+.fhero .sc{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;margin-top:6px;font-size:16px}
+.fhero .sc b{font:700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.fhero p{margin:10px 0 0;font-size:15px;color:rgba(255,255,255,.95)}
+.feel{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.feel button{min-height:44px;border-radius:999px;padding:6px 14px;border:1.5px solid var(--lc);background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
+.feel button[aria-pressed=true]{background:var(--lc);color:#fff}
+.feel .clr{border-color:var(--line);color:var(--mute);font-weight:500}
+.fchart{position:relative;height:240px;margin-top:6px}
+.fchart svg{position:absolute;inset:0;width:100%;height:100%}
+.fchart text{font:13px Barlow,system-ui,sans-serif;fill:var(--mute)}
+.ind{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:0 10px;font-size:15px}
+.ind > div{padding:9px 0;border-bottom:1px solid var(--line);align-self:stretch}
+.ind .h{font-size:13px;color:var(--mute);border-bottom:1.5px solid var(--ink)}
+.ind small{display:block;font-size:13px;color:var(--mute)}
+.pb{height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.pb i{display:block;height:100%;border-radius:4px}
+.adj{border-bottom:1px solid var(--line);padding:12px 0}
+.adj b{display:block}
+.adj p{margin:4px 0 0;font-size:15px}
 .sub4{font:700 19px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:18px 0 0}
 .ivtxt{margin:4px 0 12px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
@@ -223,6 +251,7 @@ form.fld{max-width:340px}
 <button data-v="aujourdhui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/><circle cx="12" cy="15.2" r="2.2" fill="currentColor" stroke="none"/></svg>Aujourd'hui</button>
 <button data-v="a-venir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h7"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>À venir</button>
 <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20v-5M20 20V5M3 20.5h18"/></svg>Plan</button>
+<button data-v="forme" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>Forme</button>
 <button data-v="fichier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.2 14.6 12 11.8l2.8 2.8"/></svg>Fichier</button>
 </nav>
 <div class="ov" id="ov" hidden><div class="sh" role="dialog" aria-modal="true" aria-label="Détail de la séance"><div class="shx"><button class="btn" id="shx">Fermer</button></div><div id="shb"></div></div></div>
@@ -674,7 +703,7 @@ var IV = (function(){
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
-  const VIEWS = ['aujourdhui', 'a-venir', 'plan', 'fichier'];
+  const VIEWS = ['aujourdhui', 'a-venir', 'plan', 'forme', 'fichier'];
   const CAT = { easy: ['Endurance', '--c-easy'], qual: ['Qualité', '--c-qual'], long: ['Sortie longue', '--c-long'], race: ['Compétition', '--c-race'], str: ['Renfo', '--c-str'], cross: ['Croisé', '--c-cross'], rest: ['Repos', '--c-rest'], oth: ['Autre', '--c-oth'] };
   const FL = { date: 'Date', dow: 'Jour', wk: 'Semaine', phase: 'Phase', type: 'Type', title: 'Séance', dur: 'Durée', dist: 'Distance', int: 'Intensité', det: 'Détails', notes: 'Notes', ex: 'Exercice', sets: 'Séries', reps: 'Répétitions', load: 'Charge', rest: 'Récup', grid: 'Jours' };
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -782,9 +811,10 @@ var IV = (function(){
     return out;
   }
   function gMatch() {
-    actBy = {}; extraBy = {}; actsByDay = {}; DAYS = allDays();
+    actBy = {}; extraBy = {}; actsByDay = {}; DAYS = allDays(); LOAD = {}; LOAD_FROM = null;
     const LIST = allActs();
     if (!LIST.length) return;
+    LIST.forEach((a) => { const d = String(a.s || '').slice(0, 10); if (!/^\d{4}-\d\d-\d\d$/.test(d)) return; LOAD[d] = (LOAD[d] || 0) + actLoad(a); if (!LOAD_FROM || d < LOAD_FROM) LOAD_FROM = d; });
     LIST.forEach((a) => { const d = String(a.s || '').slice(0, 10); if (/^\d{4}-\d\d-\d\d$/.test(d)) (actsByDay[d] = actsByDay[d] || []).push(a); });
     Object.keys(actsByDay).forEach((d) => {
       const day = (byD[d] || []).filter((s) => s.cat !== 'rest');
@@ -797,6 +827,76 @@ var IV = (function(){
     });
   }
   const isDone = (s) => !!(done[s.id] || actBy[s.id]);
+
+  // ---------- Calcul de forme (tout est calculé sur l'appareil) ----------
+  let FORM_ON = !!LS.get('mp.form');
+  let FEEL = LS.get('mp.feel') || {};
+  const LV = [['Très en forme', '#0f8f6b'], ['En forme', '#4c9a2a'], ['Fatigué', '#e07b06'], ['Crevé', '#d23f2b']];
+  // indicateur, libellé, poids, borne « pénalité 0 », borne « pénalité 3 »
+  const FIND = [['rhr', 'FC repos', 0.35, 1, 6], ['load', 'Charge', 0.25, 1.1, 1.8], ['ss', 'Score sommeil', 0.20, 80, 55], ['hrv', 'VFC', 0.15, 0.97, 0.80], ['sh', 'Durée de sommeil', 0.05, 7.5, 5.5]];
+  const FPHR = { rhr: 'la FC de repos', load: 'la charge', ss: 'le score de sommeil', hrv: 'la VFC', sh: 'la durée de sommeil' };
+  const penal = (x, g, b) => (x == null || !isFinite(x) ? null : Math.max(0, Math.min(3, ((x - g) / (b - g)) * 3)));
+  const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+  let LOAD = {}, LOAD_FROM = null;
+  function actLoad(a) {
+    const min = (a.dur || a.mov || 0) / 60, z = Array.isArray(a.hz) ? a.hz : null, tot = z ? z.reduce((x, y) => x + (y || 0), 0) : 0;
+    if (!z || !tot) return min * 1.5;
+    const f = a.dur && tot > a.dur * 3 ? 1 / 1000 : 1, W = [1, 2, 3, 5, 8];
+    const zm = z.slice(0, 5).map((v) => ((v || 0) * f) / 60), inZ = zm.reduce((x, y) => x + y, 0);
+    return zm.reduce((x, v, i) => x + v * W[i], 0) + Math.max(0, min - inZ) * 0.5;
+  }
+  function formOf(d) {
+    const rec = [0, 1, 2, 3].map((i) => P.addD(d, -i)), base = [];
+    for (let i = 4; i < 32; i++) base.push(P.addD(d, -i));
+    const val = (list, k) => list.map((x) => DAYS[x] && DAYS[x][k]).filter((v) => typeof v === 'number' && v > 0);
+    const X = {}, V = {}, B = {};
+    const r1 = val(rec, 'rhr'), r0 = val(base, 'rhr');
+    if (r1.length >= 2 && r0.length >= 10) { V.rhr = avg(r1); B.rhr = avg(r0); X.rhr = V.rhr - B.rhr; }
+    if (LOAD_FROM && LOAD_FROM <= P.addD(d, -24)) {
+      const bd = base.filter((x) => x >= LOAD_FROM);
+      V.load = rec.reduce((x, y) => x + (LOAD[y] || 0), 0) / 4; B.load = bd.reduce((x, y) => x + (LOAD[y] || 0), 0) / bd.length;
+      if (B.load > 0) X.load = V.load / B.load;
+    }
+    const s1 = val(rec, 'sleepScore');
+    if (s1.length >= 2) X.ss = V.ss = avg(s1);
+    const h1 = val(rec, 'hrv'), h0 = val(base, 'hrv');
+    if (h1.length >= 2 && h0.length >= 10) { V.hrv = avg(h1); B.hrv = avg(h0); X.hrv = V.hrv / B.hrv; }
+    const q1 = val(rec, 'sleepS');
+    if (q1.length >= 2) X.sh = V.sh = avg(q1) / 3600;
+    const pen = {};
+    let sw = 0, sp = 0, mx = 0, n = 0;
+    FIND.forEach(([k, , w, g, b]) => { const p = penal(X[k], g, b); if (p == null) return; pen[k] = p; sw += w; sp += w * p; mx = Math.max(mx, p); n++; });
+    const feel = typeof FEEL[d] === 'number' ? FEEL[d] : null;
+    if (pen.rhr == null || n < 3) return { ok: false, n, X, V, B, P: pen, feel, fin: feel };
+    const idx = 0.75 * (sp / sw) + 0.25 * mx;
+    let lvl = idx < 0.5 ? 0 : idx < 1.1 ? 1 : idx < 1.8 ? 2 : 3;
+    if (lvl === 0 && (pen.rhr > 0 || (pen.ss != null && pen.ss > 0))) lvl = 1;
+    const fin = feel == null ? lvl : feel > lvl ? feel : Math.max(feel, lvl - 1);
+    return { ok: true, n, idx, lvl, fin, feel, score: Math.max(0, Math.min(100, 100 - (idx * 100) / 3)), X, V, B, P: pen };
+  }
+  // conseil d'ajustement d'une séance selon le niveau final
+  function adjust(s, lvl) {
+    const d = s.dur || 0, r5 = (x) => Math.max(10, Math.round(x / 5) * 5);
+    if (lvl == null || lvl <= 1 || s.cat === 'rest') return { kind: 'keep', advice: 'Séance maintenue telle que prévue.' };
+    if (s.cat === 'race') return { kind: 'keep', advice: 'Jour de course : séance maintenue, partez prudemment et écoutez-vous.' };
+    if (lvl === 3) return { kind: 'rest', advice: 'Repos aujourd\u2019hui, ou 30\u2032 de vélo ou de marche en Z1 si vous en avez envie.' };
+    if (s.cat === 'qual') { const m = d ? Math.min(45, d) : 45; return { kind: 'run', dur: m, title: `EF ${m}' (au lieu de : ${s.title})`, advice: `Remplacez par ${m}\u2032 d\u2019EF en Z2, ou décalez cette séance de qualité de 48 h.` }; }
+    if (s.cat === 'long' && d) { const m = r5(d * 0.75); return { kind: 'run', dur: m, title: `${s.title} raccourcie (${fDur(m)})`, advice: `Raccourcissez de 25 % : ${fDur(m)} en EF stricte.` }; }
+    if (s.cat === 'easy' && d) { const m = r5(d * 0.8); return { kind: 'run', dur: m, title: `${s.title} raccourci (${fDur(m)})`, advice: `Raccourcissez de 20 % : ${fDur(m)} en EF.` }; }
+    if (s.cat === 'str') return { kind: 'keep', advice: 'Allégez les charges de 30 % et évitez le Lower lourd.' };
+    if (s.cat === 'cross') return { kind: 'keep', advice: 'Vélo maintenu, en restant en Z1\u2013Z2.' };
+    return { kind: 'keep', advice: 'Séance maintenue, à adapter aux sensations.' };
+  }
+  const formToday = () => (FORM_ON ? formOf(TODAY) : null);
+  function recoBlock(s) {
+    if (!FORM_ON || s.d !== TODAY) return '';
+    const f = formToday();
+    if (f.fin == null) return `<div class="reco" style="--lc:var(--mute)"><div class="rh"><b>Forme : données insuffisantes</b></div><p>Il faut environ 5 semaines de FC de repos et de sommeil. Vous pouvez indiquer votre ressenti dans l\u2019onglet Forme.</p></div>`;
+    const a = adjust(s, f.fin), done0 = isDone(s), conv = IV.convert(s);
+    const canSend = IVK && !done0 && (conv || a.kind === 'run');
+    const btn = canSend ? `<button class="btn" id="ivday">${a.kind === 'rest' ? 'Mettre repos sur la montre' : a.kind === 'run' ? 'Envoyer la séance adaptée sur la montre' : 'Envoyer la séance sur la montre'}</button>` : '';
+    return `<div class="reco" style="--lc:${LV[f.fin][1]}"><div class="rh"><b>Forme : ${LV[f.fin][0]}</b><span>${f.ok ? 'score ' + Math.round(f.score) + '/100' : 'selon votre ressenti'}</span></div><p>${esc(a.advice)}</p>${btn}</div>`;
+  }
 
   // ---------- Intervals.icu -> Garmin Connect -> montre (la clé reste sur cet appareil) ----------
   const IVB = LS.get('mp.ivbase') || 'https://intervals.icu/api/v1';
@@ -858,33 +958,40 @@ var IV = (function(){
   }
   function ivBuild(from, to) {
     const ev = [], shown = [], per = {};
+    const ft = formToday(), lv = ft && ft.fin != null ? ft.fin : -1;
     S.filter((s) => s.d >= from && s.d <= to).forEach((s) => {
-      const c = IV.convert(s);
+      let c = IV.convert(s), name = s.title;
+      if (s.d === TODAY && lv >= 2) {
+        const a = adjust(s, lv);
+        if (a.kind === 'rest') return; // repos conseillé : la séance est retirée de la montre
+        if (a.kind === 'run') { c = { sport: 'Run', text: '- ' + a.dur + 'm Z2 HR', structured: false }; name = a.title; }
+      }
       if (!c) return;
       per[s.d] = (per[s.d] || 0) + 1;
-      const e = { category: 'WORKOUT', start_date_local: s.d + 'T00:00:00', type: c.sport, name: String(s.title).slice(0, 80), description: c.text, external_id: 'monplan-' + s.d + '-' + per[s.d] };
+      const e = { category: 'WORKOUT', start_date_local: s.d + 'T00:00:00', type: c.sport, name: String(name).slice(0, 80), description: c.text, external_id: 'monplan-' + s.d + '-' + per[s.d] };
       if (s.dur) e.moving_time = Math.round(s.dur * 60);
-      ev.push(e); shown.push({ d: s.d, name: s.title, text: c.text, st: c.structured });
+      ev.push(e); shown.push({ d: s.d, name, text: c.text, st: c.structured });
     });
     return { ev, shown };
   }
-  async function ivSend() {
+  async function ivSend(oneDay) {
     if (!IVK || ivBusy) return;
     ivBusy = true;
     try {
-      const from = TODAY, to = P.addD(TODAY, 13), b = ivBuild(from, to), H = { Authorization: ivAuth(), 'Content-Type': 'application/json' };
+      const from = TODAY, to = oneDay ? TODAY : P.addD(TODAY, 13), b = ivBuild(from, to), H = { Authorization: ivAuth(), 'Content-Type': 'application/json' };
       // retire les séances envoyées avant et qui ne sont plus au plan sur cette période (jour déplacé, séance supprimée)
       try {
         const cur = await (await ivFetch(`/athlete/0/events?oldest=${from}&newest=${to}`, { headers: H })).json();
         const keep = new Set(b.ev.map((e) => e.external_id));
-        const stale = (Array.isArray(cur) ? cur : []).filter((e) => e && typeof e.external_id === 'string' && e.external_id.indexOf('monplan-') === 0 && !keep.has(e.external_id)).map((e) => ({ external_id: e.external_id }));
+        const inRange = (id) => { const d = id.slice(8, 18); return d >= from && d <= to; };
+        const stale = (Array.isArray(cur) ? cur : []).filter((e) => e && typeof e.external_id === 'string' && e.external_id.indexOf('monplan-') === 0 && inRange(e.external_id) && !keep.has(e.external_id)).map((e) => ({ external_id: e.external_id }));
         if (stale.length) await ivFetch('/athlete/0/events/bulk-delete', { method: 'PUT', headers: H, body: JSON.stringify(stale) });
       } catch (e) { if (/clé/.test(e.message)) throw e; }
       if (b.ev.length) await ivFetch('/athlete/0/events/bulk?upsert=true', { method: 'POST', headers: H, body: JSON.stringify(b.ev) });
-      IVK.last = { at: Date.now(), from, to, n: b.ev.length, list: b.shown };
-      LS.set('mp.ivk', IVK);
+      if (!oneDay) { IVK.last = { at: Date.now(), from, to, n: b.ev.length, list: b.shown }; LS.set('mp.ivk', IVK); }
       render();
-      toast(b.ev.length ? plural(b.ev.length, 'séance') + ' envoyée' + (b.ev.length > 1 ? 's' : '') + ' vers Intervals.icu.' : 'Aucune séance de course ou de vélo à envoyer sur 14 jours.');
+      if (oneDay) toast(b.ev.length ? 'Séance du jour envoyée : la montre la reçoit à sa prochaine synchronisation.' : 'Séance du jour retirée de la montre : repos.');
+      else toast(b.ev.length ? plural(b.ev.length, 'séance') + ' envoyée' + (b.ev.length > 1 ? 's' : '') + ' vers Intervals.icu.' : 'Aucune séance de course ou de vélo à envoyer sur 14 jours.');
     } catch (e) { toast(e.message || 'Envoi impossible.', 1); }
     finally { ivBusy = false; }
   }
@@ -961,7 +1068,7 @@ var IV = (function(){
       <div class="bt"><span>${esc(label)}</span>${chip(s)}</div>
       <h2>${esc(s.title)}</h2>
       ${f.length ? `<div class="figs">${f.map((x) => `<div class="fig${x[2] ? ' txt' : ''}"><div class="l">${x[0]}</div><div class="v">${esc(x[1])}</div></div>`).join('')}</div>` : ''}
-      ${ga ? realBlock(s, ga) : ''}
+      ${ga ? realBlock(s, ga) : ''}${recoBlock(s)}
       ${s.det ? `<p class="det">${esc(s.det)}</p>` : ''}${ex}
       ${s.notes ? `<div class="note"><b>Note</b>${esc(s.notes)}</div>` : ''}
       ${s.x && s.x.length ? `<dl class="xtra">${s.x.map((p) => `<dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd>`).join('')}</dl>` : ''}
@@ -974,7 +1081,9 @@ var IV = (function(){
     if (!S.length) msg = plan.src === 'file' && plan.needStart && !plan.start ? 'Indiquez la date de début du plan dans l\u2019onglet Fichier pour afficher les séances.' : 'Aucune séance dans ce plan.';
     else if (d < S[0].d) msg = `Le plan commence le ${fLongL(S[0].d)}.`;
     else if (d > S[S.length - 1].d) msg = `Le plan est terminé depuis le ${fLongL(S[S.length - 1].d)}.`;
-    return `<article class="bib">${PINS}<div class="bt"><span>${d === TODAY ? 'Aujourd\u2019hui' : 'Ce jour-là'}</span><span class="chip">${dotS('rest')}Repos</span></div><h2>Repos</h2><p class="det">${msg}</p>${nx ? `<div class="bf"><button class="btn pri" data-go="${nx.d}">Prochaine séance : ${esc(fLongL(nx.d))}, ${esc(nx.title)}</button></div>` : ''}</article>`;
+    const fr = FORM_ON && d === TODAY ? formToday() : null;
+    const fb = fr && fr.fin != null ? `<div class="reco" style="--lc:${LV[fr.fin][1]}"><div class="rh"><b>Forme : ${LV[fr.fin][0]}</b><span>${fr.ok ? 'score ' + Math.round(fr.score) + '/100' : 'selon votre ressenti'}</span></div><p>${fr.fin >= 2 ? 'Bonne journée pour récupérer : sommeil, hydratation, mobilité douce.' : 'Journée de repos prévue : profitez-en.'}</p></div>` : '';
+    return `<article class="bib">${PINS}<div class="bt"><span>${d === TODAY ? 'Aujourd\u2019hui' : 'Ce jour-là'}</span><span class="chip">${dotS('rest')}Repos</span></div><h2>Repos</h2><p class="det">${msg}</p>${fb}${nx ? `<div class="bf"><button class="btn pri" data-go="${nx.d}">Prochaine séance : ${esc(fLongL(nx.d))}, ${esc(nx.title)}</button></div>` : ''}</article>`;
   }
   function row(s) {
     const ga = actBy[s.id], isD = isDone(s), m = ga ? 'Réalisé : ' + realFigs(ga).slice(0, 3).map((x) => x[1]).join(', ') : meta(s);
@@ -1073,6 +1182,7 @@ var IV = (function(){
         <p class="small">Excel (.xlsx, .xls), Numbers, OpenDocument ou CSV. Le fichier est lu sur cet appareil et n'est envoyé nulle part. Les séances cochées restent cochées quand vous réimportez une version modifiée.</p></section>
       <section class="pan"><h3>Garmin : mes activités</h3>${gPanel()}</section>
       <section class="pan"><h3>Intervals.icu</h3>${ivPanel()}</section>
+      <section class="pan"><h3>Forme</h3>${formPanel()}</section>
       ${st}${rep}
       <section class="pan"><h3>Format attendu</h3><p>Une ligne par séance, avec une ligne d'en-têtes. Seule la date est indispensable, l'ordre et les noms exacts des colonnes sont libres.</p>
         <dl class="cl"><dt>Date</dt><dd>03/12/2026 ou date Excel</dd><dt>Séance</dt><dd>VMA 8 × 400 m</dd><dt>Type</dt><dd>Endurance, Fractionné, Seuil, Sortie longue, Renfo, Vélo, Repos…</dd><dt>Durée</dt><dd>55, 1h30 ou 1:30</dd><dt>Distance</dt><dd>10 (km)</dd><dt>Intensité</dt><dd>Allure, zone, % VMA</dd><dt>Détails, Notes</dt><dd>Texte libre, retours à la ligne conservés</dd><dt>Semaine, Phase</dt><dd>Pour regrouper le plan</dd></dl>
@@ -1097,6 +1207,68 @@ var IV = (function(){
       <p class="small">Muscu, repos et courses ne sont pas envoyés. Cibles : zones de FC et allures de votre profil Intervals.icu.</p>`;
   }
 
+  function vForme() {
+    const f = formOf(TODAY);
+    hd.innerHTML = `<div class="in">${bar()}<h1>Forme</h1><div class="sub"><span>Vos 4 derniers jours comparés aux 28 précédents</span></div></div>`;
+    const lc = f.fin != null ? LV[f.fin][1] : 'var(--mute)';
+    const drivers = f.ok ? FIND.filter(([k]) => f.P[k] != null && f.P[k] >= 1).sort((a, b) => f.P[b[0]] - f.P[a[0]]).slice(0, 2).map(([k]) => FPHR[k]) : [];
+    const hero = `<div class="fhero" style="--lc:${lc}"><div class="lv">${f.fin != null ? LV[f.fin][0] : 'Données insuffisantes'}</div>
+      ${f.ok ? `<div class="sc"><span><b>${Math.round(f.score)}</b>/100</span><span>indice ${f.idx.toFixed(2).replace('.', ',')}</span>${f.feel != null && f.fin !== f.lvl ? `<span>indicateurs : ${LV[f.lvl][0].toLowerCase()}, ajusté par votre ressenti</span>` : ''}</div>` : ''}
+      <p>${f.ok ? (drivers.length ? 'Ce qui pèse le plus : ' + drivers.join(' et ') + '.' : 'Aucun indicateur ne tire vers le bas.') : `Il faut au moins la FC de repos et 2 autres indicateurs, avec environ 5 semaines d\u2019historique (${f.n} indicateur${f.n > 1 ? 's' : ''} disponible${f.n > 1 ? 's' : ''}).${f.feel != null ? ' Niveau affiché : votre ressenti.' : ''}`}</p></div>`;
+    const feel = `<h3>Votre ressenti aujourd\u2019hui</h3><div class="feel">${LV.map((l, i) => `<button data-feel="${i}" style="--lc:${l[1]}" aria-pressed="${f.feel === i}">${l[0]}</button>`).join('')}${f.feel != null ? '<button class="clr" data-feel="x">Effacer</button>' : ''}</div>
+      <p class="small">Le ressenti peut dégrader le niveau sans limite, et l\u2019améliorer d\u2019un cran au plus.</p>`;
+    const fmtX = { rhr: (v) => (v == null ? '\u2013' : (v >= 0 ? '+' : '') + v.toFixed(1).replace('.', ',') + ' bpm'), load: (v) => (v == null ? '\u2013' : '\u00d7 ' + v.toFixed(2).replace('.', ',')), ss: (v) => (v == null ? '\u2013' : Math.round(v) + '/100'), hrv: (v) => (v == null ? '\u2013' : Math.round(v * 100) + ' %'), sh: (v) => (v == null ? '\u2013' : fDur(v * 60)) };
+    const baseTxt = { rhr: () => (f.B.rhr ? Math.round(f.B.rhr) + ' bpm' : ''), load: () => (f.B.load ? Math.round(f.B.load) + ' /j' : ''), ss: () => '', hrv: () => (f.B.hrv ? Math.round(f.B.hrv) + ' ms' : ''), sh: () => '' };
+    const now = { rhr: () => (f.V.rhr ? Math.round(f.V.rhr) + ' bpm' : ''), load: () => (f.V.load ? Math.round(f.V.load) + ' /j' : ''), ss: () => '', hrv: () => (f.V.hrv ? Math.round(f.V.hrv) + ' ms' : ''), sh: () => '' };
+    const ind = `<h3>Les 5 indicateurs</h3><div class="ind"><div class="h">Indicateur</div><div class="h">4 derniers jours</div><div class="h">Base 28 j</div><div class="h">Pénalité</div>
+      ${FIND.map(([k, l, w]) => { const p = f.P[k]; const col = p == null ? 'var(--line)' : p < 0.75 ? LV[0][1] : p < 1.5 ? LV[1][1] : p < 2.25 ? LV[2][1] : LV[3][1];
+        return `<div>${l}<small>poids ${Math.round(w * 100)} %</small></div><div>${fmtX[k](f.X[k])}<small>${now[k]()}</small></div><div>${baseTxt[k]() || '<small>\u2013</small>'}</div><div>${p == null ? '<small>pas de donnée</small>' : p.toFixed(1).replace('.', ',') + ' / 3'}<div class="pb"><i style="width:${p == null ? 0 : (p / 3) * 100}%;background:${col}"></i></div></div>`; }).join('')}</div>`;
+    const next = [0, 1, 2].map((i) => P.addD(TODAY, i));
+    const adj = `<h3>Séances ajustées</h3>${next.map((d) => { const l = (byD[d] || []).filter((s) => s.cat !== 'rest'); const fl = d === TODAY ? f.fin : f.fin;
+        return l.map((s) => { const a = adjust(s, fl); return `<div class="adj"><span class="small">${esc(cap(fLongL(d)))}</span><b>${esc(a.kind === 'run' ? a.title : s.title)}</b><p>${esc(a.advice)}</p></div>`; }).join(''); }).join('') || '<p class="empty">Pas de séance dans les 3 prochains jours.</p>'}
+      ${IVK && (byD[TODAY] || []).some((s) => s.cat !== 'rest' && !isDone(s)) ? '<div class="bf"><button class="btn red" id="ivday">Envoyer la séance du jour adaptée sur la montre</button></div>' : ''}
+      <p class="small">Les jours suivants sont ajustés selon la forme d\u2019aujourd\u2019hui ; refaites le point chaque matin. Votre plan Excel n\u2019est pas modifié.</p>`;
+    main.innerHTML = `<div class="in">${hero}
+      <h3>Suivi sur 14 jours</h3><div class="fchart"><svg id="fsvg" role="img" aria-label="Score de forme sur 14 jours"></svg></div>
+      <p class="small">Score = 100 \u2212 indice \u00d7 33,3. Au-dessus de 83 : très en forme ; de 63 à 83 : en forme ; en dessous de 63 : fatigué ou crevé.</p>
+      ${feel}${ind}${adj}
+      <p class="small" style="margin-top:22px">Indice = 75 % de la moyenne pondérée des pénalités + 25 % de la pire. Seuils : 0,5 / 1,1 / 1,8. Charge d\u2019une séance : minutes en Z1 à Z5 pondérées 1, 2, 3, 5, 8 ; hors zone 0,5 ; sans zones, durée \u00d7 1,5.</p></div>`;
+    drawForm();
+  }
+  let fro = null;
+  function drawForm() {
+    if (fro) { fro.disconnect(); fro = null; }
+    const svg = $('#fsvg');
+    if (!svg) return;
+    const pts = [];
+    for (let i = 13; i >= 0; i--) { const d = P.addD(TODAY, -i), f = formOf(d); pts.push({ d, f }); }
+    const draw = () => {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W || !H) return;
+      const L = 30, Rm = 12, T = 10, Bm = 26, x = (i) => L + ((W - L - Rm) * i) / 13, y = (v) => T + ((H - T - Bm) * (100 - v)) / 100;
+      let o = '';
+      [[83, 'très en forme'], [63, 'en forme']].forEach(([v]) => { o += `<line x1="${L}" x2="${W - Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--mute)" stroke-dasharray="4 5" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; });
+      o += `<line x1="${L}" x2="${W - Rm}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+      let path = '', pen = false;
+      pts.forEach((p, i) => { if (p.f.ok) { path += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.f.score).toFixed(1) + ' '; pen = true; } else pen = false; });
+      if (path) o += `<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
+      pts.forEach((p, i) => {
+        if (p.f.ok) o += `<circle cx="${x(i)}" cy="${y(p.f.score)}" r="${p.d === TODAY ? 7 : 5}" fill="${LV[p.f.fin][1]}" stroke="var(--bg)" stroke-width="2"><title>${esc(fShort(p.d))} : ${Math.round(p.f.score)} (${LV[p.f.fin][0]})</title></circle>`;
+        if (W >= 520 || i % 2 === 1 || i === 13) o += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${+p.d.slice(8)}</text>`;
+      });
+      if (!pts.some((p) => p.f.ok)) o += `<text x="${(L + W) / 2}" y="${H / 2}" text-anchor="middle">Pas encore assez de données</text>`;
+      svg.innerHTML = o;
+    };
+    fro = new ResizeObserver(draw);
+    fro.observe(svg);
+    draw();
+  }
+  function formPanel() {
+    const n = Object.keys(DAYS).filter((d) => d >= P.addD(TODAY, -31) && DAYS[d].rhr).length;
+    return `<label class="sw"><span><b>Calcul de forme</b><span class="small">Ajoute l\u2019onglet Forme : état du jour, suivi sur 14 jours, séances ajustées, et un encadré sous la séance du jour.</span></span><input type="checkbox" role="switch" id="formsw"${FORM_ON ? ' checked' : ''}></label>
+      ${FORM_ON ? `<p class="small">${n} jour${n > 1 ? 's' : ''} de FC de repos sur les 32 derniers (il en faut au moins 12). Sources : synchro Garmin et/ou Intervals.icu.</p>` : ''}`;
+  }
+
   function gPanel() {
     const fmt = (t) => { try { return DF({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); } catch (e) { return ''; } };
     if (GK && !GK.stale && G) return `<p>${plural(G.acts.length, 'activité')} sur ce téléphone. Dernière synchro GitHub : ${esc(fmt(G.updated))}.</p>${(G.warn || []).map((w) => `<p class="small warn">${esc(w)}</p>`).join('')}
@@ -1107,12 +1279,13 @@ var IV = (function(){
       <details class="gadv"><summary>Adresse du fichier chiffré</summary><div class="fld" style="max-width:none"><input id="gurl" type="url" inputmode="url" value="${esc(gUrl())}" placeholder="https://raw.githubusercontent.com/…/garmin.enc"></div></details>`;
   }
 
-  const view = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : 'aujourdhui'; };
+  const view = () => { const h = location.hash.slice(1); return VIEWS.includes(h) && (h !== 'forme' || FORM_ON) ? h : 'aujourdhui'; };
   function render() {
     const v = view();
-    document.querySelectorAll('.tabs button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    document.querySelectorAll('.tabs button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); if (b.dataset.v === 'forme') b.hidden = !FORM_ON; });
+    if (v !== 'forme' && fro) { fro.disconnect(); fro = null; }
     hd.className = 'hd' + (v === 'aujourdhui' ? ' lift' : '');
-    ({ aujourdhui: vToday, 'a-venir': vNext, plan: vPlan, fichier: vFile })[v]();
+    ({ aujourdhui: vToday, 'a-venir': vNext, plan: vPlan, forme: vForme, fichier: vFile })[v]();
     if (openId) openSheet(openId);
   }
   const go = (v) => { if (location.hash !== '#' + v) location.hash = v; else render(); };
@@ -1184,6 +1357,8 @@ var IV = (function(){
     if (t.id === 'gsync') { gSync(true); return; }
     if (t.id === 'ivsend') { t.disabled = true; t.textContent = 'Envoi…'; ivSend().finally(() => { if (t.isConnected) { t.disabled = false; } }); return; }
     if (t.id === 'ivpull') { ivPull(true); return; }
+    if (t.id === 'ivday') { t.disabled = true; t.textContent = 'Envoi…'; ivSend(true).finally(() => { if (t.isConnected) t.disabled = false; }); return; }
+    if (ds.feel != null) { if (ds.feel === 'x') delete FEEL[TODAY]; else FEEL[TODAY] = +ds.feel; LS.set('mp.feel', FEEL); render(); return; }
     if (t.id === 'ivforget') {
       if (t.dataset.armed) { IVK = null; IVD = null; try { localStorage.removeItem('mp.ivk'); localStorage.removeItem('mp.ivdata'); } catch (x) {} gMatch(); render(); toast('Clé Intervals.icu effacée de cet appareil.'); }
       else { t.dataset.armed = '1'; t.textContent = 'Confirmer'; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Oublier la clé'; } }, 4000); }
@@ -1223,6 +1398,7 @@ var IV = (function(){
     const t = e.target;
     if (t === fi) { importFile(fi.files && fi.files[0]); fi.value = ''; return; }
     if (t.dataset && t.dataset.sh != null) { const off = new Set(plan.off || []); if (t.checked) off.delete(t.dataset.sh); else off.add(t.dataset.sh); plan.off = [...off]; LS.set('mp.plan', plan); resolve(); render(); return; }
+    if (t.id === 'formsw') { FORM_ON = t.checked; LS.set('mp.form', FORM_ON); render(); toast(FORM_ON ? 'Onglet Forme ajouté.' : 'Calcul de forme désactivé.'); return; }
     if (t.id === 'ivpullsw') {
       IVK.pull = t.checked; LS.set('mp.ivk', IVK);
       if (t.checked) { render(); ivPull(true); }
