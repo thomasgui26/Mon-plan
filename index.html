@@ -204,6 +204,15 @@ ol.steps li{margin:6px 0}
 .rlk{display:inline-block;width:18px;height:3px;border-radius:2px;background:var(--ink)}
 form.fld{max-width:340px}
 .gadv summary{padding:10px 0;font-size:15px;color:var(--mute)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;cursor:pointer;margin:4px 0 6px}
+.sw > span{display:flex;flex-direction:column;gap:2px}
+.sw input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.sw input::before{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw input:checked{background:var(--ok)}
+.sw input:checked::before{transform:translateX(20px)}
+.sw input:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.sw input,.sw input::before{transition:none}}
+.sub4{font:700 19px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:18px 0 0}
 .ivtxt{margin:4px 0 12px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
@@ -750,10 +759,33 @@ var IV = (function(){
   const gDue = () => GK && !GK.stale && (!G || Date.now() - (G.fetched || 0) > 15 * 60e3);
   const GT = (t) => (/run|trail|track|treadmill|jog|ultra|obstacle/.test(t) ? 'run' : /cycl|bik|ride|spin/.test(t) ? 'bike' : /walk|hik|mountaineer/.test(t) ? 'walk' : /swim/.test(t) ? 'swim' : /strength|fitness_equipment|hiit|cardio|yoga|pilates|mobility|breath|training|climb|boulder/.test(t) ? 'str' : 'oth');
   const FITS = { run: ['easy', 'qual', 'long', 'race'], walk: ['easy', 'qual', 'long', 'race', 'cross'], bike: ['cross'], swim: ['cross'], str: ['str'], oth: ['oth', 'cross', 'str'] };
+  let DAYS = {};
+  const tsOf = (s) => { const t = new Date(String(s || '').replace(' ', 'T')).getTime(); return isNaN(t) ? 0 : t; };
+  // activités des deux sources : synchro Garmin (GitHub) et, si l'interrupteur est activé, Intervals.icu ; sans doublon
+  function allActs() {
+    const g = (G && G.acts) || [];
+    const iv = (IVK && IVK.pull && IVD && IVD.acts) || [];
+    if (!iv.length) return g;
+    if (!g.length) return iv;
+    const out = g.slice();
+    iv.forEach((a) => {
+      const ta = tsOf(a.s), ga = GT(String(a.t || ''));
+      const dup = g.some((b) => (a.gid && String(b.id) === String(a.gid)) || (Math.abs(tsOf(b.s) - ta) <= 5 * 60e3 && GT(String(b.t || '')) === ga));
+      if (!dup) out.push(a);
+    });
+    return out;
+  }
+  function allDays() {
+    const out = {}, add = (src) => Object.keys(src || {}).forEach((d) => { const o = out[d] = out[d] || {}; Object.keys(src[d]).forEach((k) => { if (o[k] == null && src[d][k] != null) o[k] = src[d][k]; }); });
+    add(G && G.days);
+    if (IVK && IVK.pull && IVD) add(IVD.days);
+    return out;
+  }
   function gMatch() {
-    actBy = {}; extraBy = {}; actsByDay = {};
-    if (!G || !G.acts) return;
-    G.acts.forEach((a) => { const d = String(a.s || '').slice(0, 10); if (/^\d{4}-\d\d-\d\d$/.test(d)) (actsByDay[d] = actsByDay[d] || []).push(a); });
+    actBy = {}; extraBy = {}; actsByDay = {}; DAYS = allDays();
+    const LIST = allActs();
+    if (!LIST.length) return;
+    LIST.forEach((a) => { const d = String(a.s || '').slice(0, 10); if (/^\d{4}-\d\d-\d\d$/.test(d)) (actsByDay[d] = actsByDay[d] || []).push(a); });
     Object.keys(actsByDay).forEach((d) => {
       const day = (byD[d] || []).filter((s) => s.cat !== 'rest');
       actsByDay[d].forEach((a) => {
@@ -768,7 +800,48 @@ var IV = (function(){
 
   // ---------- Intervals.icu -> Garmin Connect -> montre (la clé reste sur cet appareil) ----------
   const IVB = LS.get('mp.ivbase') || 'https://intervals.icu/api/v1';
-  let IVK = LS.get('mp.ivk'), ivBusy = false;
+  let IVK = LS.get('mp.ivk'), ivBusy = false, ivPullBusy = false;
+  let IVD = LS.get('mp.ivdata');
+  const ivNum = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v * 10) / 10 : undefined);
+  function ivMap(a) {
+    const o = { id: 'iv' + a.id, src: 'iv', gid: a.external_id != null ? String(a.external_id) : undefined, n: a.name || '',
+      t: String(a.type || '').replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase(), s: String(a.start_date_local || '').replace('T', ' ').slice(0, 19),
+      dist: ivNum(a.distance), dur: ivNum(a.elapsed_time || a.moving_time), mov: ivNum(a.moving_time), up: ivNum(a.total_elevation_gain), down: ivNum(a.total_elevation_loss),
+      hr: ivNum(a.average_heartrate), hrMax: ivNum(a.max_heartrate), cal: ivNum(a.calories), load: ivNum(a.icu_training_load), desc: a.description || undefined };
+    Object.keys(o).forEach((k) => { if (o[k] === undefined || o[k] === '') delete o[k]; });
+    return o;
+  }
+  const ivDue = () => IVK && IVK.pull && (!IVD || Date.now() - (IVD.fetched || 0) > 15 * 60e3);
+  async function ivPull(manual) {
+    if (!IVK || !IVK.pull || ivPullBusy) return;
+    ivPullBusy = true;
+    try {
+      const H = { Authorization: ivAuth() };
+      const full = !IVD || !Array.isArray(IVD.acts);
+      const far = P.addD(TODAY, -60), first = S.length && S[0].d < far ? S[0].d : far;
+      const oldest = full ? first : P.addD(TODAY, -21);
+      const raw = await (await ivFetch(`/athlete/0/activities?oldest=${oldest}&newest=${TODAY}`, { headers: H })).json();
+      let well = [];
+      try { well = await (await ivFetch(`/athlete/0/wellness?oldest=${P.addD(oldest, -7)}&newest=${TODAY}`, { headers: H })).json(); } catch (e) { if (/clé/.test(e.message)) throw e; }
+      let stubs = 0;
+      const got = [];
+      (Array.isArray(raw) ? raw : []).forEach((a) => { if (!a || a._note || !a.type) { stubs++; return; } got.push(ivMap(a)); });
+      const acts = (full ? [] : IVD.acts.filter((a) => String(a.s).slice(0, 10) < oldest)).concat(got);
+      const days = full ? {} : Object.assign({}, IVD.days);
+      const W = (Array.isArray(well) ? well : []).filter((w) => w && /^\d{4}-\d\d-\d\d$/.test(w.id)).sort((x, y) => (x.id < y.id ? -1 : 1));
+      W.forEach((w, i) => {
+        const win = W.slice(Math.max(0, i - 6), i + 1), avg = (k) => { const v = win.map((x) => x[k]).filter((x) => typeof x === 'number' && x > 0); return v.length >= 3 ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : undefined; };
+        const o = { rhr: ivNum(w.restingHR), rhr7: avg('restingHR'), sleepS: ivNum(w.sleepSecs), sleepScore: ivNum(w.sleepScore), hrv: ivNum(w.hrv), hrvWeek: avg('hrv') };
+        Object.keys(o).forEach((k) => { if (o[k] === undefined || o[k] === null || o[k] === 0) delete o[k]; });
+        if (Object.keys(o).length) days[w.id] = o;
+      });
+      IVD = { acts, days, fetched: Date.now(), stubs, kept: got.length };
+      if (!LS.set('mp.ivdata', IVD)) toast('Stockage plein : données Intervals.icu gardées pour cette session.', 1);
+      gMatch(); render();
+      if (manual) toast(stubs && !got.length ? 'Intervals.icu ne transmet pas vos activités Garmin : gardez la synchro Garmin.' : 'Intervals.icu à jour : ' + plural(acts.length, 'activité') + '.', stubs && !got.length);
+    } catch (e) { if (manual) toast(e.message || 'Lecture Intervals.icu impossible.', 1); }
+    finally { ivPullBusy = false; }
+  }
   const ivAuth = () => 'Basic ' + btoa('API_KEY:' + IVK.key);
   async function ivFetch(path, opt) {
     let r;
@@ -837,7 +910,7 @@ var IV = (function(){
     const f = realFigs(a), dm = s.dur != null && a.dur ? Math.round(a.dur / 60 - s.dur) : null;
     const hh = /\d\d:\d\d/.test(String(a.s).slice(11, 16)) ? String(a.s).slice(11, 16).replace(':', ' h ') : '';
     const te = a.te ? `Effet d\u2019entraînement aérobie ${String(a.te).replace('.', ',')}${a.teL && TEL[a.teL] ? ', ' + TEL[a.teL] : ''}.` : '';
-    return `<div class="real"><div class="rh"><b>Réalisé avec Garmin</b><span>${esc(a.n || 'Activité')}${hh ? ', ' + esc(hh) : ''}</span></div>
+    return `<div class="real"><div class="rh"><b>Réalisé${a.src === 'iv' ? ' (Intervals.icu)' : ' (Garmin)'}</b><span>${esc(a.n || 'Activité')}${hh ? ', ' + esc(hh) : ''}</span></div>
       <div class="rf">${f.map((x) => `<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')}</div>
       ${dm != null && Math.abs(dm) >= 5 ? `<p>${dm > 0 ? 'Plus long' : 'Plus court'} que prévu de ${fDur(Math.abs(dm))}.</p>` : ''}${te ? `<p>${te}</p>` : ''}</div>`;
   }
@@ -892,7 +965,7 @@ var IV = (function(){
       ${s.det ? `<p class="det">${esc(s.det)}</p>` : ''}${ex}
       ${s.notes ? `<div class="note"><b>Note</b>${esc(s.notes)}</div>` : ''}
       ${s.x && s.x.length ? `<dl class="xtra">${s.x.map((p) => `<dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd>`).join('')}</dl>` : ''}
-      ${s.cat !== 'rest' ? `<div class="bf">${ga ? `<span class="gok">${CHECK}Faite, enregistrée par Garmin</span>` : `<button class="btn ${isD ? 'done' : 'pri'}" data-done="${esc(s.id)}" aria-pressed="${isD}">${isD ? CHECK + 'Séance faite' : 'Marquer comme faite'}</button>`}${s.phase ? `<span class="ph1">Phase ${esc(s.phase)}</span>` : ''}</div>` : ''}
+      ${s.cat !== 'rest' ? `<div class="bf">${ga ? `<span class="gok">${CHECK}Faite, enregistrée par ${ga.src === 'iv' ? 'Intervals.icu' : 'Garmin'}</span>` : `<button class="btn ${isD ? 'done' : 'pri'}" data-done="${esc(s.id)}" aria-pressed="${isD}">${isD ? CHECK + 'Séance faite' : 'Marquer comme faite'}</button>`}${s.phase ? `<span class="ph1">Phase ${esc(s.phase)}</span>` : ''}</div>` : ''}
     </article>`;
   }
   function restBib(d) {
@@ -928,9 +1001,9 @@ var IV = (function(){
     const next = S.filter((s) => s.d > sel).slice(0, 5);
     const ws = inP ? work(weeks[wi].s) : [];
     const wm = sum(ws, 'dur'), wk = sum(ws, 'dist'), wd = ws.filter(isDone).length;
-    const wa = G ? Object.keys(actsByDay).filter((d) => d >= m && d <= P.addD(m, 6)).reduce((acc, d) => acc.concat(actsByDay[d]), []) : [];
+    const wa = Object.keys(actsByDay).filter((d) => d >= m && d <= P.addD(m, 6)).reduce((acc, d) => acc.concat(actsByDay[d]), []);
     const ra = wa.reduce((x, a) => x + (a.dur || 0), 0) / 60, rk = wa.reduce((x, a) => x + (a.dist || 0), 0) / 1000;
-    const hd0 = G && G.days ? G.days[sel] : null;
+    const hd0 = DAYS[sel] || null;
     const tired = hd0 && ((hd0.rhr && hd0.rhr7 && hd0.rhr >= hd0.rhr7 + 5) || (hd0.sleepS && hd0.sleepS < 6 * 3600));
     const morning = hd0 && (hd0.rhr || hd0.sleepS || hd0.hrv) ? `<h3>${sel === TODAY ? 'Ce matin' : 'Forme du jour'}</h3><dl class="mini">${hd0.rhr ? `<div class="${hd0.rhr7 && hd0.rhr >= hd0.rhr7 + 5 ? 'hot' : ''}"><dt>FC de repos</dt><dd>${esc(hd0.rhr)} bpm</dd>${hd0.rhr7 ? `<small>moy. 7 j : ${esc(hd0.rhr7)}</small>` : ''}</div>` : ''}${hd0.sleepS ? `<div class="${hd0.sleepS < 6 * 3600 ? 'hot' : ''}"><dt>Sommeil</dt><dd>${fDur(hd0.sleepS / 60)}</dd>${hd0.sleepScore ? `<small>score ${esc(hd0.sleepScore)}</small>` : ''}</div>` : ''}${hd0.hrv ? `<div><dt>VFC nuit</dt><dd>${esc(hd0.hrv)} ms</dd>${hd0.hrvWeek ? `<small>moy. 7 j : ${esc(hd0.hrvWeek)}</small>` : ''}</div>` : ''}</dl>${tired ? '<p class="small warn">Signal de fatigue (FC de repos haute ou nuit courte) : pensez à adapter la séance.</p>' : ''}` : '';
     const xs = extraBy[sel] || [];
@@ -963,7 +1036,7 @@ var IV = (function(){
     const ci = wIdx(TODAY), order = ['easy', 'long', 'qual', 'race', 'str', 'cross', 'oth'];
     const data = weeks.map((w) => { const by = {}; w.s.forEach((s) => { const v = val(s); if (v) by[s.cat] = (by[s.cat] || 0) + v; }); return { by, t: Object.values(by).reduce((a, b) => a + b, 0) }; });
     const real = weeks.map(() => 0);
-    if (G) Object.keys(actsByDay).forEach((d) => { const i = wIdx(d); if (i >= 0 && i < weeks.length) actsByDay[d].forEach((a) => { real[i] += useM ? (a.dur || 0) / 60 : useK ? (a.dist || 0) / 1000 : 1; }); });
+    Object.keys(actsByDay).forEach((d) => { const i = wIdx(d); if (i >= 0 && i < weeks.length) actsByDay[d].forEach((a) => { real[i] += useM ? (a.dur || 0) / 60 : useK ? (a.dist || 0) / 1000 : 1; }); });
     const hasReal = real.some((x) => x > 0);
     const mx = Math.max(1, ...data.map((d) => d.t), ...real), many = weeks.length > 16;
     const fv = (t) => (useM ? fDurC(t) : useK ? String(Math.round(t)) : String(t));
@@ -978,7 +1051,7 @@ var IV = (function(){
         <div class="xl">${weeks.map((w, i) => `<span class="${i === ci ? 'cur' : ''}">${many && i % 2 && i !== ci ? '' : 'S' + w.n}</span>`).join('')}</div>
         ${phs.some((p) => p.ph) ? `<div class="phs">${phs.map((p) => `<span style="flex-grow:${p.k}" title="${esc(p.ph)}">${esc(p.ph)}</span>`).join('')}</div>` : ''}
       </div></div>
-      <ul class="leg">${Object.keys(CAT).filter((c) => cats[c]).map((c) => `<li>${dotS(c)}${CAT[c][0]} (${cats[c]})</li>`).join('')}${hasReal ? '<li><span class="rlk"></span>Réalisé (Garmin)</li>' : ''}</ul>
+      <ul class="leg">${Object.keys(CAT).filter((c) => cats[c]).map((c) => `<li>${dotS(c)}${CAT[c][0]} (${cats[c]})</li>`).join('')}${hasReal ? '<li><span class="rlk"></span>Réalisé</li>' : ''}</ul>
       <h3>Toutes les semaines</h3>
       ${weeks.map((w, i) => `<details${i === ci ? ' open' : ''}><summary><span class="st">Semaine ${w.n}${w.ph ? ', ' + esc(w.ph) : ''}${i === ci ? ' (en cours)' : ''}<small>${esc(rng(w.m))}, ${tot(w.s)}</small></span></summary><ul class="list">${w.s.map(row).join('') || '<li class="empty">Semaine sans séance.</li>'}</ul></details>`).join('')}
     </div>`;
@@ -999,7 +1072,7 @@ var IV = (function(){
         <div class="bf"><label class="btn red" for="fi">${isF ? 'Importer une nouvelle version' : 'Importer un fichier Excel'}</label>${isF ? '<button class="btn" id="reset">Revenir à l\u2019exemple</button>' : ''}</div>
         <p class="small">Excel (.xlsx, .xls), Numbers, OpenDocument ou CSV. Le fichier est lu sur cet appareil et n'est envoyé nulle part. Les séances cochées restent cochées quand vous réimportez une version modifiée.</p></section>
       <section class="pan"><h3>Garmin : mes activités</h3>${gPanel()}</section>
-      <section class="pan"><h3>Garmin : séances sur la montre</h3>${ivPanel()}</section>
+      <section class="pan"><h3>Intervals.icu</h3>${ivPanel()}</section>
       ${st}${rep}
       <section class="pan"><h3>Format attendu</h3><p>Une ligne par séance, avec une ligne d'en-têtes. Seule la date est indispensable, l'ordre et les noms exacts des colonnes sont libres.</p>
         <dl class="cl"><dt>Date</dt><dd>03/12/2026 ou date Excel</dd><dt>Séance</dt><dd>VMA 8 × 400 m</dd><dt>Type</dt><dd>Endurance, Fractionné, Seuil, Sortie longue, Renfo, Vélo, Repos…</dd><dt>Durée</dt><dd>55, 1h30 ou 1:30</dd><dt>Distance</dt><dd>10 (km)</dd><dt>Intensité</dt><dd>Allure, zone, % VMA</dd><dt>Détails, Notes</dt><dd>Texte libre, retours à la ligne conservés</dd><dt>Semaine, Phase</dt><dd>Pour regrouper le plan</dd></dl>
@@ -1014,7 +1087,11 @@ var IV = (function(){
       <form id="ivform" class="fld"><label for="ivkey">Clé API Intervals.icu</label><input type="password" id="ivkey" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn red" type="submit" id="ivsub">Enregistrer la clé</button></form>
       <ol class="steps small"><li>Sur intervals.icu/settings, bloc Garmin : cochez « Upload planned workouts » (choisissez tous les entraînements, pas seulement « Outdoor »).</li><li>Tout en bas de la même page, Developer Settings : API Key, « (view) », puis « Generate » s'il n'y en a pas encore. Copiez-la.</li><li>Collez-la ci-dessus. Elle reste sur cet appareil et n'est envoyée qu'à Intervals.icu, jamais à GitHub.</li></ol>`;
     const L = IVK.last;
-    return `<div class="bf"><button class="btn red" id="ivsend">Envoyer les 14 prochains jours</button><button class="btn" id="ivforget">Oublier la clé</button></div>
+    const pull = `<label class="sw"><span><b>Récupérer mes activités depuis Intervals.icu</b><span class="small">Activités, FC de repos, sommeil et VFC lus par l'API Intervals.icu. S'ajoute à la synchro Garmin, sans doublon.</span></span><input type="checkbox" role="switch" id="ivpullsw"${IVK.pull ? ' checked' : ''}></label>
+      ${IVK.pull ? `<p class="small">${IVD ? `${plural((IVD.acts || []).length, 'activité')} lue${(IVD.acts || []).length > 1 ? 's' : ''}, mise à jour ${esc(fmt(IVD.fetched))}.` : 'Lecture en cours…'}</p>
+      ${IVD && IVD.stubs ? `<p class="small warn">${plural(IVD.stubs, 'activité')} ${IVD.stubs > 1 ? 'sont masquées' : 'est masquée'} par Intervals.icu, qui n'a pas le droit de partager par son API les données venues de Garmin ou de Strava. La synchro Garmin, elle, les apporte.</p>` : ''}
+      <div class="bf"><button class="btn" id="ivpull">Actualiser depuis Intervals.icu</button></div>` : ''}`;
+    return `${pull}<h4 class="sub4">Envoyer le plan vers la montre</h4><div class="bf"><button class="btn red" id="ivsend">Envoyer les 14 prochains jours</button><button class="btn" id="ivforget">Oublier la clé</button></div>
       ${L ? `<p class="small">Dernier envoi : ${esc(fmt(L.at))}, ${plural(L.n, 'séance')}. La montre les reçoit à sa prochaine synchronisation (Intervals.icu envoie environ 7 jours à l'avance).</p>
       <details class="gadv"><summary>Voir les séances envoyées</summary>${(L.list || []).map((x) => `<p><b>${esc(fShort(x.d))}, ${esc(x.name)}</b>${x.st ? '' : ' <span class="small">(bloc unique)</span>'}</p><pre class="ivtxt">${esc(x.text)}</pre>`).join('')}</details>` : '<p class="small">Pas encore d\u2019envoi. Renvoyez après chaque modification du plan : les séances déplacées sont mises à jour.</p>'}
       <p class="small">Muscu, repos et courses ne sont pas envoyés. Cibles : zones de FC et allures de votre profil Intervals.icu.</p>`;
@@ -1106,8 +1183,9 @@ var IV = (function(){
     if (ds.done) { if (done[ds.done]) delete done[ds.done]; else done[ds.done] = 1; LS.set('mp.done', done); render(); return; }
     if (t.id === 'gsync') { gSync(true); return; }
     if (t.id === 'ivsend') { t.disabled = true; t.textContent = 'Envoi…'; ivSend().finally(() => { if (t.isConnected) { t.disabled = false; } }); return; }
+    if (t.id === 'ivpull') { ivPull(true); return; }
     if (t.id === 'ivforget') {
-      if (t.dataset.armed) { IVK = null; try { localStorage.removeItem('mp.ivk'); } catch (x) {} render(); toast('Clé Intervals.icu effacée de cet appareil.'); }
+      if (t.dataset.armed) { IVK = null; IVD = null; try { localStorage.removeItem('mp.ivk'); localStorage.removeItem('mp.ivdata'); } catch (x) {} gMatch(); render(); toast('Clé Intervals.icu effacée de cet appareil.'); }
       else { t.dataset.armed = '1'; t.textContent = 'Confirmer'; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Oublier la clé'; } }, 4000); }
       return;
     }
@@ -1145,6 +1223,12 @@ var IV = (function(){
     const t = e.target;
     if (t === fi) { importFile(fi.files && fi.files[0]); fi.value = ''; return; }
     if (t.dataset && t.dataset.sh != null) { const off = new Set(plan.off || []); if (t.checked) off.delete(t.dataset.sh); else off.add(t.dataset.sh); plan.off = [...off]; LS.set('mp.plan', plan); resolve(); render(); return; }
+    if (t.id === 'ivpullsw') {
+      IVK.pull = t.checked; LS.set('mp.ivk', IVK);
+      if (t.checked) { render(); ivPull(true); }
+      else { IVD = null; try { localStorage.removeItem('mp.ivdata'); } catch (x) {} gMatch(); render(); toast('Remontée Intervals.icu désactivée : données effacées de cet appareil.'); }
+      return;
+    }
     if (t.id === 'start') { plan.start = t.value || null; LS.set('mp.plan', plan); resolve(); render(); if (plan.start) toast('Plan calé à partir du ' + fLongL(plan.start) + '.'); }
   });
   document.addEventListener('keydown', (e) => {
@@ -1167,6 +1251,7 @@ var IV = (function(){
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     if (gDue()) gSync(false);
+    if (ivDue()) ivPull(false);
     const t = localYmd();
     if (t !== TODAY) { if (sel === TODAY) sel = t; TODAY = t; if (plan.src === 'demo') plan = demoPlan(); resolve(); render(); }
   });
@@ -1174,6 +1259,7 @@ var IV = (function(){
   resolve();
   render();
   if (gDue()) gSync(false);
+  if (ivDue()) ivPull(false);
   setTimeout(() => { loadX().catch(() => {}); }, 2000);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

@@ -56,6 +56,10 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    d. App > Fichier > « Garmin : séances sur la montre » : collez la clé, puis « Envoyer les 14 prochains jours ».
    Renvoyez après chaque modification du plan : les séances déplacées sont mises à jour.
    La clé Intervals.icu reste sur le téléphone : elle n'est jamais dans GitHub.
+   Option : interrupteur « Récupérer mes activités depuis Intervals.icu » (même section). Il lit vos
+   activités, FC de repos, sommeil et VFC depuis Intervals.icu, en plus de la synchro Garmin et sans
+   doublon. Le désactiver efface ces données du téléphone. Intervals.icu peut masquer les activités
+   venues de Garmin ou de Strava (règles de ces services) : la synchro Garmin reste alors la source fiable.
 
 Confidentialité : ce dépôt ne contient que le code de l'app. Votre plan reste sur le téléphone,
 vos données Garmin sont chiffrées (branche garmin-data) et les journaux GitHub ne contiennent aucune donnée.
