@@ -70,6 +70,8 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    Le ressenti peut dégrader le niveau sans limite et l'améliorer d'un cran au plus.
    Le bouton de l'encadré envoie la séance du jour adaptée à la forme sur la montre (via Intervals.icu).
    La synchro Garmin garde 60 jours de FC de repos, sommeil et VFC, et le temps par zone de FC.
+   Le calcul démarre avec les données disponibles (« calcul provisoire ») et s'affine jusqu'à 28 jours de base.
+   Dans l'onglet Forme, « Synchroniser depuis Intervals.icu » relit 60 jours de données à la demande.
 
 Confidentialité : ce dépôt ne contient que le code de l'app. Votre plan reste sur le téléphone,
 vos données Garmin sont chiffrées (branche garmin-data) et les journaux GitHub ne contiennent aucune donnée.

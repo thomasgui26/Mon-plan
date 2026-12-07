@@ -850,29 +850,33 @@ var IV = (function(){
     for (let i = 4; i < 32; i++) base.push(P.addD(d, -i));
     const val = (list, k) => list.map((x) => DAYS[x] && DAYS[x][k]).filter((v) => typeof v === 'number' && v > 0);
     const X = {}, V = {}, B = {};
+    // calcul avec ce qui est disponible : moins précis au début, il s'affine jusqu'à 28 jours de base
     const r1 = val(rec, 'rhr'), r0 = val(base, 'rhr');
-    if (r1.length >= 2 && r0.length >= 10) { V.rhr = avg(r1); B.rhr = avg(r0); X.rhr = V.rhr - B.rhr; }
-    if (LOAD_FROM && LOAD_FROM <= P.addD(d, -24)) {
+    if (r1.length && r0.length) { V.rhr = avg(r1); B.rhr = avg(r0); X.rhr = V.rhr - B.rhr; }
+    let lb = 0;
+    if (LOAD_FROM && LOAD_FROM <= base[0]) {
       const bd = base.filter((x) => x >= LOAD_FROM);
+      lb = bd.length;
       V.load = rec.reduce((x, y) => x + (LOAD[y] || 0), 0) / 4; B.load = bd.reduce((x, y) => x + (LOAD[y] || 0), 0) / bd.length;
       if (B.load > 0) X.load = V.load / B.load;
     }
     const s1 = val(rec, 'sleepScore');
-    if (s1.length >= 2) X.ss = V.ss = avg(s1);
+    if (s1.length) X.ss = V.ss = avg(s1);
     const h1 = val(rec, 'hrv'), h0 = val(base, 'hrv');
-    if (h1.length >= 2 && h0.length >= 10) { V.hrv = avg(h1); B.hrv = avg(h0); X.hrv = V.hrv / B.hrv; }
+    if (h1.length && h0.length) { V.hrv = avg(h1); B.hrv = avg(h0); X.hrv = V.hrv / B.hrv; }
     const q1 = val(rec, 'sleepS');
-    if (q1.length >= 2) X.sh = V.sh = avg(q1) / 3600;
+    if (q1.length) X.sh = V.sh = avg(q1) / 3600;
+    const hist = Math.max(r0.length, h0.length, lb);
     const pen = {};
     let sw = 0, sp = 0, mx = 0, n = 0;
     FIND.forEach(([k, , w, g, b]) => { const p = penal(X[k], g, b); if (p == null) return; pen[k] = p; sw += w; sp += w * p; mx = Math.max(mx, p); n++; });
     const feel = typeof FEEL[d] === 'number' ? FEEL[d] : null;
-    if (pen.rhr == null || n < 3) return { ok: false, n, X, V, B, P: pen, feel, fin: feel };
+    if (!n) return { ok: false, n, hist, X, V, B, P: pen, feel, fin: feel };
     const idx = 0.75 * (sp / sw) + 0.25 * mx;
     let lvl = idx < 0.5 ? 0 : idx < 1.1 ? 1 : idx < 1.8 ? 2 : 3;
     if (lvl === 0 && (pen.rhr > 0 || (pen.ss != null && pen.ss > 0))) lvl = 1;
     const fin = feel == null ? lvl : feel > lvl ? feel : Math.max(feel, lvl - 1);
-    return { ok: true, n, idx, lvl, fin, feel, score: Math.max(0, Math.min(100, 100 - (idx * 100) / 3)), X, V, B, P: pen };
+    return { ok: true, n, hist, prov: hist < 21 || n < 3, idx, lvl, fin, feel, score: Math.max(0, Math.min(100, 100 - (idx * 100) / 3)), X, V, B, P: pen };
   }
   // conseil d'ajustement d'une séance selon le niveau final
   function adjust(s, lvl) {
@@ -891,11 +895,11 @@ var IV = (function(){
   function recoBlock(s) {
     if (!FORM_ON || s.d !== TODAY) return '';
     const f = formToday();
-    if (f.fin == null) return `<div class="reco" style="--lc:var(--mute)"><div class="rh"><b>Forme : données insuffisantes</b></div><p>Il faut environ 5 semaines de FC de repos et de sommeil. Vous pouvez indiquer votre ressenti dans l\u2019onglet Forme.</p></div>`;
+    if (f.fin == null) return `<div class="reco" style="--lc:var(--mute)"><div class="rh"><b>Forme : pas encore de données</b></div><p>Synchronisez Garmin ou Intervals.icu depuis l\u2019onglet Forme, ou indiquez votre ressenti.</p></div>`;
     const a = adjust(s, f.fin), done0 = isDone(s), conv = IV.convert(s);
     const canSend = IVK && !done0 && (conv || a.kind === 'run');
     const btn = canSend ? `<button class="btn" id="ivday">${a.kind === 'rest' ? 'Mettre repos sur la montre' : a.kind === 'run' ? 'Envoyer la séance adaptée sur la montre' : 'Envoyer la séance sur la montre'}</button>` : '';
-    return `<div class="reco" style="--lc:${LV[f.fin][1]}"><div class="rh"><b>Forme : ${LV[f.fin][0]}</b><span>${f.ok ? 'score ' + Math.round(f.score) + '/100' : 'selon votre ressenti'}</span></div><p>${esc(a.advice)}</p>${btn}</div>`;
+    return `<div class="reco" style="--lc:${LV[f.fin][1]}"><div class="rh"><b>Forme : ${LV[f.fin][0]}</b><span>${f.ok ? 'score ' + Math.round(f.score) + '/100' + (f.prov ? ' \u00b7 provisoire' : '') : 'selon votre ressenti'}</span></div><p>${esc(a.advice)}</p>${btn}</div>`;
   }
 
   // ---------- Intervals.icu -> Garmin Connect -> montre (la clé reste sur cet appareil) ----------
@@ -907,17 +911,18 @@ var IV = (function(){
     const o = { id: 'iv' + a.id, src: 'iv', gid: a.external_id != null ? String(a.external_id) : undefined, n: a.name || '',
       t: String(a.type || '').replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase(), s: String(a.start_date_local || '').replace('T', ' ').slice(0, 19),
       dist: ivNum(a.distance), dur: ivNum(a.elapsed_time || a.moving_time), mov: ivNum(a.moving_time), up: ivNum(a.total_elevation_gain), down: ivNum(a.total_elevation_loss),
-      hr: ivNum(a.average_heartrate), hrMax: ivNum(a.max_heartrate), cal: ivNum(a.calories), load: ivNum(a.icu_training_load), desc: a.description || undefined };
+      hr: ivNum(a.average_heartrate), hrMax: ivNum(a.max_heartrate), cal: ivNum(a.calories), load: ivNum(a.icu_training_load), desc: a.description || undefined,
+      hz: Array.isArray(a.icu_hr_zone_times) && a.icu_hr_zone_times.length ? [0, 1, 2, 3].map((i) => Math.round(+a.icu_hr_zone_times[i] || 0)).concat(Math.round(a.icu_hr_zone_times.slice(4).reduce((x, y) => x + (+y || 0), 0))) : undefined };
     Object.keys(o).forEach((k) => { if (o[k] === undefined || o[k] === '') delete o[k]; });
     return o;
   }
   const ivDue = () => IVK && IVK.pull && (!IVD || Date.now() - (IVD.fetched || 0) > 15 * 60e3);
-  async function ivPull(manual) {
+  async function ivPull(manual, force) {
     if (!IVK || !IVK.pull || ivPullBusy) return;
     ivPullBusy = true;
     try {
       const H = { Authorization: ivAuth() };
-      const full = !IVD || !Array.isArray(IVD.acts);
+      const full = force || !IVD || !Array.isArray(IVD.acts) || IVD.v !== 2;
       const far = P.addD(TODAY, -60), first = S.length && S[0].d < far ? S[0].d : far;
       const oldest = full ? first : P.addD(TODAY, -21);
       const raw = await (await ivFetch(`/athlete/0/activities?oldest=${oldest}&newest=${TODAY}`, { headers: H })).json();
@@ -935,10 +940,11 @@ var IV = (function(){
         Object.keys(o).forEach((k) => { if (o[k] === undefined || o[k] === null || o[k] === 0) delete o[k]; });
         if (Object.keys(o).length) days[w.id] = o;
       });
-      IVD = { acts, days, fetched: Date.now(), stubs, kept: got.length };
+      IVD = { v: 2, acts, days, fetched: Date.now(), stubs, kept: got.length };
       if (!LS.set('mp.ivdata', IVD)) toast('Stockage plein : données Intervals.icu gardées pour cette session.', 1);
       gMatch(); render();
-      if (manual) toast(stubs && !got.length ? 'Intervals.icu ne transmet pas vos activités Garmin : gardez la synchro Garmin.' : 'Intervals.icu à jour : ' + plural(acts.length, 'activité') + '.', stubs && !got.length);
+      if (force) { const nd = Object.keys(days).filter((d) => d >= P.addD(TODAY, -31)).length; toast(stubs && !got.length ? 'Intervals.icu ne transmet pas vos activités Garmin : gardez la synchro Garmin.' : 'Intervals.icu synchronisé : ' + plural(acts.length, 'activité') + ', ' + plural(nd, 'jour') + ' de forme sur 32.', stubs && !got.length); }
+      else if (manual) toast(stubs && !got.length ? 'Intervals.icu ne transmet pas vos activités Garmin : gardez la synchro Garmin.' : 'Intervals.icu à jour : ' + plural(acts.length, 'activité') + '.', stubs && !got.length);
     } catch (e) { if (manual) toast(e.message || 'Lecture Intervals.icu impossible.', 1); }
     finally { ivPullBusy = false; }
   }
@@ -1211,10 +1217,15 @@ var IV = (function(){
     const f = formOf(TODAY);
     hd.innerHTML = `<div class="in">${bar()}<h1>Forme</h1><div class="sub"><span>Vos 4 derniers jours comparés aux 28 précédents</span></div></div>`;
     const lc = f.fin != null ? LV[f.fin][1] : 'var(--mute)';
+    const fmt = (t) => { try { return DF({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); } catch (e) { return ''; } };
+    const sync = !IVK ? '<p class="small">Pour synchroniser depuis Intervals.icu, enregistrez d\u2019abord votre clé dans Fichier.</p>'
+      : `<div class="bf"><button class="btn" id="fsync">${IVK.pull ? 'Synchroniser depuis Intervals.icu' : 'Activer la remontée et synchroniser depuis Intervals.icu'}</button></div>
+        <p class="small">${IVK.pull && IVD ? 'Dernière synchro Intervals.icu : ' + esc(fmt(IVD.fetched)) + '.' : 'Relit vos activités, FC de repos, sommeil et VFC sur 60 jours.'}${G && G.fetched ? ' Synchro Garmin : ' + esc(fmt(G.fetched)) + '.' : ''}</p>`;
     const drivers = f.ok ? FIND.filter(([k]) => f.P[k] != null && f.P[k] >= 1).sort((a, b) => f.P[b[0]] - f.P[a[0]]).slice(0, 2).map(([k]) => FPHR[k]) : [];
-    const hero = `<div class="fhero" style="--lc:${lc}"><div class="lv">${f.fin != null ? LV[f.fin][0] : 'Données insuffisantes'}</div>
+    const hero = `<div class="fhero" style="--lc:${lc}"><div class="lv">${f.fin != null ? LV[f.fin][0] : 'Pas encore de données'}</div>
       ${f.ok ? `<div class="sc"><span><b>${Math.round(f.score)}</b>/100</span><span>indice ${f.idx.toFixed(2).replace('.', ',')}</span>${f.feel != null && f.fin !== f.lvl ? `<span>indicateurs : ${LV[f.lvl][0].toLowerCase()}, ajusté par votre ressenti</span>` : ''}</div>` : ''}
-      <p>${f.ok ? (drivers.length ? 'Ce qui pèse le plus : ' + drivers.join(' et ') + '.' : 'Aucun indicateur ne tire vers le bas.') : `Il faut au moins la FC de repos et 2 autres indicateurs, avec environ 5 semaines d\u2019historique (${f.n} indicateur${f.n > 1 ? 's' : ''} disponible${f.n > 1 ? 's' : ''}).${f.feel != null ? ' Niveau affiché : votre ressenti.' : ''}`}</p></div>`;
+      <p>${f.ok ? (drivers.length ? 'Ce qui pèse le plus : ' + drivers.join(' et ') + '.' : 'Aucun indicateur ne tire vers le bas.') : `Aucun indicateur sur les 4 derniers jours : synchronisez vos données ci-dessous.${f.feel != null ? ' Niveau affiché : votre ressenti.' : ''}`}</p>
+      ${f.ok && f.prov ? `<p>Calcul provisoire : ${plural(f.n, 'indicateur')} sur 5, ${plural(f.hist, 'jour')} de base sur 28. Il s\u2019affinera au fil des jours.</p>` : ''}</div>${sync}`;
     const feel = `<h3>Votre ressenti aujourd\u2019hui</h3><div class="feel">${LV.map((l, i) => `<button data-feel="${i}" style="--lc:${l[1]}" aria-pressed="${f.feel === i}">${l[0]}</button>`).join('')}${f.feel != null ? '<button class="clr" data-feel="x">Effacer</button>' : ''}</div>
       <p class="small">Le ressenti peut dégrader le niveau sans limite, et l\u2019améliorer d\u2019un cran au plus.</p>`;
     const fmtX = { rhr: (v) => (v == null ? '\u2013' : (v >= 0 ? '+' : '') + v.toFixed(1).replace('.', ',') + ' bpm'), load: (v) => (v == null ? '\u2013' : '\u00d7 ' + v.toFixed(2).replace('.', ',')), ss: (v) => (v == null ? '\u2013' : Math.round(v) + '/100'), hrv: (v) => (v == null ? '\u2013' : Math.round(v * 100) + ' %'), sh: (v) => (v == null ? '\u2013' : fDur(v * 60)) };
@@ -1226,7 +1237,7 @@ var IV = (function(){
     const next = [0, 1, 2].map((i) => P.addD(TODAY, i));
     const adj = `<h3>Séances ajustées</h3>${next.map((d) => { const l = (byD[d] || []).filter((s) => s.cat !== 'rest'); const fl = d === TODAY ? f.fin : f.fin;
         return l.map((s) => { const a = adjust(s, fl); return `<div class="adj"><span class="small">${esc(cap(fLongL(d)))}</span><b>${esc(a.kind === 'run' ? a.title : s.title)}</b><p>${esc(a.advice)}</p></div>`; }).join(''); }).join('') || '<p class="empty">Pas de séance dans les 3 prochains jours.</p>'}
-      ${IVK && (byD[TODAY] || []).some((s) => s.cat !== 'rest' && !isDone(s)) ? '<div class="bf"><button class="btn red" id="ivday">Envoyer la séance du jour adaptée sur la montre</button></div>' : ''}
+      ${IVK && (byD[TODAY] || []).some((s) => !isDone(s) && IV.convert(s)) ? `<div class="bf"><button class="btn red" id="ivday">${f.fin != null && f.fin >= 2 ? 'Envoyer la séance du jour adaptée sur la montre' : 'Envoyer la séance du jour sur la montre'}</button></div>` : ''}
       <p class="small">Les jours suivants sont ajustés selon la forme d\u2019aujourd\u2019hui ; refaites le point chaque matin. Votre plan Excel n\u2019est pas modifié.</p>`;
     main.innerHTML = `<div class="in">${hero}
       <h3>Suivi sur 14 jours</h3><div class="fchart"><svg id="fsvg" role="img" aria-label="Score de forme sur 14 jours"></svg></div>
@@ -1266,7 +1277,7 @@ var IV = (function(){
   function formPanel() {
     const n = Object.keys(DAYS).filter((d) => d >= P.addD(TODAY, -31) && DAYS[d].rhr).length;
     return `<label class="sw"><span><b>Calcul de forme</b><span class="small">Ajoute l\u2019onglet Forme : état du jour, suivi sur 14 jours, séances ajustées, et un encadré sous la séance du jour.</span></span><input type="checkbox" role="switch" id="formsw"${FORM_ON ? ' checked' : ''}></label>
-      ${FORM_ON ? `<p class="small">${n} jour${n > 1 ? 's' : ''} de FC de repos sur les 32 derniers (il en faut au moins 12). Sources : synchro Garmin et/ou Intervals.icu.</p>` : ''}`;
+      ${FORM_ON ? `<p class="small">${plural(n, 'jour')} de FC de repos sur les 32 derniers. Le calcul démarre avec ce qui est disponible et s\u2019affine jusqu\u2019à 32 jours. Sources : synchro Garmin et/ou Intervals.icu.</p>` : ''}`;
   }
 
   function gPanel() {
@@ -1357,6 +1368,12 @@ var IV = (function(){
     if (t.id === 'gsync') { gSync(true); return; }
     if (t.id === 'ivsend') { t.disabled = true; t.textContent = 'Envoi…'; ivSend().finally(() => { if (t.isConnected) { t.disabled = false; } }); return; }
     if (t.id === 'ivpull') { ivPull(true); return; }
+    if (t.id === 'fsync') {
+      if (!IVK.pull) { IVK.pull = true; LS.set('mp.ivk', IVK); }
+      t.disabled = true; t.textContent = 'Synchronisation…';
+      ivPull(true, true).finally(() => { const b = $('#fsync'); if (b) b.disabled = false; });
+      return;
+    }
     if (t.id === 'ivday') { t.disabled = true; t.textContent = 'Envoi…'; ivSend(true).finally(() => { if (t.isConnected) t.disabled = false; }); return; }
     if (ds.feel != null) { if (ds.feel === 'x') delete FEEL[TODAY]; else FEEL[TODAY] = +ds.feel; LS.set('mp.feel', FEEL); render(); return; }
     if (t.id === 'ivforget') {
