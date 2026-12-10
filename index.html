@@ -213,6 +213,17 @@ form.fld{max-width:340px}
 .sw input:checked::before{transform:translateX(20px)}
 .sw input:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.sw input,.sw input::before{transition:none}}
+.swi{width:18px;height:18px;flex:none;vertical-align:-3px}
+.swp{position:relative;background:var(--bib);color:var(--bibink);border-radius:18px;padding:16px 20px 18px;margin-bottom:16px;border:2px solid var(--track);box-shadow:0 1px 2px rgba(40,10,0,.14),0 16px 36px -16px rgba(70,18,6,.5);animation:pin .28s ease-out}
+.swp .swh{display:flex;align-items:center;gap:8px;color:var(--track);font-size:16px}
+.swp p{margin:6px 0 0;font-size:15px}
+.swp .bf{margin-top:12px}
+.swp .btn:not(.red),.ask .btn:not(.red){color:var(--bibink)}
+.mv{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin:4px 0 10px;font-size:14px;color:var(--bibmute)}
+.lnk2{background:none;border:0;padding:4px 0;color:var(--track);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:600;font-size:14px}
+.ask{margin-top:18px;border:1.5px solid var(--track);border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--track) 7%,transparent)}
+.ask p{margin:0;font-size:15px}
+.ask .bf{margin-top:10px}
 .reco{margin-top:14px;border:1.5px solid var(--lc);border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--lc) 9%,transparent)}
 .reco .rh{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;align-items:baseline}
 .reco .rh b{color:var(--lc);font-size:15px}
@@ -709,6 +720,7 @@ var IV = (function(){
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const LOGO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="7"/><rect x="6.5" y="9" width="11" height="6" rx="3"/></svg>';
   const ARR = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const SWI = '<svg class="swi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
   const PINS = '<span class="pin a"></span><span class="pin b"></span><span class="pin c"></span><span class="pin d"></span>';
 
   const localYmd = () => { const n = new Date(); return P.ymd(n.getFullYear(), n.getMonth() + 1, n.getDate()); };
@@ -735,6 +747,13 @@ var IV = (function(){
   let plan = LS.get('mp.plan');
   if (!plan || plan.src !== 'file' || !Array.isArray(plan.sessions)) plan = demoPlan();
   let done = LS.get('mp.done') || {};
+  // séances inversées : paires de dates échangées, gardées sur l'appareil (l'Excel n'est jamais modifié)
+  let SW = (LS.get('mp.swaps') || []).filter((w) => w && /^\d{4}-\d\d-\d\d$/.test(w.a) && /^\d{4}-\d\d-\d\d$/.test(w.b));
+  let SWNO = LS.get('mp.swno') || {}; // propositions d'inversion ignorées
+  let SUG = [], ask = null;
+  const swapD = (d) => { SW.forEach((w) => { if (d === w.a) d = w.b; else if (d === w.b) d = w.a; }); return d; };
+  const swKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
+  const swOf = (d) => { for (let i = SW.length - 1; i >= 0; i--) if (SW[i].a === d || SW[i].b === d) return i; return -1; };
 
   // ---------- Garmin : fichier chiffré produit par la tâche GitHub, déchiffré et gardé sur l'appareil ----------
   let G = LS.get('mp.garmin');
@@ -811,7 +830,7 @@ var IV = (function(){
     return out;
   }
   function gMatch() {
-    actBy = {}; extraBy = {}; actsByDay = {}; DAYS = allDays(); LOAD = {}; LOAD_FROM = null;
+    actBy = {}; extraBy = {}; actsByDay = {}; DAYS = allDays(); LOAD = {}; LOAD_FROM = null; SUG = [];
     const LIST = allActs();
     if (!LIST.length) return;
     LIST.forEach((a) => { const d = String(a.s || '').slice(0, 10); if (!/^\d{4}-\d\d-\d\d$/.test(d)) return; LOAD[d] = (LOAD[d] || 0) + actLoad(a); if (!LOAD_FROM || d < LOAD_FROM) LOAD_FROM = d; });
@@ -823,6 +842,32 @@ var IV = (function(){
         let best = null, bs = Infinity;
         day.forEach((s) => { if (actBy[s.id] || !ok.includes(s.cat)) return; const sc = s.dur != null && a.dur ? Math.abs(a.dur / 60 - s.dur) : 30; if (sc < bs) { bs = sc; best = s; } });
         if (best) actBy[best.id] = a; else (extraBy[d] = extraBy[d] || []).push(a);
+      });
+    });
+    swapSuggest();
+  }
+  // écart entre une activité et une séance : 0 = identique, Infinity = sport incompatible
+  function fitS(a, s) {
+    if (!(FITS[GT(String(a.t || ''))] || []).includes(s.cat)) return Infinity;
+    const m = (a.dur || a.mov || 0) / 60, k = (a.dist || 0) / 1000;
+    if (m && s.dur) return Math.abs(m - s.dur) / Math.max(s.dur, 20);
+    if (k && s.dist) return Math.abs(k - s.dist) / Math.max(s.dist, 3);
+    return 0.5;
+  }
+  // l'activité d'aujourd'hui (ou d'hier) ressemble nettement plus à la séance de la veille ou du lendemain : on propose d'inverser
+  function swapSuggest() {
+    const seen = new Set();
+    [TODAY, P.addD(TODAY, -1)].forEach((D) => {
+      (actsByDay[D] || []).forEach((a) => {
+        const here = work(byD[D] || []);
+        if (here.some((s) => actBy[s.id] && actBy[s.id] !== a)) return; // la séance du jour a été faite avec une autre activité
+        const cur = here.reduce((m, s) => Math.min(m, fitS(a, s)), Infinity);
+        [P.addD(D, 1), P.addD(D, -1)].forEach((N) => {
+          const key = swKey(D, N);
+          if (SWNO[key] || seen.has(key)) return;
+          const s = work(byD[N] || []).find((x) => !isDone(x) && fitS(a, x) <= 0.2 && (cur === Infinity || (cur > 0.35 && cur - fitS(a, x) >= 0.25)));
+          if (s) { seen.add(key); SUG.push({ d: D, n: N, a, s, key }); }
+        });
       });
     });
   }
@@ -1038,7 +1083,9 @@ var IV = (function(){
       if (off.has(s.sh)) return;
       let d = s.d;
       if (!d && base && s.w != null) d = P.addD(base, (s.w - 1) * 7 + (s.di || 0));
-      if (d) arr.push(Object.assign({}, s, { d, o: i }));
+      if (!d) return;
+      const nd = swapD(d);
+      arr.push(Object.assign({}, s, { d: nd, o: i, od: nd !== d ? d : undefined }));
     });
     arr.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.o - b.o));
     byD = {};
@@ -1073,12 +1120,14 @@ var IV = (function(){
     return `<article class="bib">${PINS}
       <div class="bt"><span>${esc(label)}</span>${chip(s)}</div>
       <h2>${esc(s.title)}</h2>
+      ${s.od ? `<p class="mv">${SWI}Déplacée du ${esc(fLongL(s.od))}<button class="lnk2" data-unswap="${swOf(s.d)}">Annuler l'inversion</button></p>` : ''}
       ${f.length ? `<div class="figs">${f.map((x) => `<div class="fig${x[2] ? ' txt' : ''}"><div class="l">${x[0]}</div><div class="v">${esc(x[1])}</div></div>`).join('')}</div>` : ''}
       ${ga ? realBlock(s, ga) : ''}${recoBlock(s)}
       ${s.det ? `<p class="det">${esc(s.det)}</p>` : ''}${ex}
       ${s.notes ? `<div class="note"><b>Note</b>${esc(s.notes)}</div>` : ''}
       ${s.x && s.x.length ? `<dl class="xtra">${s.x.map((p) => `<dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd>`).join('')}</dl>` : ''}
-      ${s.cat !== 'rest' ? `<div class="bf">${ga ? `<span class="gok">${CHECK}Faite, enregistrée par ${ga.src === 'iv' ? 'Intervals.icu' : 'Garmin'}</span>` : `<button class="btn ${isD ? 'done' : 'pri'}" data-done="${esc(s.id)}" aria-pressed="${isD}">${isD ? CHECK + 'Séance faite' : 'Marquer comme faite'}</button>`}${s.phase ? `<span class="ph1">Phase ${esc(s.phase)}</span>` : ''}</div>` : ''}
+      ${s.cat !== 'rest' && ask === s.id ? `<div class="ask"><p><b>Faite aujourd'hui ?</b> Inverser cette séance du ${esc(fLongL(s.d))} avec ${(byD[TODAY] || []).length ? 'celle d’aujourd’hui' : 'aujourd’hui (repos)'} ?</p><div class="bf"><button class="btn red" data-askswap="${esc(s.id)}">${SWI}Inverser</button><button class="btn" data-askdone="${esc(s.id)}">Juste cocher</button><button class="btn" data-askno="1">Annuler</button></div></div>`
+      : s.cat !== 'rest' ? `<div class="bf">${ga ? `<span class="gok">${CHECK}Faite, enregistrée par ${ga.src === 'iv' ? 'Intervals.icu' : 'Garmin'}</span>` : `<button class="btn ${isD ? 'done' : 'pri'}" data-done="${esc(s.id)}" aria-pressed="${isD}">${isD ? CHECK + 'Séance faite' : 'Marquer comme faite'}</button>`}${s.phase ? `<span class="ph1">Phase ${esc(s.phase)}</span>` : ''}</div>` : ''}
     </article>`;
   }
   function restBib(d) {
@@ -1087,13 +1136,53 @@ var IV = (function(){
     if (!S.length) msg = plan.src === 'file' && plan.needStart && !plan.start ? 'Indiquez la date de début du plan dans l\u2019onglet Fichier pour afficher les séances.' : 'Aucune séance dans ce plan.';
     else if (d < S[0].d) msg = `Le plan commence le ${fLongL(S[0].d)}.`;
     else if (d > S[S.length - 1].d) msg = `Le plan est terminé depuis le ${fLongL(S[S.length - 1].d)}.`;
+    const wi = S.length ? swOf(d) : -1, wo = wi >= 0 ? (SW[wi].a === d ? SW[wi].b : SW[wi].a) : null;
+    if (wo && (byD[wo] || []).length) msg = `La séance prévue ce jour-là a été déplacée au ${fLongL(wo)}.`;
     const fr = FORM_ON && d === TODAY ? formToday() : null;
     const fb = fr && fr.fin != null ? `<div class="reco" style="--lc:${LV[fr.fin][1]}"><div class="rh"><b>Forme : ${LV[fr.fin][0]}</b><span>${fr.ok ? 'score ' + Math.round(fr.score) + '/100' : 'selon votre ressenti'}</span></div><p>${fr.fin >= 2 ? 'Bonne journée pour récupérer : sommeil, hydratation, mobilité douce.' : 'Journée de repos prévue : profitez-en.'}</p></div>` : '';
-    return `<article class="bib">${PINS}<div class="bt"><span>${d === TODAY ? 'Aujourd\u2019hui' : 'Ce jour-là'}</span><span class="chip">${dotS('rest')}Repos</span></div><h2>Repos</h2><p class="det">${msg}</p>${fb}${nx ? `<div class="bf"><button class="btn pri" data-go="${nx.d}">Prochaine séance : ${esc(fLongL(nx.d))}, ${esc(nx.title)}</button></div>` : ''}</article>`;
+    return `<article class="bib">${PINS}<div class="bt"><span>${d === TODAY ? 'Aujourd\u2019hui' : 'Ce jour-là'}</span><span class="chip">${dotS('rest')}Repos</span></div><h2>Repos</h2>${wo && (byD[wo] || []).length ? `<p class="mv">${SWI}Inversé avec le ${esc(fLongL(wo))}<button class="lnk2" data-unswap="${wi}">Annuler l'inversion</button></p>` : ''}<p class="det">${msg}</p>${fb}${nx ? `<div class="bf"><button class="btn pri" data-go="${nx.d}">Prochaine séance : ${esc(fLongL(nx.d))}, ${esc(nx.title)}</button></div>` : ''}</article>`;
   }
   function row(s) {
     const ga = actBy[s.id], isD = isDone(s), m = ga ? 'Réalisé : ' + realFigs(ga).slice(0, 3).map((x) => x[1]).join(', ') : meta(s);
-    return `<li><button class="row${s.d < TODAY ? ' past' : ''}" data-open="${esc(s.id)}"><span class="dt"><span class="a">${esc(fWd(s.d))}</span><span class="n">${+s.d.slice(8)}</span><span class="a">${esc(fMon(s.d))}</span></span><span class="rb"><span class="rc">${dotS(s.cat)}${esc(s.type || CAT[s.cat][0])}</span><span class="rt">${esc(s.title)}</span>${m ? `<span class="rm">${esc(m)}</span>` : ''}</span>${isD ? `<span class="ok" title="Faite">${CHECK}</span>` : '<span></span>'}</button></li>`;
+    return `<li><button class="row${s.d < TODAY ? ' past' : ''}" data-open="${esc(s.id)}"><span class="dt"><span class="a">${esc(fWd(s.d))}</span><span class="n">${+s.d.slice(8)}</span><span class="a">${esc(fMon(s.d))}</span></span><span class="rb"><span class="rc">${dotS(s.cat)}${esc(s.type || CAT[s.cat][0])}${s.od ? ', déplacée' : ''}</span><span class="rt">${esc(s.title)}</span>${m ? `<span class="rm">${esc(m)}</span>` : ''}</span>${isD ? `<span class="ok" title="Faite">${CHECK}</span>` : '<span></span>'}</button></li>`;
+  }
+  const dayW = (d) => (d === TODAY ? 'aujourd’hui' : d === P.addD(TODAY, 1) ? 'demain' : d === P.addD(TODAY, -1) ? 'hier' : 'le ' + fLongL(d));
+  function sugCard(x) {
+    const fg = realFigs(x.a).slice(0, 2).map((f) => f[1]).join(', ');
+    return `<article class="swp"><b class="swh">${SWI}Séances inversées ?</b><p>Ton activité «\u00a0${esc(x.a.n || 'Activité')}\u00a0»${fg ? ' (' + esc(fg) + ')' : ''} ${x.d === TODAY ? 'd’aujourd’hui' : x.d === P.addD(TODAY, -1) ? 'd’hier' : 'du ' + esc(fLongL(x.d))} ressemble à la séance «\u00a0${esc(x.s.title)}\u00a0» prévue ${esc(dayW(x.n))}.</p><div class="bf"><button class="btn red" data-swap="${x.d}|${x.n}">Inverser les deux jours</button><button class="btn" data-swno="${x.key}">Ignorer</button></div></article>`;
+  }
+  // applique un changement d'inversion en gardant les coches « faite » attachées à leur séance
+  function reswap(change) {
+    const before = {};
+    S.forEach((s) => { before[s.o] = s.id; });
+    change();
+    LS.set('mp.swaps', SW);
+    ask = null;
+    resolve();
+    const moved = S.filter((s) => before[s.o] && before[s.o] !== s.id), was = {};
+    moved.forEach((s) => { was[s.id] = !!done[before[s.o]]; });
+    moved.forEach((s) => { delete done[before[s.o]]; });
+    moved.forEach((s) => { if (was[s.id]) done[s.id] = 1; });
+    LS.set('mp.done', done);
+    gMatch();
+  }
+  // renvoie vers la montre si l'envoi Intervals.icu est déjà utilisé et qu'un des jours touchés est dans les 14 prochains jours
+  const ivResync = (a, b) => { const lim = P.addD(TODAY, 13), inR = (d) => d >= TODAY && d <= lim; if (IVK && IVK.last && (inR(a) || inR(b))) ivSend(); };
+  function doSwap(a, b) {
+    if (!a || !b || a === b) return;
+    const k = swKey(a, b), x = k.slice(0, 10), y = k.slice(11);
+    reswap(() => { SW.push({ a: x, b: y }); });
+    render();
+    toast(`Séances du ${fLongL(x)} et du ${fLongL(y)} inversées.`);
+    ivResync(x, y);
+  }
+  function unswap(i) {
+    const w = SW[i];
+    if (!w) return;
+    reswap(() => { SW.splice(i, 1); });
+    render();
+    toast('Inversion annulée.');
+    ivResync(w.a, w.b);
   }
   const bar = () => `<div class="bar"><span class="app">${LOGO}Mon plan</span><button class="src" data-v="fichier">${plan.src === 'demo' ? 'Plan d\u2019exemple' : esc(plan.name)}</button></div>`;
   const demoNote = () => (plan.src === 'demo' ? `<div class="demo"><p>Plan d'exemple (semi-marathon en 10 semaines). Importez votre fichier Excel pour afficher votre propre programme.</p><label class="btn red" for="fi">Importer mon Excel</label></div>` : '');
@@ -1122,7 +1211,8 @@ var IV = (function(){
     const tired = hd0 && ((hd0.rhr && hd0.rhr7 && hd0.rhr >= hd0.rhr7 + 5) || (hd0.sleepS && hd0.sleepS < 6 * 3600));
     const morning = hd0 && (hd0.rhr || hd0.sleepS || hd0.hrv) ? `<h3>${sel === TODAY ? 'Ce matin' : 'Forme du jour'}</h3><dl class="mini">${hd0.rhr ? `<div class="${hd0.rhr7 && hd0.rhr >= hd0.rhr7 + 5 ? 'hot' : ''}"><dt>FC de repos</dt><dd>${esc(hd0.rhr)} bpm</dd>${hd0.rhr7 ? `<small>moy. 7 j : ${esc(hd0.rhr7)}</small>` : ''}</div>` : ''}${hd0.sleepS ? `<div class="${hd0.sleepS < 6 * 3600 ? 'hot' : ''}"><dt>Sommeil</dt><dd>${fDur(hd0.sleepS / 60)}</dd>${hd0.sleepScore ? `<small>score ${esc(hd0.sleepScore)}</small>` : ''}</div>` : ''}${hd0.hrv ? `<div><dt>VFC nuit</dt><dd>${esc(hd0.hrv)} ms</dd>${hd0.hrvWeek ? `<small>moy. 7 j : ${esc(hd0.hrvWeek)}</small>` : ''}</div>` : ''}</dl>${tired ? '<p class="small warn">Signal de fatigue (FC de repos haute ou nuit courte) : pensez à adapter la séance.</p>' : ''}` : '';
     const xs = extraBy[sel] || [];
-    main.innerHTML = `<div class="in lift-main"><div class="grid2"><div>${bibs}${xs.length ? xs.map(extraCard).join('') : ''}${demoNote()}</div>
+    const sg = SUG.filter((x) => sel === TODAY || sel === x.d || sel === x.n).map(sugCard).join('');
+    main.innerHTML = `<div class="in lift-main"><div class="grid2"><div>${sg}${bibs}${xs.length ? xs.map(extraCard).join('') : ''}${demoNote()}</div>
       <aside>${morning}<h3>${sel >= P.monday(TODAY) && sel <= P.addD(P.monday(TODAY), 6) ? 'Cette semaine' : 'Semaine affichée'}</h3>
       ${inP ? `<dl class="mini"><div><dt>Séances</dt><dd>${ws.length}</dd></div>${wm ? `<div><dt>Durée</dt><dd>${fDur(wm)}</dd></div>` : ''}${wk ? `<div><dt>Distance</dt><dd>${fKm(wk)}</dd></div>` : ''}<div><dt>Faites</dt><dd>${wd} sur ${ws.length}</dd></div>${wa.length ? `<div><dt>Réalisé</dt><dd>${fDur(ra)}</dd>${rk ? `<small>${fKm(rk)}</small>` : ''}</div>` : ''}</dl>` : '<p class="empty">Hors du plan.</p>'}
       <h3>Ensuite</h3><ul class="list">${next.map(row).join('') || '<li class="empty">Plus aucune séance prévue.</li>'}</ul>
@@ -1343,6 +1433,7 @@ var IV = (function(){
         if (r.sessions.length < before) r.warn.push(plural(before - r.sessions.length, 'ligne') + ' avec une date incohérente (à plus de 3 ans du reste) ignorée(s).');
       }
       const keepStart = plan.src === 'file' && plan.name === file.name ? plan.start : null;
+      if (!(plan.src === 'file' && plan.name === file.name)) { SW = []; SWNO = {}; LS.set('mp.swaps', SW); LS.set('mp.swno', SWNO); } // autre plan : les inversions de l'ancien ne s'appliquent plus
       plan = { src: 'file', name: file.name, at: Date.now(), start: r.needStart ? keepStart : null, startMode: r.startMode || 'monday', needStart: r.needStart, sessions: r.sessions, sheets: r.sheets, off: [], cols: r.cols, extra: r.extra, warn: r.warn, mode: r.mode };
       const saved = LS.set('mp.plan', plan);
       resolve(); sel = TODAY; closeSheet();
@@ -1364,7 +1455,26 @@ var IV = (function(){
     if (ds.day) { sel = ds.day; render(); return; }
     if (ds.wk) { sel = P.addD(sel, +ds.wk); render(); return; }
     if (ds.open) { openSheet(ds.open); return; }
-    if (ds.done) { if (done[ds.done]) delete done[ds.done]; else done[ds.done] = 1; LS.set('mp.done', done); render(); return; }
+    if (ds.done) {
+      const s = S.find((x) => x.id === ds.done);
+      if (!done[ds.done] && s && s.d > TODAY) { ask = ds.done; render(); return; } // séance d'un jour à venir : proposer l'inversion avec aujourd'hui
+      if (done[ds.done]) delete done[ds.done]; else done[ds.done] = 1; LS.set('mp.done', done); gMatch(); render(); return;
+    }
+    if (ds.askswap) {
+      const s = S.find((x) => x.id === ds.askswap);
+      ask = null;
+      if (!s) { render(); return; }
+      done[s.id] = 1; LS.set('mp.done', done);
+      closeSheet(); sel = TODAY; doSwap(TODAY, s.d);
+      if (view() !== 'aujourdhui') go('aujourdhui');
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (ds.askdone) { ask = null; done[ds.askdone] = 1; LS.set('mp.done', done); gMatch(); render(); return; }
+    if (ds.askno) { ask = null; render(); return; }
+    if (ds.swap) { const p = ds.swap.split('|'); doSwap(p[0], p[1]); return; }
+    if (ds.unswap != null) { unswap(+ds.unswap); return; }
+    if (ds.swno) { SWNO[ds.swno] = 1; LS.set('mp.swno', SWNO); gMatch(); render(); return; }
     if (t.id === 'gsync') { gSync(true); return; }
     if (t.id === 'ivsend') { t.disabled = true; t.textContent = 'Envoi…'; ivSend().finally(() => { if (t.isConnected) { t.disabled = false; } }); return; }
     if (t.id === 'ivpull') { ivPull(true); return; }
@@ -1387,7 +1497,7 @@ var IV = (function(){
       return;
     }
     if (t.id === 'reset') {
-      if (t.dataset.armed) { plan = demoPlan(); try { localStorage.removeItem('mp.plan'); } catch (x) {} resolve(); sel = TODAY; render(); toast('Plan d\u2019exemple rétabli.'); }
+      if (t.dataset.armed) { plan = demoPlan(); SW = []; SWNO = {}; try { localStorage.removeItem('mp.plan'); localStorage.removeItem('mp.swaps'); localStorage.removeItem('mp.swno'); } catch (x) {} resolve(); sel = TODAY; render(); toast('Plan d\u2019exemple rétabli.'); }
       else { t.dataset.armed = '1'; t.textContent = 'Confirmer : effacer mon plan'; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Revenir à l\u2019exemple'; } }, 4000); }
     }
   });

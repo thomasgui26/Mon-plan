@@ -73,5 +73,17 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    Le calcul démarre avec les données disponibles (« calcul provisoire ») et s'affine jusqu'à 28 jours de base.
    Dans l'onglet Forme, « Synchroniser depuis Intervals.icu » relit 60 jours de données à la demande.
 
+8. Séances inversées
+   Vous avez fait la séance du lendemain (ou celle de la veille) à la place de celle du jour ?
+   - Automatique : si l'activité du jour (Garmin ou Intervals.icu) ressemble nettement plus à la séance
+     de la veille ou du lendemain (même sport, durée ou distance à 20 % près), un encadré propose
+     « Inverser les deux jours ». « Ignorer » ne le propose plus pour ces deux jours.
+   - À la main : cochez « faite » une séance d'un jour à venir, l'app demande si vous l'avez faite
+     aujourd'hui. « Inverser » échange ce jour et aujourd'hui ; « Juste cocher » coche sans rien déplacer.
+   Une séance déplacée affiche « Déplacée du ... » et un lien « Annuler l'inversion ». Les coches suivent
+   leur séance. Si vous envoyez déjà vos séances vers la montre, l'envoi est refait automatiquement.
+   Les inversions restent sur le téléphone (votre Excel n'est pas modifié) et tiennent quand vous
+   réimportez le même fichier ; importer un autre fichier ou revenir à l'exemple les efface.
+
 Confidentialité : ce dépôt ne contient que le code de l'app. Votre plan reste sur le téléphone,
 vos données Garmin sont chiffrées (branche garmin-data) et les journaux GitHub ne contiennent aucune donnée.
