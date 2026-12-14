@@ -100,6 +100,10 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    - Aujourd'hui : mini-nuage de forme, détail de l'activité réalisée (FC max, cadence, puissance,
      calories, charge, effets d'entraînement, temps par zone), semaine prévue / réalisée jour par jour,
      charge de la semaine et temps par zone.
+   - Plan : le programme en spirale 3D animée (une spire par semaine, un point par séance, plein si
+     faite ; une comète marque aujourd'hui ; touchez un point pour voir la séance, glissez pour tourner),
+     compte à rebours jusqu'à la course, assiduité, volume semaine par semaine en points, progression
+     cumulée prévu / réalisé, répartition par type, frise de toutes les semaines.
    - Onglet Historique : chiffres des 30 derniers jours, calendrier de régularité, volume par mois,
      intensité et sports sur 90 jours, records, dernières activités.
    - Santé : courbes sur 60 jours (FC de repos, VFC, sommeil, Body Battery, stress) et lien sommeil / forme.

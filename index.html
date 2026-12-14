@@ -414,6 +414,94 @@ body.cy .sw input:checked{background:var(--lc)}
 .sbw{grid-column:1/-1}
 .kpis.k5{grid-template-columns:repeat(auto-fit,minmax(12em,1fr))}
 .kpis.k5 dd{font-size:clamp(32px,7vw,40px)}
+/* PLAN CYBERPUNK */
+.hx{margin-top:16px}
+.hxh{display:flex;justify-content:space-between;align-items:baseline;gap:2px 14px;flex-wrap:wrap;margin-bottom:8px}
+.hxh > span:first-child{font:700 24px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--lc)}
+.hxc{position:relative;height:clamp(250px,64vw,360px);border-radius:20px;border:1px solid var(--line);overflow:hidden;background:radial-gradient(80% 90% at 50% 50%,color-mix(in srgb,var(--lc) 9%,transparent),transparent 72%),repeating-linear-gradient(0deg,rgba(140,170,200,.035) 0 1px,transparent 1px 24px)}
+.hxc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--bg),transparent 3%,transparent 97%,var(--bg));opacity:.6}
+.hxc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.hxc canvas:active{cursor:grabbing}
+.hxw,.hxp{display:flex;padding:0 var(--hxp,24px);margin-top:6px}
+.hxw span{flex:1 1 0;text-align:center;font-size:12px;color:var(--mute)}
+.hxw .cur{color:var(--lc);font-weight:600}
+.hxp span{flex-basis:0;font-size:12px;padding:4px 6px 0;border-top:2px solid color-mix(in srgb,var(--lc) 65%,transparent);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:3px}
+.hxp span.b{border-top-color:color-mix(in srgb,var(--lc) 25%,transparent)}
+.hxi{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;min-height:76px}
+.hxi .lgd{margin-top:6px}
+.hxs{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.hxs > div{display:flex;flex-direction:column;gap:2px}
+.hxs b{font:700 24px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}
+.lgd i.ho{background:transparent;border:1.5px solid var(--mute)}
+.lgd i.fl{background:var(--ink)}
+.lgd i.pa{background:var(--mute);opacity:.35}
+.hud{display:grid;gap:16px;margin-top:26px;align-items:center}
+@media(min-width:700px){.hud{grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr)}}
+.cd{position:relative;width:min(100%,290px);margin:0 auto}
+.cd svg{display:block;width:100%;height:auto;overflow:visible}
+.cd line{stroke-width:3;stroke-linecap:round}
+.cd .tp{stroke:var(--lc);stroke-opacity:.38}
+.cd .td{stroke:var(--lc)}
+.cd .tf{stroke:var(--line)}
+.cd .tt{stroke:var(--ink);stroke-width:4;animation:blink 1.3s ease-in-out infinite}
+.cd .cdr{fill:none;stroke:color-mix(in srgb,var(--lc) 25%,transparent);stroke-width:1;stroke-dasharray:2 5}
+.cdc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;pointer-events:none}
+.cdc b{font:700 clamp(46px,14vw,60px)/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.01em;text-shadow:0 0 26px color-mix(in srgb,var(--lc) 55%,transparent)}
+.cdc span{font-size:14px;color:var(--mute);max-width:10em;line-height:1.3}
+.cdc span:nth-child(2){color:var(--ink);font-weight:600}
+@keyframes blink{50%{stroke-opacity:.25}}
+.hst{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.hst > div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px 14px;display:flex;flex-direction:column}
+.hst span{font-size:14px;color:var(--mute)}
+.hst b{font:700 34px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.hst b small{font:500 16px Barlow,system-ui,sans-serif;color:var(--mute)}
+.hst > div > small{font-size:13px;color:var(--mute)}
+.pg{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:10px;overflow:hidden}
+.pg i{display:block;height:100%;background:var(--lc);border-radius:2px;box-shadow:0 0 12px var(--lc);transform-origin:left}
+.dm{fill:var(--c)}
+.dm.ho{fill:transparent;stroke:var(--c);stroke-width:1.2;stroke-opacity:.8}
+.dm.fu{fill-opacity:.3}
+.dm.ex{fill:var(--ink);fill-opacity:.85}
+.scan{fill:var(--lc);fill-opacity:.1;animation:scan 2.4s ease-in-out infinite}
+@keyframes scan{50%{fill-opacity:.22}}
+.pls{transform-box:fill-box;transform-origin:center;animation:pls 1.8s ease-out infinite}
+@keyframes pls{from{transform:scale(.5);opacity:.6}to{transform:scale(2.2);opacity:0}}
+.glow{filter:drop-shadow(0 0 5px var(--lc))}
+.rp{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.rpr{position:relative;width:200px;flex:none;margin:0 auto}
+.rpr svg{display:block;width:100%;height:auto}
+.rpr .ra{fill:none;stroke-width:16}
+.rpr .spin{fill:none;stroke:color-mix(in srgb,var(--lc) 45%,transparent);stroke-width:1.5;stroke-dasharray:3 7;transform-origin:100px 100px;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rpr .cdc b{font-size:34px}
+.rpl{list-style:none;margin:0;padding:0;flex:1 1 220px;display:grid;gap:8px}
+.rpl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.rpl b{font:700 22px Barlow Condensed,sans-serif}
+.rpl small{grid-column:2/4;font-size:13px;color:var(--mute)}
+details.tl{position:relative;border:0;padding-left:30px}
+details.tl::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--line)}
+details.tl.past::before{background:color-mix(in srgb,var(--lc) 55%,transparent)}
+details.tl:first-of-type::before{top:24px}
+details.tl:last-of-type::before{bottom:auto;height:24px}
+details.tl .nd{position:absolute;left:3px;top:20px;width:14px;height:14px;border-radius:50%;border:2px solid var(--mute);background:var(--bg)}
+details.tl.past .nd{background:var(--lc);border-color:var(--lc)}
+details.tl.cur .nd{border-color:var(--lc);background:var(--bg);box-shadow:0 0 0 4px color-mix(in srgb,var(--lc) 28%,transparent);animation:ndp 1.8s ease-in-out infinite}
+@keyframes ndp{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--lc) 8%,transparent)}}
+details.tl summary{border-bottom:1px solid var(--line)}
+.sd{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.sd i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--c)}
+.sd i.on{background:var(--c);box-shadow:0 0 8px var(--c)}
+.sd i.miss{opacity:.35}
+.tlv{margin-left:auto;font:700 20px "Barlow Condensed","Arial Narrow",sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+body.cy main.anim .dm{animation:pop .45s cubic-bezier(.2,.8,.3,1.3) both;animation-delay:min(calc(var(--i) * 5ms),1.4s);transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+body.cy main.anim .cd line{animation:fi .4s ease-out both;animation-delay:min(calc(var(--i) * 9ms),1.2s)}
+body.cy main.anim .cd line.tt{animation:fi .4s ease-out both,blink 1.3s 1.2s ease-in-out infinite}
+body.cy main.anim .pg i{animation:gx 1.2s cubic-bezier(.2,.7,.2,1) both}
+body.cy main.anim .ra{animation:ra 1.2s cubic-bezier(.3,.6,.2,1) both}
+@keyframes ra{from{stroke-dasharray:0 600}}
+body.cy main.anim .hx{animation:fi .6s ease-out both}
+@media(prefers-reduced-motion:reduce){.scan,.pls,.rpr .spin,.cd .tt,details.tl.cur .nd{animation:none}}
 </style>
 </head>
 <body>
@@ -1395,6 +1483,7 @@ var IV = (function(){
   }
   function vPlan() {
     if (!S.length) { hd.innerHTML = `<div class="in">${bar()}<h1>Plan complet</h1></div>`; main.innerHTML = `<div class="in"><p class="empty" style="margin-top:24px">Aucune séance à afficher.</p></div>`; return; }
+    if (CY) { vPlanCy(); return; }
     const first = S[0].d, last = S[S.length - 1].d, W = work(S);
     hd.innerHTML = `<div class="in">${bar()}<h1>Plan complet</h1><div class="sub"><span>Du ${esc(fShort(first))} ${first.slice(0, 4) !== last.slice(0, 4) ? first.slice(0, 4) + ' ' : ''}au ${esc(fShort(last))} ${last.slice(0, 4)}, ${plural(weeks.length, 'semaine')}</span></div></div>`;
     const due = W.filter((s) => s.d <= TODAY), dn = W.filter(isDone).length, m = sum(W, 'dur'), k = sum(W, 'dist');
@@ -1812,7 +1901,7 @@ var IV = (function(){
   function countUp() {
     if (RM.matches) return;
     const toks = [];
-    main.querySelectorAll('.kpis dd, .mini dd, .figs .v, .rf b, .stx b, .vv, .rec b, .mot .sc2').forEach((el) => { const n = el.firstChild; if (n && n.nodeType === 3 && /\d/.test(n.nodeValue)) toks.push({ n, src: n.nodeValue }); });
+    main.querySelectorAll('.kpis dd, .mini dd, .figs .v, .rf b, .stx b, .vv, .rec b, .hst b, .cdc b').forEach((el) => { const n = el.firstChild; if (n && n.nodeType === 3 && /\d/.test(n.nodeValue)) toks.push({ n, src: n.nodeValue }); });
     if (!toks.length) return;
     const fmt = (src, k) => src.replace(/\d+(?:,\d+)?/g, (m) => {
       const dec = m.includes(',') ? m.split(',')[1].length : 0, v = parseFloat(m.replace(',', '.')) * k;
@@ -2085,6 +2174,249 @@ var IV = (function(){
       ${FORM_ON ? '' : '<p class="small">Activez l’onglet Santé ci-dessous pour que la couleur suive votre forme du jour (cyan sinon).</p>'}` : ''}`;
   }
 
+  // ---------- Plan en mode cyberpunk : le programme en spirale (une spire = une semaine) ----------
+  const HX = { raf: 0, rot: 0.5, vel: 0, drag: null, sel: null, hit: [] };
+  const catCol = () => { const cs = getComputedStyle(document.body), o = {}; Object.keys(CAT).forEach((c) => { o[c] = cs.getPropertyValue(CAT[c][1]).trim() || '#8899aa'; }); return o; };
+  function hxInfo(s, cats) {
+    if (!s) return `<p class="small" style="margin:0">Touchez un point pour voir la séance, glissez de côté pour faire tourner la spirale.</p>
+      <ul class="lgd">${cats.map((c) => `<li><i style="--c:var(${CAT[c][1]})"></i>${CAT[c][0]}</li>`).join('')}<li><i style="--c:var(--ink)"></i>plein : faite</li><li><i class="ho"></i>cerclé : à venir</li></ul>`;
+    const st = isDone(s) ? 'faite' : s.d < TODAY ? 'non faite' : s.d === TODAY ? 'aujourd’hui' : 'à venir';
+    return `<div class="hxs"><div><span class="small">${esc(cap(fLongL(s.d)))}, ${st}</span><b>${esc(s.title)}</b><span class="small">${dotS(s.cat)} ${esc(s.type || CAT[s.cat][0])}${meta(s) ? ', ' + esc(meta(s)) : ''}</span></div><button class="btn" data-open="${esc(s.id)}">Voir la séance</button></div>`;
+  }
+  function hxRun(cv, D, onSel) {
+    cancelAnimationFrame(HX.raf);
+    const ctx = cv.getContext('2d'), still = RM.matches, acc = hexRgb(BG.col).join(',');
+    const flow = [...Array(40)].map(() => ({ u: Math.random(), sp: 0.5 + Math.random() }));
+    const dust = [...Array(90)].map(() => ({ t: Math.random() * D.span, m: 1.15 + Math.random() * 0.75, ph: Math.random() * 6.28, s: 0.5 + Math.random() * 0.9 }));
+    let W = 0, H = 0, last = 0;
+    const box = cv.closest('.hx');
+    const geo = () => { const Rh = Math.min(H * 0.36, 124), pad = Math.round(16 + Rh * 0.32), sw = (W - 2 * pad) / D.nW; return { L: pad, cy: H * 0.5, Rh, sw, ob: Math.min(pad - 8, Math.max(Rh * 0.28, Math.min(sw * 0.42, Rh * 0.6))) }; };
+    const proj = (t, g, rr) => { const th = (2 * Math.PI * t) / 7 + HX.rot, z = Math.cos(th), m = rr || 1; return { x: g.L + (t / 7) * g.sw + z * g.ob * m, y: g.cy + Math.sin(th) * g.Rh * 0.88 * m, z, k: 1 + z * 0.3 }; };
+    const rgba = (hex, a) => { const c = hexRgb(hex); return `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`; };
+    const frame = (ts) => {
+      if (!cv.isConnected) return;
+      HX.raf = requestAnimationFrame(frame);
+      const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0.016;
+      last = ts;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+      if (w !== W || h !== H) { W = w; H = h; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); if (box) box.style.setProperty('--hxp', geo().L + 1 + 'px'); }
+      if (!W || !H) return;
+      if (!HX.drag) { HX.rot += (still ? 0 : 0.2 * dt) + HX.vel; HX.vel *= 0.92; }
+      const g = geo();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      // la piste : un tour par semaine ; la partie déjà parcourue est à la couleur de la forme
+      ctx.lineWidth = 1.3;
+      let pv = proj(0, g);
+      for (let i = 1, N = D.span * 4; i <= N; i++) {
+        const t = i / 4, q = proj(t, g), a = 0.05 + 0.2 * ((pv.z + 1) / 2);
+        ctx.strokeStyle = t <= D.tNow + 0.5 ? `rgba(${acc},${(a * 2.2).toFixed(3)})` : `rgba(150,170,190,${a.toFixed(3)})`;
+        ctx.beginPath(); ctx.moveTo(pv.x, pv.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+        pv = q;
+      }
+      // poussière d'étoiles autour de la spirale
+      dust.forEach((p) => { const q = proj(p.t, g, p.m), a = (0.05 + 0.22 * ((q.z + 1) / 2)) * (still ? 1 : 0.6 + 0.4 * Math.sin(ts * 0.002 + p.ph)); ctx.fillStyle = `rgba(${acc},${a.toFixed(3)})`; ctx.beginPath(); ctx.arc(q.x, q.y, p.s * q.k, 0, 6.283); ctx.fill(); });
+      // flux de particules sur la partie parcourue
+      const done = Math.min(D.tNow + 0.5, D.span);
+      if (!still && done > 0.5) {
+        flow.forEach((f) => {
+          f.u = (f.u + (f.sp * 3.5 * dt) / done) % 1;
+          const q = proj(f.u * done, g), a = 0.25 + 0.6 * ((q.z + 1) / 2);
+          ctx.fillStyle = `rgba(${acc},${a.toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(q.x, q.y, 1.6 * q.k, 0, 6.283); ctx.fill();
+        });
+      }
+      // les séances, de l'arrière vers l'avant
+      const P2 = D.pts.map((p) => Object.assign({ q: proj(p.t, g) }, p)).sort((a, b) => a.q.z - b.q.z);
+      HX.hit = [];
+      const pulse = still ? 0.5 : (Math.sin(ts * 0.004) + 1) / 2;
+      P2.forEach((p) => {
+        const q = p.q, dep = 0.4 + 0.6 * ((q.z + 1) / 2), r = p.r * q.k;
+        if (p.st === 'done' || (p.st === 'race' && p.dn)) {
+          const gr = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r * 3.2);
+          gr.addColorStop(0, rgba(p.c, 0.45 * dep)); gr.addColorStop(1, rgba(p.c, 0));
+          ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(q.x, q.y, r * 3.2, 0, 6.283); ctx.fill();
+          ctx.fillStyle = rgba(p.c, dep); ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 6.283); ctx.fill();
+        } else if (p.st === 'race') {
+          ctx.strokeStyle = rgba(p.c, dep * (0.4 + 0.6 * pulse)); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(q.x, q.y, r + 4 + pulse * 6, 0, 6.283); ctx.stroke();
+          ctx.fillStyle = rgba(p.c, dep);
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4 + HX.rot * 0.3, rr = i % 2 ? r * 0.45 : r * 1.5; ctx.lineTo(q.x + Math.cos(a) * rr, q.y + Math.sin(a) * rr); }
+          ctx.closePath(); ctx.fill();
+        } else if (p.st === 'miss') {
+          ctx.fillStyle = `rgba(140,150,165,${(0.3 * dep).toFixed(3)})`; ctx.beginPath(); ctx.arc(q.x, q.y, r * 0.8, 0, 6.283); ctx.fill();
+        } else {
+          ctx.fillStyle = rgba(p.c, 0.16 * dep); ctx.strokeStyle = rgba(p.c, 0.85 * dep); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 6.283); ctx.fill(); ctx.stroke();
+        }
+        if (HX.sel === p.s.id) { ctx.strokeStyle = 'rgba(238,243,246,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q.x, q.y, r + 5, 0, 6.283); ctx.stroke(); }
+        HX.hit.push({ x: q.x, y: q.y, r, id: p.s.id, z: q.z });
+      });
+      // aujourd'hui : une comète avec sa traîne
+      if (D.tNow >= -0.5 && D.tNow < D.span) {
+        const tn = Math.max(0, D.tNow + 0.5);
+        for (let i = 12; i >= 1; i--) { const q = proj(Math.max(0, tn - i * 0.12), g); ctx.fillStyle = `rgba(${acc},${(0.5 * (1 - i / 13)).toFixed(3)})`; ctx.beginPath(); ctx.arc(q.x, q.y, 3.2 * (1 - i / 16) * q.k, 0, 6.283); ctx.fill(); }
+        const q = proj(tn, g);
+        ctx.strokeStyle = `rgba(${acc},${(0.9 - pulse * 0.6).toFixed(3)})`; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(q.x, q.y, 7 + pulse * 7, 0, 6.283); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(q.x, q.y, 3.6, 0, 6.283); ctx.fill();
+      }
+    };
+    cv.onpointerdown = (e) => { HX.drag = { x: e.clientX, y: e.clientY, r: HX.rot, moved: false }; HX.vel = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {} };
+    cv.onpointermove = (e) => {
+      const d = HX.drag;
+      if (!d) return;
+      const dx = e.clientX - d.x;
+      if (Math.abs(dx) > 5) d.moved = true;
+      const nr = d.r + dx * 0.012; HX.vel = (nr - HX.rot) * 0.25; HX.rot = nr;
+    };
+    cv.onpointerup = cv.onpointercancel = (e) => {
+      const d = HX.drag; HX.drag = null;
+      if (!d || d.moved || e.type === 'pointercancel') return;
+      const rc = cv.getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top;
+      let best = null, bd = 24;
+      HX.hit.forEach((h2) => { const dd = Math.hypot(h2.x - px, h2.y - py) - h2.r - (h2.z + 1); if (dd < bd) { bd = dd; best = h2.id; } });
+      HX.sel = best; onSel(best);
+    };
+    HX.raf = requestAnimationFrame(frame);
+  }
+
+  function vPlanCy() {
+    const first = S[0].d, last = S[S.length - 1].d, W0 = work(S), nW = weeks.length, m0 = weeks[0].m;
+    const dayN = (d) => Math.round((P.toU(d) - P.toU(m0)) / 864e5), span = nW * 7, tNow = dayN(TODAY);
+    hd.innerHTML = `<div class="in">${bar()}<h1>Plan complet</h1><div class="sub"><span>Du ${esc(fShort(first))} ${first.slice(0, 4) !== last.slice(0, 4) ? first.slice(0, 4) + ' ' : ''}au ${esc(fShort(last))} ${last.slice(0, 4)}, ${plural(nW, 'semaine')}</span></div></div>`;
+    const useM = W0.some((s) => s.dur != null), useK = !useM && W0.some((s) => s.dist != null);
+    const val = (s) => (useM ? s.dur || 0 : useK ? s.dist || 0 : 1), aval = (a) => (useM ? (a.dur || 0) / 60 : useK ? (a.dist || 0) / 1000 : 1);
+    const fv = (t) => (useM ? fDurC(t) : useK ? fKm(t) : String(Math.round(t)));
+    const unitW = useM ? 'Volume' : useK ? 'Distance' : 'Séances';
+    const order = ['easy', 'long', 'qual', 'race', 'str', 'cross', 'oth'], cats = order.filter((c) => W0.some((s) => s.cat === c));
+    const due = W0.filter((s) => s.d <= TODAY), dn = due.filter(isDone).length, dnAll = W0.filter(isDone).length;
+    // semaines
+    const WK = weeks.map((w) => {
+      const ws = work(w.s), by = {};
+      ws.forEach((s) => { const v = val(s); if (v) by[s.cat] = (by[s.cat] || 0) + v; });
+      let re = 0;
+      for (let k = 0; k < 7; k++) (actsByDay[P.addD(w.m, k)] || []).forEach((a) => { re += aval(a); });
+      return { w, by, pl: Object.values(by).reduce((a, b) => a + b, 0), re, n: ws.length, dn: ws.filter(isDone).length, past: P.addD(w.m, 6) < TODAY, cur: w.m <= TODAY && TODAY <= P.addD(w.m, 6) };
+    });
+    // cumuls jour par jour
+    const plD = Array(span).fill(0), reD = Array(span).fill(0);
+    W0.forEach((s) => { const k = dayN(s.d); if (k >= 0 && k < span) plD[k] += val(s); });
+    for (let k = 0; k < span && k <= tNow; k++) (actsByDay[P.addD(m0, k)] || []).forEach((a) => { reD[k] += aval(a); });
+    const cp = [0], cr = [0];
+    for (let k = 0; k < span; k++) { cp.push(cp[k] + plD[k]); cr.push(cr[k] + reD[k]); }
+    const kNow = Math.max(0, Math.min(span, tNow + 1)), plTo = cp[kNow], reTo = cr[kNow], gap = reTo - plTo;
+    // objectif : prochaine course, sinon fin du plan
+    const race = W0.filter((s) => s.cat === 'race'), goal = race.find((s) => s.d >= TODAY) || race[race.length - 1] || null, gd = goal ? goal.d : last;
+    const jl = Math.round((P.toU(gd) - P.toU(TODAY)) / 864e5);
+
+    // spirale
+    const CC = catCol(), seen = {};
+    const pts = W0.map((s) => { const k = dayN(s.d), n = seen[k] = (seen[k] || 0) + 1; return { t: k + 0.5 + (n - 1) * 0.22, s, r: 2.4 + Math.sqrt(Math.max(8, useM ? val(s) : useK ? val(s) * 6 : 40)) * 0.48, c: CC[s.cat], dn: isDone(s), st: s.cat === 'race' ? 'race' : isDone(s) ? 'done' : s.d < TODAY ? 'miss' : 'fut' }; });
+    const phs = [];
+    weeks.forEach((w) => { const p = phs[phs.length - 1]; if (p && p.ph === w.ph) p.k++; else phs.push({ ph: w.ph, k: 1 }); });
+    const wi = Math.max(0, Math.min(nW - 1, Math.floor(tNow / 7)));
+    const sel = HX.sel && S.find((s) => s.id === HX.sel);
+    const hero = `<section class="hx"><div class="hxh"><span>${tNow < 0 ? `Départ dans ${plural(-tNow, 'jour')}` : tNow >= span ? 'Plan terminé' : `Semaine ${wi + 1} sur ${nW}${weeks[wi].ph ? ', ' + esc(weeks[wi].ph) : ''}`}</span><span class="small">Une spire par semaine, un point par séance</span></div>
+      <div class="hxc"><canvas id="hxcv" role="img" aria-label="Le plan en spirale : une spire par semaine, un point par séance, la comète marque aujourd’hui"></canvas></div>
+      <div class="hxw" aria-hidden="true">${weeks.map((w, i) => `<span class="${WK[i].cur ? 'cur' : ''}">${nW > 12 && i % 2 && !WK[i].cur ? '' : 'S' + w.n}</span>`).join('')}</div>
+      ${phs.some((p) => p.ph) ? `<div class="hxp" aria-hidden="true">${phs.map((p, j) => `<span style="flex-grow:${p.k}"${j % 2 ? ' class="b"' : ''} title="${esc(p.ph || '')}">${esc(p.ph || '')}</span>`).join('')}</div>` : ''}
+      <div class="hxi" id="hxinfo" aria-live="polite">${hxInfo(sel, cats)}</div></section>`;
+
+    // compte à rebours : un trait par jour du plan
+    const step = span > 120 ? 2 : 1, NT = Math.ceil(span / step), doneDays = new Set(W0.filter(isDone).map((s) => dayN(s.d)));
+    let ticks = '';
+    for (let i = 0; i < NT; i++) {
+      const k = i * step, a = ((-90 + (360 * (i + 0.5)) / NT) * Math.PI) / 180, wk = k % 7 === 0, r0 = wk ? 76 : 80, r1 = 92;
+      const cls = k <= tNow && tNow < k + step ? 'tt' : k > tNow ? 'tf' : doneDays.has(k) || (step === 2 && doneDays.has(k + 1)) ? 'td' : 'tp';
+      ticks += `<line class="${cls}" style="--i:${i}" x1="${(100 + Math.cos(a) * r0).toFixed(1)}" y1="${(100 + Math.sin(a) * r0).toFixed(1)}" x2="${(100 + Math.cos(a) * r1).toFixed(1)}" y2="${(100 + Math.sin(a) * r1).toFixed(1)}"/>`;
+    }
+    const pct = due.length ? Math.round((dn / due.length) * 100) : null, prog = Math.max(0, Math.min(1, (tNow + 1) / span));
+    const hud = `<div class="hud"><div class="cd"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="cdr" cx="100" cy="100" r="66"/>${ticks}</svg>
+        <div class="cdc"><b>${jl > 0 ? 'J−' + jl : jl === 0 ? 'Jour J' : 'Terminé'}</b><span>${goal ? esc(goal.title) : 'fin du plan'}</span><span class="small">${esc(cap(fLongL(gd)))}</span></div></div>
+      <div class="hst">
+        <div><span>Assiduité</span><b>${pct == null ? '–' : pct}${pct == null ? '' : '<small> %</small>'}</b><small>${due.length ? `${dn} faite${dn > 1 ? 's' : ''} sur ${plural(due.length, 'séance')} à ce jour` : 'pas encore de séance passée'}</small><i class="pg"><i style="width:${pct || 0}%"></i></i></div>
+        <div><span>${unitW} réalisé</span><b>${fv(reTo)}</b><small>${plTo ? `sur ${fv(plTo)} prévu${useM || useK ? 's' : 'es'} à ce jour` : 'rien de prévu jusqu\u2019ici'}</small><i class="pg"><i style="width:${plTo ? Math.min(100, (reTo / plTo) * 100).toFixed(1) : 0}%"></i></i></div>
+        <div><span>Programme parcouru</span><b>${Math.round(prog * 100)}<small> %</small></b><small>${plural(dnAll, 'séance')} faite${dnAll > 1 ? 's' : ''} sur ${W0.length}, ${fv(cp[span])} au total</small><i class="pg"><i style="width:${(prog * 100).toFixed(1)}%"></i></i></div>
+      </div></div>`;
+
+    // répartition par type
+    const CT = {};
+    W0.forEach((s) => { const o = CT[s.cat] = CT[s.cat] || { v: 0, n: 0 }; o.v += val(s); o.n++; });
+    const tv = Object.values(CT).reduce((a, b) => a + b.v, 0) || 1, CR = 2 * Math.PI * 78;
+    let off = 0;
+    const arcs = cats.map((c) => { const len = (CT[c].v / tv) * CR, o = `<circle class="ra" cx="100" cy="100" r="78" stroke="var(${CAT[c][1]})" stroke-dasharray="${Math.max(0.5, len - 3).toFixed(1)} ${CR.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 100 100)"><title>${CAT[c][0]} : ${Math.round((CT[c].v / tv) * 100)} %</title></circle>`; off += len; return o; }).join('');
+    const mix = `<section class="sb sbw"><h3>Répartition</h3><div class="rp"><div class="rpr"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="spin" cx="100" cy="100" r="60"/>${arcs}</svg><div class="cdc"><b>${fv(tv)}</b><span>${useM ? 'd’entraînement' : useK ? 'au programme' : 'séances'}</span></div></div>
+      <ul class="rpl">${cats.map((c) => `<li>${dotS(c)}<span>${CAT[c][0]}</span><b>${Math.round((CT[c].v / tv) * 100)} %</b><small>${plural(CT[c].n, 'séance')}${useM || useK ? ', ' + fv(CT[c].v) : ''}</small></li>`).join('')}</ul></div></section>`;
+
+    const dots = `<section class="sb"><h3>Semaine par semaine</h3><p class="small" id="hxdu"></p>
+      <div class="sc"><svg id="hxdots" role="img" aria-label="${unitW} prévu et réalisé par semaine, en points"></svg><div class="tip" hidden></div></div>
+      <ul class="lgd"><li><i class="fl"></i>réalisé</li><li><i class="ho"></i>prévu, pas fait</li><li><i class="pa"></i>à venir</li>${cats.map((c) => `<li><i style="--c:var(${CAT[c][1]})"></i>${CAT[c][0]}</li>`).join('')}</ul></section>`;
+    const cum = `<section class="sb"><h3>Progression cumulée</h3>
+      <div class="stx"><div><span>Prévu à ce jour</span><b>${fv(plTo)}</b></div><div><span>Réalisé</span><b>${fv(reTo)}</b></div>${tNow >= 0 && plTo ? `<div><span>${gap >= 0 ? 'D’avance' : 'De retard'}</span><b>${fv(Math.abs(gap))}</b></div>` : ''}</div>
+      <div class="sc"><svg id="hxcum" role="img" aria-label="${unitW} cumulé prévu et réalisé"></svg><div class="tip" hidden></div></div>
+      <ul class="lgd"><li><i class="ln" style="--c:var(--mute)"></i>Prévu</li><li><i class="ln" style="--c:var(--lc)"></i>Réalisé</li></ul></section>`;
+    const tl = `<section class="sb sbw"><h3>Toutes les semaines</h3>${weeks.map((w, i) => { const x = WK[i];
+      return `<details class="tl ${x.cur ? 'cur' : x.past ? 'past' : 'fut'}"${x.cur ? ' open' : ''}><summary><span class="nd" aria-hidden="true"></span><span class="st">Semaine ${w.n}${w.ph ? ', ' + esc(w.ph) : ''}${x.cur ? ' (en cours)' : ''}<small>${esc(rng(w.m))}, ${tot(w.s)}</small><span class="sd" aria-hidden="true">${work(w.s).map((s) => `<i class="${isDone(s) ? 'on' : s.d < TODAY ? 'miss' : ''}" style="--c:var(${CAT[s.cat][1]})"></i>`).join('')}</span></span>${x.n ? `<span class="tlv">${x.dn}/${x.n}</span>` : ''}</summary><ul class="list">${w.s.map(row).join('') || '<li class="empty">Semaine sans séance.</li>'}</ul></details>`; }).join('')}</section>`;
+
+    main.innerHTML = `<div class="in pcy">${hero}${hud}<div class="sgrid">${dots}${cum}${mix}${tl}</div></div>`;
+
+    const cv = $('#hxcv');
+    if (cv) hxRun(cv, { pts, span, tNow, nW }, (id) => { const el = $('#hxinfo'); if (el) el.innerHTML = hxInfo(id && S.find((s) => s.id === id), cats); });
+
+    mountChart('hxdots', (svg) => {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W) return;
+      const L = 4, R = 4, T = 12, B = 24, cw = (W - L - R) / nW, per = cw >= 30 ? 2 : 1, r = Math.max(2, Math.min(4.5, (cw / per) * 0.3)), st = 2 * r + 2;
+      const rows = Math.floor((H - T - B) / st), mxv = Math.max(1, ...WK.map((x) => Math.max(x.pl, x.re)));
+      const units = useM ? [5, 10, 15, 20, 30, 45, 60, 90, 120] : useK ? [0.5, 1, 2, 3, 5, 10, 20] : [1, 2, 3];
+      const u = units.find((q) => Math.ceil(mxv / q / per) <= rows) || units[units.length - 1];
+      const ul = $('#hxdu');
+      if (ul) ul.textContent = `Un point = ${useM ? fDurC(u) : useK ? fKm(u) : plural(u, 'séance')}.`;
+      let o = '', di = 0;
+      WK.forEach((x, i) => {
+        const c0 = L + i * cw + cw / 2;
+        if (x.cur) o += `<rect class="scan" x="${(L + i * cw + 1).toFixed(1)}" y="${T - 8}" width="${(cw - 2).toFixed(1)}" height="${H - T - B + 10}" rx="6"/>`;
+        const seq = [];
+        order.forEach((c) => { const n = Math.round((x.by[c] || 0) / u); for (let k = 0; k < n; k++) seq.push(c); });
+        const lit = x.past || x.cur ? Math.round(x.re / u) : 0, tot2 = Math.max(seq.length, lit);
+        o += `<g data-i="${i}">`;
+        for (let k = 0; k < tot2; k++) {
+          const row2 = Math.floor(k / per), cx = c0 + (per === 2 ? (k % 2 ? st / 2 : -st / 2) : 0), cy = H - B - r - row2 * st;
+          if (cy < T) break;
+          const c = seq[k], cls = !c ? 'ex' : k < lit ? 'on' : x.past || x.cur ? 'ho' : 'fu';
+          o += `<circle class="dm ${cls}" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" style="--c:${c ? `var(${CAT[c][1]})` : 'var(--ink)'};--i:${di++}"/>`;
+        }
+        o += `</g><text x="${c0.toFixed(1)}" y="${H - 6}" text-anchor="middle"${x.cur ? ' class="vlb"' : ''}>${nW > 14 && i % 2 && !x.cur ? '' : 'S' + x.w.n}</text>`;
+      });
+      svg.innerHTML = o;
+      hover(svg, nW, (px) => Math.floor((px - L) / cw), (i) => { const x = WK[i]; return { x: L + i * cw + cw / 2, y: Math.max(T, H - B - Math.ceil(Math.max(x.pl, x.re) / u / per) * st), t: `<b>Semaine ${x.w.n}${x.w.ph ? ', ' + esc(x.w.ph) : ''}</b>Prévu ${fv(x.pl)}${x.past || x.cur ? `, réalisé ${fv(x.re)}` : ''}<br>${x.dn} faite${x.dn > 1 ? 's' : ''} sur ${plural(x.n, 'séance')}` }; });
+    });
+
+    mountChart('hxcum', (svg) => {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W) return;
+      const L = 40, R = 10, T = 12, B = 24, mx = Math.max(1, cp[span], cr[span]) * 1.08, X = (k) => L + ((W - L - R) * k) / span, Y = (v) => T + ((H - T - B) * (mx - v)) / mx;
+      const ln = (arr, n) => arr.slice(0, n + 1).map((v, k) => (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(v).toFixed(1)).join('');
+      const stp = (() => { const raw = mx / 4, p10 = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 5, 10].map((q) => q * p10).find((q) => q >= raw) || raw; })();
+      let o = `<defs><linearGradient id="gcum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${BG.col}" stop-opacity=".3"/><stop offset="1" stop-color="${BG.col}" stop-opacity="0"/></linearGradient></defs>`;
+      for (let v = stp; v < mx; v += stp) o += `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke-opacity=".6"/><text x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${esc(useM ? fDurC(v) : useK ? String(Math.round(v)) : String(v))}</text>`;
+      o += `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+      weeks.forEach((w, i) => { if (i && weeks[i - 1].ph !== w.ph) o += `<line class="gl dsh" x1="${X(i * 7)}" x2="${X(i * 7)}" y1="${T}" y2="${Y(0)}"/>`; });
+      o += `<path class="dr" pathLength="1" d="${ln(cp, span)}" fill="none" stroke="var(--mute)" stroke-width="1.8" stroke-linejoin="round" opacity=".75"/>`;
+      if (tNow >= 0) {
+        const n = Math.min(span, kNow);
+        o += `<path d="${ln(cr, n)}L${X(n)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="url(#gcum)"/><path class="dr glow" pathLength="1" d="${ln(cr, n)}" fill="none" stroke="var(--lc)" stroke-width="2.6" stroke-linejoin="round"/>`;
+        if (tNow < span) o += `<line class="gl dsh" x1="${X(n)}" x2="${X(n)}" y1="${T}" y2="${Y(0)}"/><circle class="pls" cx="${X(n)}" cy="${Y(cr[n])}" r="9" fill="var(--lc)"/><circle cx="${X(n)}" cy="${Y(cr[n])}" r="4.5" fill="var(--lc)" stroke="var(--bg)" stroke-width="2"/>`;
+      }
+      o += `<line class="gd" x1="0" x2="0" y1="${T}" y2="${Y(0)}" style="opacity:0"/>`;
+      o += `<text x="${L}" y="${H - 6}">${esc(fShort(m0))}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${esc(fShort(P.addD(m0, span - 1)))}</text>`;
+      svg.innerHTML = o;
+      hover(svg, span + 1, (px) => Math.round(((px - L) / (W - L - R)) * span), (k) => ({ x: X(k), y: Y(Math.max(cp[k], k <= kNow ? cr[k] : 0)), t: `<b>${esc(cap(fLongL(P.addD(m0, Math.max(0, k - 1)))))}</b>Prévu ${fv(cp[k])}${tNow >= 0 && k <= kNow ? `, réalisé ${fv(cr[k])}` : ''}` }));
+    });
+  }
+
   function formPanel() {
     const n = Object.keys(DAYS).filter((d) => d >= P.addD(TODAY, -31) && DAYS[d].rhr).length;
     return `<label class="sw"><span><b>Calcul de forme</b><span class="small">Ajoute l\u2019onglet Santé : nuage de forme animé, signes vitaux, sommeil, tendance sur 30 jours, séances ajustées, et un encadré sous la séance du jour.</span></span><input type="checkbox" role="switch" id="formsw"${FORM_ON ? ' checked' : ''}></label>
@@ -2279,7 +2611,7 @@ var IV = (function(){
   document.addEventListener('touchend', (e) => {
     if (!tx || !ov.hidden) { tx = null; return; }
     const dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1]; tx = null;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest('.chart,.ex,.sc,.orb')) { sel = P.addD(sel, dx < 0 ? 1 : -1); render(); }
+    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest('.chart,.ex,.sc,.orb,.hx')) { sel = P.addD(sel, dx < 0 ? 1 : -1); render(); }
   }, { passive: true });
   document.addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drop'); });
   document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
