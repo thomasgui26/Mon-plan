@@ -253,6 +253,79 @@ form.fld{max-width:340px}
 .adj p{margin:4px 0 0;font-size:15px}
 .sub4{font:700 19px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin:18px 0 0}
 .ivtxt{margin:4px 0 12px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+/* SANTÉ : vue de nuit, le nuage de points porte la forme du jour */
+body.snt{--bg:#0b1118;--ink:#eef3f6;--mute:#93a0ae;--line:#1f2b37;--panel:#121b25;--acc:#8fe3c9;--good:#2fd6a6;--bad:#ff7a6b;color-scheme:dark}
+.hd.snt{background-color:#0b1118;background-image:radial-gradient(90% 140% at 50% 0%,color-mix(in srgb,var(--lc,#7d8a98) 24%,transparent),transparent 72%);padding-bottom:0}
+.hd.snt h1{margin-bottom:2px}
+.hd.snt .sub{color:var(--mute)}
+body.snt .btn.red{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+body.snt .btn{color:var(--ink)}
+.snt-m{padding-bottom:20px}
+.orb{position:relative;height:min(94vw,430px);max-width:540px;margin:0 auto}
+.orb canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.oc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;gap:4px;text-shadow:0 2px 20px rgba(5,10,15,.85)}
+.oc .k{font-size:14px;color:var(--mute)}
+.oc .n{font:700 clamp(84px,25vw,124px)/.86 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.oc .n small{font-size:.24em;letter-spacing:0;margin-left:3px;color:var(--mute)}
+.oc .l{font:700 23px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--lc)}
+.olead{text-align:center;max-width:32em;margin:0 auto;font-size:16px;text-wrap:balance}
+.olead+.olead{color:var(--mute);font-size:14px;margin-top:4px}
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.ring{display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--panel);border-radius:18px;padding:14px 6px 12px}
+.ring svg{width:min(23vw,100px);height:auto;overflow:visible}
+.ring .trk{fill:none;stroke:var(--line);stroke-width:8}
+.ring .arc{fill:none;stroke-width:8;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;animation:rfill 1.3s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rfill{from{stroke-dashoffset:var(--c)}}
+.ring text{font:700 26px "Barlow Condensed","Arial Narrow",sans-serif;fill:var(--ink)}
+.ring b{font-size:15px;margin-top:6px;line-height:1.2}
+.ring small{font-size:13px;color:var(--mute);line-height:1.3}
+.vit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vt{background:var(--panel);border-radius:16px;padding:12px 14px 10px;display:flex;flex-direction:column;min-height:136px}
+.vl{font-size:14px;color:var(--mute);line-height:1.25}
+.vl i{font-style:normal;font-size:12px;opacity:.85}
+.vv{font:700 36px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vv small{font:500 15px Barlow,system-ui,sans-serif;color:var(--mute)}
+.vd{font-size:13px;color:var(--mute);display:flex;gap:5px;align-items:baseline;line-height:1.3}
+.vd i{font-style:normal;font-size:10px}
+.vt.up .vd i{color:var(--good)}.vt.dn .vd i{color:var(--bad)}
+.spk{display:block;width:100%;height:40px;margin-top:auto;padding-top:8px;overflow:visible}
+.spk .bl{stroke:var(--mute);stroke-dasharray:3 4;stroke-width:1;opacity:.55}
+.sb{margin-top:8px}
+.stx{display:flex;gap:6px 28px;flex-wrap:wrap;margin:2px 0 10px}
+.stx div{display:flex;flex-direction:column}
+.stx span{font-size:13px;color:var(--mute)}
+.stx b{font:700 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.stx small{font:500 15px Barlow,system-ui,sans-serif;color:var(--mute)}
+.sc{position:relative}
+.sc svg{display:block;width:100%;height:210px;overflow:visible;touch-action:pan-y;cursor:crosshair}
+.sc text{font:12px Barlow,system-ui,sans-serif;fill:var(--mute)}
+.sc text.vlb{fill:var(--ink);font-weight:600}
+.sc .gl{stroke:var(--line);stroke-width:1}
+.sc .gl.dsh{stroke:var(--mute);stroke-dasharray:3 5;opacity:.55}
+.sc .gd{stroke:var(--mute);stroke-dasharray:3 4;transition:opacity .15s}
+.sc [data-i]{transition:opacity .15s}
+.sc svg.hov [data-i]:not(.hi){opacity:.4}
+.sc .dotc{opacity:0}
+.sc svg.hov .dotc:not(.hi){opacity:0}
+.sc .dotc.hi{opacity:1}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:#eef3f6;color:#0b1118;border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.35;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:2}
+.tip b{display:block;font-size:14px}
+.tip[hidden]{display:none}
+.lgd{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
+.lgd li{display:flex;align-items:center;gap:6px}
+.lgd i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.lgd i.ln{width:16px;height:3px;border-radius:2px}
+.drv{padding:10px 0;border-bottom:1px solid var(--line)}
+.drv .dh{display:flex;justify-content:space-between;gap:2px 12px;flex-wrap:wrap;align-items:baseline}
+.drv .dh span{font-size:14px;color:var(--mute)}
+.drv .db{height:8px;border-radius:4px;background:var(--line);margin-top:7px;overflow:hidden}
+.drv .db i{display:block;height:100%;border-radius:4px;transform-origin:left;animation:grow 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.drv small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.sgrid{display:grid;gap:8px 36px}
+@media(min-width:620px) and (max-width:899px){.vit{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.stop{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center}.stop .rings{margin-top:0}.sgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media(prefers-reduced-motion:reduce){.ring .arc,.drv .db i{animation:none}}
 </style>
 </head>
 <body>
@@ -262,7 +335,7 @@ form.fld{max-width:340px}
 <button data-v="aujourdhui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4"/><circle cx="12" cy="15.2" r="2.2" fill="currentColor" stroke="none"/></svg>Aujourd'hui</button>
 <button data-v="a-venir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h7"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>À venir</button>
 <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20v-5M20 20V5M3 20.5h18"/></svg>Plan</button>
-<button data-v="forme" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>Forme</button>
+<button data-v="sante" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/><path d="M6.5 13h3l1.5-2.5 2 4 1.5-1.5h3"/></svg>Santé</button>
 <button data-v="fichier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.2 14.6 12 11.8l2.8 2.8"/></svg>Fichier</button>
 </nav>
 <div class="ov" id="ov" hidden><div class="sh" role="dialog" aria-modal="true" aria-label="Détail de la séance"><div class="shx"><button class="btn" id="shx">Fermer</button></div><div id="shb"></div></div></div>
@@ -714,7 +787,7 @@ var IV = (function(){
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
-  const VIEWS = ['aujourdhui', 'a-venir', 'plan', 'forme', 'fichier'];
+  const VIEWS = ['aujourdhui', 'a-venir', 'plan', 'sante', 'fichier'];
   const CAT = { easy: ['Endurance', '--c-easy'], qual: ['Qualité', '--c-qual'], long: ['Sortie longue', '--c-long'], race: ['Compétition', '--c-race'], str: ['Renfo', '--c-str'], cross: ['Croisé', '--c-cross'], rest: ['Repos', '--c-rest'], oth: ['Autre', '--c-oth'] };
   const FL = { date: 'Date', dow: 'Jour', wk: 'Semaine', phase: 'Phase', type: 'Type', title: 'Séance', dur: 'Durée', dist: 'Distance', int: 'Intensité', det: 'Détails', notes: 'Notes', ex: 'Exercice', sets: 'Séries', reps: 'Répétitions', load: 'Charge', rest: 'Récup', grid: 'Jours' };
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -940,7 +1013,7 @@ var IV = (function(){
   function recoBlock(s) {
     if (!FORM_ON || s.d !== TODAY) return '';
     const f = formToday();
-    if (f.fin == null) return `<div class="reco" style="--lc:var(--mute)"><div class="rh"><b>Forme : pas encore de données</b></div><p>Synchronisez Garmin ou Intervals.icu depuis l\u2019onglet Forme, ou indiquez votre ressenti.</p></div>`;
+    if (f.fin == null) return `<div class="reco" style="--lc:var(--mute)"><div class="rh"><b>Forme : pas encore de données</b></div><p>Synchronisez Garmin ou Intervals.icu depuis l\u2019onglet Santé, ou indiquez votre ressenti.</p></div>`;
     const a = adjust(s, f.fin), done0 = isDone(s), conv = IV.convert(s);
     const canSend = IVK && !done0 && (conv || a.kind === 'run');
     const btn = canSend ? `<button class="btn" id="ivday">${a.kind === 'rest' ? 'Mettre repos sur la montre' : a.kind === 'run' ? 'Envoyer la séance adaptée sur la montre' : 'Envoyer la séance sur la montre'}</button>` : '';
@@ -981,7 +1054,7 @@ var IV = (function(){
       const W = (Array.isArray(well) ? well : []).filter((w) => w && /^\d{4}-\d\d-\d\d$/.test(w.id)).sort((x, y) => (x.id < y.id ? -1 : 1));
       W.forEach((w, i) => {
         const win = W.slice(Math.max(0, i - 6), i + 1), avg = (k) => { const v = win.map((x) => x[k]).filter((x) => typeof x === 'number' && x > 0); return v.length >= 3 ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : undefined; };
-        const o = { rhr: ivNum(w.restingHR), rhr7: avg('restingHR'), sleepS: ivNum(w.sleepSecs), sleepScore: ivNum(w.sleepScore), hrv: ivNum(w.hrv), hrvWeek: avg('hrv') };
+        const o = { rhr: ivNum(w.restingHR), rhr7: avg('restingHR'), sleepS: ivNum(w.sleepSecs), sleepScore: ivNum(w.sleepScore), hrv: ivNum(w.hrv), hrvWeek: avg('hrv'), steps: ivNum(w.steps) };
         Object.keys(o).forEach((k) => { if (o[k] === undefined || o[k] === null || o[k] === 0) delete o[k]; });
         if (Object.keys(o).length) days[w.id] = o;
       });
@@ -1278,7 +1351,7 @@ var IV = (function(){
         <p class="small">Excel (.xlsx, .xls), Numbers, OpenDocument ou CSV. Le fichier est lu sur cet appareil et n'est envoyé nulle part. Les séances cochées restent cochées quand vous réimportez une version modifiée.</p></section>
       <section class="pan"><h3>Garmin : mes activités</h3>${gPanel()}</section>
       <section class="pan"><h3>Intervals.icu</h3>${ivPanel()}</section>
-      <section class="pan"><h3>Forme</h3>${formPanel()}</section>
+      <section class="pan"><h3>Santé</h3>${formPanel()}</section>
       ${st}${rep}
       <section class="pan"><h3>Format attendu</h3><p>Une ligne par séance, avec une ligne d'en-têtes. Seule la date est indispensable, l'ordre et les noms exacts des colonnes sont libres.</p>
         <dl class="cl"><dt>Date</dt><dd>03/12/2026 ou date Excel</dd><dt>Séance</dt><dd>VMA 8 × 400 m</dd><dt>Type</dt><dd>Endurance, Fractionné, Seuil, Sortie longue, Renfo, Vélo, Repos…</dd><dt>Durée</dt><dd>55, 1h30 ou 1:30</dd><dt>Distance</dt><dd>10 (km)</dd><dt>Intensité</dt><dd>Allure, zone, % VMA</dd><dt>Détails, Notes</dt><dd>Texte libre, retours à la ligne conservés</dd><dt>Semaine, Phase</dt><dd>Pour regrouper le plan</dd></dl>
@@ -1303,70 +1376,306 @@ var IV = (function(){
       <p class="small">Muscu, repos et courses ne sont pas envoyés. Cibles : zones de FC et allures de votre profil Intervals.icu.</p>`;
   }
 
-  function vForme() {
-    const f = formOf(TODAY);
-    hd.innerHTML = `<div class="in">${bar()}<h1>Forme</h1><div class="sub"><span>Vos 4 derniers jours comparés aux 28 précédents</span></div></div>`;
-    const lc = f.fin != null ? LV[f.fin][1] : 'var(--mute)';
-    const fmt = (t) => { try { return DF({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); } catch (e) { return ''; } };
-    const sync = !IVK ? '<p class="small">Pour synchroniser depuis Intervals.icu, enregistrez d\u2019abord votre clé dans Fichier.</p>'
-      : `<div class="bf"><button class="btn" id="fsync">${IVK.pull ? 'Synchroniser depuis Intervals.icu' : 'Activer la remontée et synchroniser depuis Intervals.icu'}</button></div>
-        <p class="small">${IVK.pull && IVD ? 'Dernière synchro Intervals.icu : ' + esc(fmt(IVD.fetched)) + '.' : 'Relit vos activités, FC de repos, sommeil et VFC sur 60 jours.'}${G && G.fetched ? ' Synchro Garmin : ' + esc(fmt(G.fetched)) + '.' : ''}</p>`;
-    const drivers = f.ok ? FIND.filter(([k]) => f.P[k] != null && f.P[k] >= 1).sort((a, b) => f.P[b[0]] - f.P[a[0]]).slice(0, 2).map(([k]) => FPHR[k]) : [];
-    const hero = `<div class="fhero" style="--lc:${lc}"><div class="lv">${f.fin != null ? LV[f.fin][0] : 'Pas encore de données'}</div>
-      ${f.ok ? `<div class="sc"><span><b>${Math.round(f.score)}</b>/100</span><span>indice ${f.idx.toFixed(2).replace('.', ',')}</span>${f.feel != null && f.fin !== f.lvl ? `<span>indicateurs : ${LV[f.lvl][0].toLowerCase()}, ajusté par votre ressenti</span>` : ''}</div>` : ''}
-      <p>${f.ok ? (drivers.length ? 'Ce qui pèse le plus : ' + drivers.join(' et ') + '.' : 'Aucun indicateur ne tire vers le bas.') : `Aucun indicateur sur les 4 derniers jours : synchronisez vos données ci-dessous.${f.feel != null ? ' Niveau affiché : votre ressenti.' : ''}`}</p>
-      ${f.ok && f.prov ? `<p>Calcul provisoire : ${plural(f.n, 'indicateur')} sur 5, ${plural(f.hist, 'jour')} de base sur 28. Il s\u2019affinera au fil des jours.</p>` : ''}</div>${sync}`;
-    const feel = `<h3>Votre ressenti aujourd\u2019hui</h3><div class="feel">${LV.map((l, i) => `<button data-feel="${i}" style="--lc:${l[1]}" aria-pressed="${f.feel === i}">${l[0]}</button>`).join('')}${f.feel != null ? '<button class="clr" data-feel="x">Effacer</button>' : ''}</div>
-      <p class="small">Le ressenti peut dégrader le niveau sans limite, et l\u2019améliorer d\u2019un cran au plus.</p>`;
-    const fmtX = { rhr: (v) => (v == null ? '\u2013' : (v >= 0 ? '+' : '') + v.toFixed(1).replace('.', ',') + ' bpm'), load: (v) => (v == null ? '\u2013' : '\u00d7 ' + v.toFixed(2).replace('.', ',')), ss: (v) => (v == null ? '\u2013' : Math.round(v) + '/100'), hrv: (v) => (v == null ? '\u2013' : Math.round(v * 100) + ' %'), sh: (v) => (v == null ? '\u2013' : fDur(v * 60)) };
-    const baseTxt = { rhr: () => (f.B.rhr ? Math.round(f.B.rhr) + ' bpm' : ''), load: () => (f.B.load ? Math.round(f.B.load) + ' /j' : ''), ss: () => '', hrv: () => (f.B.hrv ? Math.round(f.B.hrv) + ' ms' : ''), sh: () => '' };
-    const now = { rhr: () => (f.V.rhr ? Math.round(f.V.rhr) + ' bpm' : ''), load: () => (f.V.load ? Math.round(f.V.load) + ' /j' : ''), ss: () => '', hrv: () => (f.V.hrv ? Math.round(f.V.hrv) + ' ms' : ''), sh: () => '' };
-    const ind = `<h3>Les 5 indicateurs</h3><div class="ind"><div class="h">Indicateur</div><div class="h">4 derniers jours</div><div class="h">Base 28 j</div><div class="h">Pénalité</div>
-      ${FIND.map(([k, l, w]) => { const p = f.P[k]; const col = p == null ? 'var(--line)' : p < 0.75 ? LV[0][1] : p < 1.5 ? LV[1][1] : p < 2.25 ? LV[2][1] : LV[3][1];
-        return `<div>${l}<small>poids ${Math.round(w * 100)} %</small></div><div>${fmtX[k](f.X[k])}<small>${now[k]()}</small></div><div>${baseTxt[k]() || '<small>\u2013</small>'}</div><div>${p == null ? '<small>pas de donnée</small>' : p.toFixed(1).replace('.', ',') + ' / 3'}<div class="pb"><i style="width:${p == null ? 0 : (p / 3) * 100}%;background:${col}"></i></div></div>`; }).join('')}</div>`;
-    const next = [0, 1, 2].map((i) => P.addD(TODAY, i));
-    const adj = `<h3>Séances ajustées</h3>${next.map((d) => { const l = (byD[d] || []).filter((s) => s.cat !== 'rest'); const fl = d === TODAY ? f.fin : f.fin;
-        return l.map((s) => { const a = adjust(s, fl); return `<div class="adj"><span class="small">${esc(cap(fLongL(d)))}</span><b>${esc(a.kind === 'run' ? a.title : s.title)}</b><p>${esc(a.advice)}</p></div>`; }).join(''); }).join('') || '<p class="empty">Pas de séance dans les 3 prochains jours.</p>'}
-      ${IVK && (byD[TODAY] || []).some((s) => !isDone(s) && IV.convert(s)) ? `<div class="bf"><button class="btn red" id="ivday">${f.fin != null && f.fin >= 2 ? 'Envoyer la séance du jour adaptée sur la montre' : 'Envoyer la séance du jour sur la montre'}</button></div>` : ''}
-      <p class="small">Les jours suivants sont ajustés selon la forme d\u2019aujourd\u2019hui ; refaites le point chaque matin. Votre plan Excel n\u2019est pas modifié.</p>`;
-    main.innerHTML = `<div class="in">${hero}
-      <h3>Suivi sur 14 jours</h3><div class="fchart"><svg id="fsvg" role="img" aria-label="Score de forme sur 14 jours"></svg></div>
-      <p class="small">Score = 100 \u2212 indice \u00d7 33,3. Au-dessus de 83 : très en forme ; de 63 à 83 : en forme ; en dessous de 63 : fatigué ou crevé.</p>
-      ${feel}${ind}${adj}
-      <p class="small" style="margin-top:22px">Indice = 75 % de la moyenne pondérée des pénalités + 25 % de la pire. Seuils : 0,5 / 1,1 / 1,8. Charge d\u2019une séance : minutes en Z1 à Z5 pondérées 1, 2, 3, 5, 8 ; hors zone 0,5 ; sans zones, durée \u00d7 1,5.</p></div>`;
-    drawForm();
+  // ---------- Santé : nuage de forme, anneaux, signes vitaux et graphiques (tout est calculé sur l'appareil) ----------
+  const LVD = ['#2fd6a6', '#8ccf45', '#f2a33a', '#ff5c54']; // niveaux de forme, version écran sombre
+  const NOD = '#7d8a98';
+  const SLC = { deep: '#5546dc', light: '#7c8cf2', rem: '#c2cbff', awake: '#e8b85a' };
+  const SLN = { deep: 'Profond', light: 'Léger', rem: 'Paradoxal', awake: 'Éveil' };
+  const C_FIT = '#4da3ff', C_FAT = '#f472b6';
+  const fr1 = (v, n) => v.toFixed(n == null ? 1 : n).replace('.', ',');
+  const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const penCol = (p) => (p == null ? NOD : p < 0.75 ? LVD[0] : p < 1.5 ? LVD[1] : p < 2.25 ? LVD[2] : LVD[3]);
+  const dayVal = (d, k) => { const x = DAYS[d], v = x && x[k]; return typeof v === 'number' && v > 0 ? v : null; };
+  const series = (k, n) => [...Array(n)].map((_, i) => dayVal(P.addD(TODAY, i - n + 1), k));
+  let CHO = [];
+  const unmountCharts = () => { CHO.forEach((o) => o.disconnect()); CHO = []; };
+  function mountChart(id, draw) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const ro = new ResizeObserver(() => draw(el));
+    ro.observe(el); CHO.push(ro);
   }
-  let fro = null;
-  function drawForm() {
-    if (fro) { fro.disconnect(); fro = null; }
-    const svg = $('#fsvg');
-    if (!svg) return;
-    const pts = [];
-    for (let i = 13; i >= 0; i--) { const d = P.addD(TODAY, -i), f = formOf(d); pts.push({ d, f }); }
-    const draw = () => {
-      const W = svg.clientWidth, H = svg.clientHeight;
-      if (!W || !H) return;
-      const L = 30, Rm = 12, T = 10, Bm = 26, x = (i) => L + ((W - L - Rm) * i) / 13, y = (v) => T + ((H - T - Bm) * (100 - v)) / 100;
-      let o = '';
-      [[83, 'très en forme'], [63, 'en forme']].forEach(([v]) => { o += `<line x1="${L}" x2="${W - Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--mute)" stroke-dasharray="4 5" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; });
-      o += `<line x1="${L}" x2="${W - Rm}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
-      let path = '', pen = false;
-      pts.forEach((p, i) => { if (p.f.ok) { path += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.f.score).toFixed(1) + ' '; pen = true; } else pen = false; });
-      if (path) o += `<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>`;
-      pts.forEach((p, i) => {
-        if (p.f.ok) o += `<circle cx="${x(i)}" cy="${y(p.f.score)}" r="${p.d === TODAY ? 7 : 5}" fill="${LV[p.f.fin][1]}" stroke="var(--bg)" stroke-width="2"><title>${esc(fShort(p.d))} : ${Math.round(p.f.score)} (${LV[p.f.fin][0]})</title></circle>`;
-        if (W >= 520 || i % 2 === 1 || i === 13) o += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${+p.d.slice(8)}</text>`;
-      });
-      if (!pts.some((p) => p.f.ok)) o += `<text x="${(L + W) / 2}" y="${H / 2}" text-anchor="middle">Pas encore assez de données</text>`;
-      svg.innerHTML = o;
+  // survol / toucher : info-bulle et repère sur la marque visée
+  function hover(svg, n, idxAt, info) {
+    const tip = svg.parentNode.querySelector('.tip');
+    const hide = () => { tip.hidden = true; svg.classList.remove('hov'); svg.querySelectorAll('.hi').forEach((m) => m.classList.remove('hi')); const g = svg.querySelector('.gd'); if (g) g.style.opacity = 0; };
+    const show = (e) => {
+      const r = svg.getBoundingClientRect(), i = idxAt(e.clientX - r.left);
+      const h = i != null && i >= 0 && i < n ? info(i) : null;
+      if (!h) { hide(); return; }
+      tip.innerHTML = h.t; tip.hidden = false;
+      const tx = Math.max(0, Math.min(r.width - tip.offsetWidth, h.x - tip.offsetWidth / 2));
+      tip.style.transform = `translate(${tx}px,${Math.max(-8, h.y - tip.offsetHeight - 12)}px)`;
+      svg.classList.add('hov');
+      svg.querySelectorAll('[data-i]').forEach((m) => m.classList.toggle('hi', +m.dataset.i === i));
+      const g = svg.querySelector('.gd'); if (g) { g.setAttribute('x1', h.x); g.setAttribute('x2', h.x); g.style.opacity = 1; }
     };
-    fro = new ResizeObserver(draw);
-    fro.observe(svg);
-    draw();
+    svg.onpointermove = show; svg.onpointerdown = show; svg.onpointerleave = hide;
+  }
+
+  // nuage de points : couleur = niveau de forme ; plus la forme baisse, plus le nuage s'agite et se disperse
+  const ORB = { c: null, ch: 0, co: 1, sv: 0, burst: 0, pts: null, raf: 0 };
+  function orbPts() {
+    const N = 620, out = [], ga = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const dust = i % 6 === 0, y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = ga * i;
+      out.push({ x: Math.cos(th) * r, y, z: Math.sin(th) * r, rr: dust ? 1.2 + Math.random() * 0.7 : 0.84 + Math.random() * 0.2,
+        ph: Math.random() * 6.283, f: 0.5 + Math.random(), s: dust ? 0.5 + Math.random() * 0.8 : 0.8 + Math.random() * 1.4, bk: 0.4 + Math.random(), dust });
+    }
+    return out;
+  }
+  function orbRun(cv, numEl, col, chaos, cohesion, score) {
+    ORB.tc = hexRgb(col); ORB.tch = chaos; ORB.tco = cohesion; ORB.ts = score;
+    if (!ORB.c) { ORB.c = ORB.tc.slice(); ORB.ch = chaos; ORB.co = cohesion; }
+    if (!ORB.pts) ORB.pts = orbPts();
+    cancelAnimationFrame(ORB.raf);
+    const ctx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let W = 0, H = 0;
+    const frame = (t) => {
+      if (!cv.isConnected) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+      if (w !== W || h !== H) { W = w; H = h; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      if (!W || !H) { ORB.raf = requestAnimationFrame(frame); return; }
+      const k = still ? 1 : 0.035;
+      for (let i = 0; i < 3; i++) ORB.c[i] += (ORB.tc[i] - ORB.c[i]) * k;
+      ORB.ch += (ORB.tch - ORB.ch) * k; ORB.co += (ORB.tco - ORB.co) * k;
+      ORB.sv += ((ORB.ts || 0) - ORB.sv) * (still ? 1 : 0.06);
+      ORB.burst *= 0.955;
+      if (numEl && ORB.ts != null) numEl.textContent = Math.round(ORB.sv);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.3, [r, g, b] = ORB.c.map(Math.round), ch = ORB.ch, tt = (still ? 4000 : t) * 0.001;
+      const br = 1 + 0.035 * Math.sin(tt * (1.1 + ch * 1.8));
+      const gr = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R * 2);
+      gr.addColorStop(0, `rgba(${r},${g},${b},0.28)`); gr.addColorStop(0.45, `rgba(${r},${g},${b},0.09)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+      // anneau du score
+      const RR = Math.min(W, H) * 0.46, a0 = -Math.PI / 2;
+      ctx.lineCap = 'round'; ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.arc(cx, cy, RR, 0, 6.283); ctx.stroke();
+      if (ORB.ts != null && ORB.sv > 0.5) { ctx.strokeStyle = `rgb(${r},${g},${b})`; ctx.beginPath(); ctx.arc(cx, cy, RR, a0, a0 + (6.283 * ORB.sv) / 100); ctx.stroke(); }
+      ctx.globalCompositeOperation = 'lighter';
+      const a = tt * (0.16 + ch * 0.3), ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(0.38), st = Math.sin(0.38);
+      const wob = ch * 0.17 + (1 - ORB.co) * 0.3;
+      for (const p of ORB.pts) {
+        const sp = tt * p.f;
+        const m = p.rr * br * (1 + ORB.burst * p.bk * 0.9);
+        const x = p.x * m + Math.sin(sp * (0.8 + ch) + p.ph) * wob, y = p.y * m + Math.cos(sp * 0.9 + p.ph * 1.7) * wob, z = p.z * m + Math.sin(sp * 1.3 + p.ph * 0.6) * wob;
+        const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y1 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+        const pk = 3 / (3 - z2), dep = Math.max(0, Math.min(1, (z2 + 1.4) / 2.8)), lt = dep * 0.5;
+        ctx.fillStyle = `rgba(${Math.round(r + (255 - r) * lt)},${Math.round(g + (255 - g) * lt)},${Math.round(b + (255 - b) * lt)},${((p.dust ? 0.22 : 0.3) + dep * 0.6).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(cx + x1 * R * pk, cy + y1 * R * pk, p.s * pk * (0.7 + dep * 0.6), 0, 6.283); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      if (!still || ORB.burst > 0.01) ORB.raf = requestAnimationFrame(frame);
+    };
+    cv.onpointerdown = () => { ORB.burst = 1; ORB.pts.forEach((p) => { p.bk = 0.3 + Math.random(); }); if (still) ORB.raf = requestAnimationFrame(frame); };
+    ORB.raf = requestAnimationFrame(frame);
+  }
+
+  // condition (moyenne de charge sur 42 j) et fatigue (sur 7 j)
+  function fitSeries() {
+    if (!LOAD_FROM) return null;
+    const far = P.addD(TODAY, -180);
+    let d = LOAD_FROM < far ? far : LOAD_FROM, ctl = 0, atl = 0;
+    const out = [];
+    while (d <= TODAY) { const L = LOAD[d] || 0; ctl += (L - ctl) / 42; atl += (L - atl) / 7; out.push({ d, ctl, atl }); d = P.addD(d, 1); }
+    return { all: out.length, s: out.slice(-42) };
+  }
+
+  function vSante() {
+    unmountCharts();
+    const f = formOf(TODAY), lvl = f.fin, col = lvl != null ? LVD[lvl] : NOD;
+    hd.style.setProperty('--lc', col);
+    hd.innerHTML = `<div class="in">${bar()}<h1>Santé</h1><div class="sub"><span>${esc(fLong(TODAY))}${f.ok && f.prov ? ', calcul provisoire' : ''}</span></div></div>`;
+    const fmt = (t) => { try { return DF({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); } catch (e) { return ''; } };
+
+    // nuage et score
+    const drivers = f.ok ? FIND.filter(([k]) => f.P[k] != null && f.P[k] >= 1).sort((a, b) => f.P[b[0]] - f.P[a[0]]).slice(0, 2).map(([k]) => FPHR[k]) : [];
+    const lead = f.ok ? (drivers.length ? 'Ce qui pèse le plus : ' + drivers.join(' et ') + '.' : 'Aucun indicateur ne tire vers le bas.')
+      : f.feel != null ? 'Niveau donné par votre ressenti : synchronisez vos données pour le calcul complet.' : 'Pas encore de données : synchronisez Garmin ou Intervals.icu en bas de page.';
+    const lead2 = [f.ok && f.feel != null && f.fin !== f.lvl ? `Indicateurs : ${LV[f.lvl][0].toLowerCase()}, ajusté par votre ressenti.` : '', f.ok && f.prov ? `Calcul provisoire : ${plural(f.n, 'indicateur')} sur 5, ${plural(f.hist, 'jour')} de base sur 28.` : ''].filter(Boolean).join(' ');
+    const hero = `<section class="orb" style="--lc:${col}" aria-label="Forme du jour : ${lvl != null ? LV[lvl][0] : 'pas de données'}${f.ok ? ', score ' + Math.round(f.score) + ' sur 100' : ''}">
+      <canvas id="orbcv" aria-hidden="true"></canvas>
+      <div class="oc"><span class="k">Forme du jour</span>${f.ok ? `<span class="n"><span id="orbn">${Math.round(f.score)}</span><small>/100</small></span>` : ''}<span class="l">${lvl != null ? LV[lvl][0] : 'En attente de données'}</span></div></section>
+      <p class="olead">${esc(lead)}</p>${lead2 ? `<p class="olead">${esc(lead2)}</p>` : ''}`;
+
+    // anneaux : sommeil, charge, plan
+    const last = (k, from, back) => { for (let i = from; i <= from + back; i++) { const v = dayVal(P.addD(TODAY, -i), k); if (v != null) return v; } return null; };
+    const sl = last('sleepS', 0, 1), ssc = last('sleepScore', 0, 1);
+    const CR = 2 * Math.PI * 42;
+    const ring = (p, c, val, lab, sub) => `<div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="trk"/>${p != null && p > 0 ? `<circle cx="50" cy="50" r="42" class="arc" stroke="${c}" stroke-dasharray="${CR.toFixed(1)}" style="--c:${CR.toFixed(1)};stroke-dashoffset:${(CR * (1 - Math.min(1, p))).toFixed(1)}"/>` : ''}<text x="50" y="59" text-anchor="middle">${val}</text></svg><b>${lab}</b><small>${sub}</small></div>`;
+    const w7 = work(S.filter((s) => s.d > P.addD(TODAY, -7) && s.d <= TODAY)), d7 = w7.filter(isDone).length;
+    const rings = `<div class="rings">
+      ${ring(sl ? sl / (8 * 3600) : null, penCol(penal(sl / 3600, 7.5, 5.5)), sl ? fDurC(sl / 60) : '–', 'Sommeil', ssc ? 'score ' + Math.round(ssc) + '/100' : sl ? 'dernière nuit' : 'pas de donnée')}
+      ${ring(f.X.load != null ? f.X.load / 2 : null, penCol(f.P.load), f.X.load != null ? '×' + fr1(f.X.load) : '–', 'Charge', f.X.load != null ? '4 j / 28 j' : 'pas de donnée')}
+      ${ring(w7.length ? d7 / w7.length : null, C_FIT, w7.length ? `${d7}/${w7.length}` : '–', 'Plan', w7.length ? 'séances sur 7 j' : 'rien de prévu')}</div>`;
+
+    // signes vitaux avec mini-courbes sur 14 jours
+    const VIT = [['rhr', 'FC de repos', (v) => Math.round(v) + '<small> bpm</small>', -1, 0], ['hrv', 'VFC nocturne', (v) => Math.round(v) + '<small> ms</small>', 1, 0],
+      ['sleepS', 'Sommeil', (v) => fDurC(v / 60), 1, 0], ['sleepScore', 'Score de sommeil', (v) => Math.round(v) + '<small>/100</small>', 1, 0],
+      ['bbHi', 'Body Battery', (v) => Math.round(v) + '<small>/100</small>', 1, 0], ['stress', 'Stress moyen', (v) => Math.round(v) + '<small>/100</small>', -1, 1],
+      ['steps', 'Pas', (v) => Math.round(v).toLocaleString('fr-FR'), 1, 1]];
+    const spk = [];
+    const vit = VIT.map(([k, lab, fv, dir, off]) => {
+      const s = series(k, 30);
+      if (!s.slice(-14).some((v) => v != null)) return '';
+      let vi = -1;
+      for (let i = 29 - off; i >= 27 - off; i--) if (s[i] != null) { vi = i; break; }
+      const v = vi >= 0 ? s[vi] : null, bs = s.slice(0, 26).filter((x) => x != null), base = bs.length >= 3 ? avg(bs) : null;
+      let dl = '', cls = '';
+      if (v != null && base) {
+        const diff = v - base, rel = diff / base;
+        cls = dir * rel > 0.03 ? 'up' : dir * rel < -0.03 ? 'dn' : '';
+        const ad = Math.abs(diff), dt = k === 'sleepS' ? fDurC(ad / 60) : k === 'steps' ? Math.round(ad).toLocaleString('fr-FR') : String(Math.round(ad));
+        dl = `<i aria-hidden="true">${Math.round(ad) === 0 ? '●' : diff > 0 ? '▲' : '▼'}</i>${diff >= 0 ? '+' : '−'}${dt} vs moy. du mois`;
+      }
+      const when = vi === 29 ? '' : vi === 28 ? 'hier' : vi >= 0 ? fShort(P.addD(TODAY, vi - 29)) : '';
+      spk.push([k, s.slice(-14), base]);
+      return `<div class="vt ${cls}"><span class="vl">${lab}${when ? ` <i>${esc(when)}</i>` : ''}</span><b class="vv">${v != null ? fv(v) : '–'}</b><span class="vd">${dl || 'pas assez d’historique'}</span><svg class="spk" id="spk-${k}" aria-hidden="true"></svg></div>`;
+    }).join('');
+
+    // tendance sur 30 jours
+    const T30 = [...Array(30)].map((_, i) => { const d = P.addD(TODAY, i - 29); return { d, f: i === 29 ? f : formOf(d) }; });
+    const tOk = T30.filter((x) => x.f.ok), tAvg = tOk.length ? avg(tOk.map((x) => x.f.score)) : null;
+    const trend = `<section class="sb"><h3>Tendance sur 30 jours</h3>
+      ${tOk.length ? `<div class="stx"><div><span>Moyenne</span><b>${Math.round(tAvg)}</b></div><div><span>Jours en forme</span><b>${tOk.filter((x) => x.f.fin <= 1).length}<small> / ${tOk.length}</small></b></div><div><span>Meilleur jour</span><b>${Math.round(Math.max(...tOk.map((x) => x.f.score)))}</b></div></div>` : ''}
+      <div class="sc"><svg id="ftrend" role="img" aria-label="Score de forme jour par jour sur 30 jours"></svg><div class="tip" hidden></div></div>
+      <ul class="lgd">${LV.map((l, i) => `<li><i style="--c:${LVD[i]}"></i>${l[0]}</li>`).join('')}</ul></section>`;
+
+    // nuits
+    const N7 = [...Array(7)].map((_, i) => { const d = P.addD(TODAY, i - 6), x = DAYS[d] || {}; return { d, t: dayVal(d, 'sleepS'), sc: dayVal(d, 'sleepScore'), ph: ['deep', 'light', 'rem', 'awake'].map((k) => dayVal(d, k)) }; });
+    const hasPh = N7.some((n) => n.ph[0] || n.ph[1] || n.ph[2]);
+    const nTot = N7.filter((n) => n.t);
+    const nights = `<section class="sb"><h3>Nuits de la semaine</h3>
+      ${nTot.length ? `<div class="stx"><div><span>Moyenne</span><b>${fDurC(avg(nTot.map((n) => n.t)) / 60)}</b></div><div><span>Nuits de 7 h et plus</span><b>${nTot.filter((n) => n.t >= 7 * 3600).length}<small> / ${nTot.length}</small></b></div>${nTot.some((n) => n.sc) ? `<div><span>Score moyen</span><b>${Math.round(avg(nTot.filter((n) => n.sc).map((n) => n.sc)))}</b></div>` : ''}</div>
+      <div class="sc"><svg id="fsleep" role="img" aria-label="Durée de sommeil des 7 dernières nuits"></svg><div class="tip" hidden></div></div>
+      <ul class="lgd">${hasPh ? ['deep', 'light', 'rem', 'awake'].map((k) => `<li><i style="--c:${SLC[k]}"></i>${SLN[k]}</li>`).join('') : `<li><i style="--c:${SLC.light}"></i>Sommeil</li>`}<li><i class="ln" style="--c:var(--mute)"></i>Objectif 8 h</li></ul>` : '<p class="small">Aucune nuit enregistrée cette semaine.</p>'}</section>`;
+
+    // condition et fatigue
+    const FS = fitSeries(), fl = FS && FS.s[FS.s.length - 1];
+    let fit = '';
+    if (FS && FS.s.some((x) => x.ctl > 0.5)) {
+      const tsb = fl.ctl - fl.atl, rel = fl.ctl > 0 ? tsb / fl.ctl : 0;
+      const st = rel > 0.1 ? 'frais, prêt à charger' : rel > -0.1 ? 'équilibré' : rel > -0.35 ? 'en charge, progression' : 'grosse charge, surveillez la récupération';
+      fit = `<section class="sb"><h3>Condition et fatigue</h3>
+        <div class="stx"><div><span>Condition (42 j)</span><b>${Math.round(fl.ctl)}</b></div><div><span>Fatigue (7 j)</span><b>${Math.round(fl.atl)}</b></div><div><span>Fraîcheur</span><b>${tsb >= 0 ? '+' : '−'}${Math.round(Math.abs(tsb))}</b></div></div>
+        <p class="small">Vous êtes ${st}.${FS.all < 42 ? ` Historique de ${plural(FS.all, 'jour')} : la condition est encore sous-estimée.` : ''}</p>
+        <div class="sc"><svg id="ffit" role="img" aria-label="Condition et fatigue sur 42 jours"></svg><div class="tip" hidden></div></div>
+        <ul class="lgd"><li><i class="ln" style="--c:${C_FIT}"></i>Condition : charge moyenne sur 42 j</li><li><i class="ln" style="--c:${C_FAT}"></i>Fatigue : charge moyenne sur 7 j</li></ul></section>`;
+    }
+
+    // ressenti, indicateurs, séances ajustées, synchro
+    const feel = `<section class="sb"><h3>Votre ressenti aujourd’hui</h3><div class="feel">${LV.map((l, i) => `<button data-feel="${i}" style="--lc:${LVD[i]}" aria-pressed="${f.feel === i}">${l[0]}</button>`).join('')}${f.feel != null ? '<button class="clr" data-feel="x">Effacer</button>' : ''}</div>
+      <p class="small">Le ressenti peut dégrader le niveau sans limite, et l’améliorer d’un cran au plus. Le nuage change de couleur aussitôt.</p></section>`;
+    const fmtX = { rhr: (v) => (v >= 0 ? '+' : '−') + fr1(Math.abs(v)) + ' bpm', load: (v) => '× ' + fr1(v, 2), ss: (v) => Math.round(v) + '/100', hrv: (v) => Math.round(v * 100) + ' %', sh: (v) => fDur(v * 60) };
+    const baseT = { rhr: () => (f.B.rhr ? 'base ' + Math.round(f.B.rhr) + ' bpm' : ''), load: () => (f.B.load ? 'base ' + Math.round(f.B.load) + ' /j' : ''), hrv: () => (f.B.hrv ? 'base ' + Math.round(f.B.hrv) + ' ms' : ''), ss: () => '', sh: () => '' };
+    const ind = `<section class="sb"><h3>Les 5 indicateurs</h3><p class="small">Vos 4 derniers jours comparés aux 28 précédents. Plus la barre est longue, plus l’indicateur tire la forme vers le bas.</p>
+      ${FIND.map(([k, l, w]) => { const p = f.P[k], x = f.X[k];
+        return `<div class="drv"><div class="dh"><b>${l}</b><span>${x == null ? 'pas de donnée' : fmtX[k](x)}${baseT[k]() ? ', ' + baseT[k]() : ''}</span></div><div class="db"><i style="width:${p == null ? 0 : Math.max(2, (p / 3) * 100)}%;background:${penCol(p)}"></i></div><small>poids ${Math.round(w * 100)} %${p != null ? ', pénalité ' + fr1(p) + ' sur 3' : ''}</small></div>`; }).join('')}</section>`;
+    const next = [0, 1, 2].map((i) => P.addD(TODAY, i));
+    const adj = `<section class="sb"><h3>Séances ajustées</h3>${next.map((d) => (byD[d] || []).filter((s) => s.cat !== 'rest').map((s) => { const a = adjust(s, f.fin); return `<div class="adj"><span class="small">${esc(cap(fLongL(d)))}</span><b>${esc(a.kind === 'run' ? a.title : s.title)}</b><p>${esc(a.advice)}</p></div>`; }).join('')).join('') || '<p class="empty">Pas de séance dans les 3 prochains jours.</p>'}
+      ${IVK && (byD[TODAY] || []).some((s) => !isDone(s) && IV.convert(s)) ? `<div class="bf"><button class="btn red" id="ivday">${f.fin != null && f.fin >= 2 ? 'Envoyer la séance du jour adaptée sur la montre' : 'Envoyer la séance du jour sur la montre'}</button></div>` : ''}
+      <p class="small">Les jours suivants sont ajustés selon la forme d’aujourd’hui ; refaites le point chaque matin. Votre plan Excel n’est pas modifié.</p></section>`;
+    const sync = `<section class="sb"><h3>Données</h3>${!IVK ? '<p class="small">Pour synchroniser depuis Intervals.icu, enregistrez d’abord votre clé dans Fichier.</p>'
+      : `<div class="bf"><button class="btn" id="fsync">${IVK.pull ? 'Synchroniser depuis Intervals.icu' : 'Activer la remontée et synchroniser depuis Intervals.icu'}</button></div>`}
+      <p class="small">${IVK && IVK.pull && IVD ? 'Dernière synchro Intervals.icu : ' + esc(fmt(IVD.fetched)) + '. ' : ''}${G && G.fetched ? 'Synchro Garmin : ' + esc(fmt(G.fetched)) + '. ' : ''}Stress, Body Battery, pas et phases de sommeil viennent de la synchro Garmin.</p></section>`;
+
+    main.innerHTML = `<div class="in snt-m">
+      <div class="stop"><div>${hero}</div><div>${rings}${vit ? `<h3>Signes vitaux</h3><div class="vit">${vit}</div>` : `<div class="sb"><h3>Signes vitaux</h3><p class="small">Rien à afficher pour l’instant : connectez Garmin dans Fichier, ou synchronisez Intervals.icu en bas de page.</p></div>`}</div></div>
+      <div class="sgrid">${trend}${nights}${fit}${feel}${ind}${adj}${sync}</div>
+      <p class="small" style="margin-top:26px">Score = 100 − indice × 33,3 ; indice = 75 % de la moyenne pondérée des pénalités + 25 % de la pire ; seuils 0,5 / 1,1 / 1,8. Charge d’une séance : minutes en Z1 à Z5 pondérées 1, 2, 3, 5, 8 ; hors zone 0,5 ; sans zones, durée × 1,5. Touchez le nuage pour le faire réagir.</p></div>`;
+
+    const cv = $('#orbcv');
+    if (cv) orbRun(cv, $('#orbn'), col, lvl == null ? 0.25 : [0.12, 0.3, 0.65, 1.05][lvl], f.ok ? f.score / 100 : 0.6, f.ok ? f.score : null);
+
+    spk.forEach(([k, vals, base]) => mountChart('spk-' + k, (el) => {
+      const W = el.clientWidth, H = el.clientHeight;
+      if (!W) return;
+      const pts = vals.map((v, i) => (v == null ? null : [i, v])).filter(Boolean);
+      const all = pts.map((p) => p[1]).concat(base != null ? [base] : []);
+      let lo = Math.min(...all), hi = Math.max(...all);
+      if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
+      const pd = (hi - lo) * 0.15; lo -= pd; hi += pd;
+      const x = (i) => 4 + ((W - 8) * i) / (vals.length - 1), y = (v) => 4 + ((H - 8) * (hi - v)) / (hi - lo);
+      let d = '', pen = false;
+      vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true; });
+      const lp = pts[pts.length - 1];
+      el.innerHTML = `${base != null ? `<line x1="0" x2="${W}" y1="${y(base).toFixed(1)}" y2="${y(base).toFixed(1)}" class="bl"/>` : ''}<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.filter((p, i) => (i === 0 || vals[p[0] - 1] == null) && (p[0] === vals.length - 1 || vals[p[0] + 1] == null)).map((p) => `<circle cx="${x(p[0])}" cy="${y(p[1])}" r="2" fill="${col}"/>`).join('')}<circle cx="${x(lp[0])}" cy="${y(lp[1])}" r="4" fill="${col}" stroke="var(--panel)" stroke-width="2"/>`;
+    }));
+
+    mountChart('ftrend', (svg) => {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W) return;
+      const L = 26, R = 4, T = 8, B = 22, n = T30.length, bw = (W - L - R) / n, y = (v) => T + ((H - T - B) * (100 - v)) / 100;
+      let o = '';
+      [[83, 'très en forme'], [63, 'en forme']].forEach(([v]) => { o += `<line class="gl dsh" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; });
+      o += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>`;
+      T30.forEach((p, i) => {
+        const x0 = L + i * bw + 1, w = Math.max(1, bw - 2);
+        if (p.f.ok) { const yt = y(p.f.score), h = y(0) - yt, rr = Math.min(4, w / 2, h);
+          o += `<path data-i="${i}" d="M${x0} ${y(0)}V${yt + rr}Q${x0} ${yt} ${x0 + rr} ${yt}H${x0 + w - rr}Q${x0 + w} ${yt} ${x0 + w} ${yt + rr}V${y(0)}Z" fill="${LVD[p.f.fin]}"${p.d === TODAY ? '' : ' fill-opacity=".82"'}/>`; }
+        else if (p.f.feel != null) o += `<circle data-i="${i}" cx="${x0 + w / 2}" cy="${y(0) - 6}" r="3" fill="${LVD[p.f.feel]}"/>`;
+        if (i % 7 === 1 || i === n - 1) o += `<text x="${x0 + w / 2}" y="${H - 5}" text-anchor="middle">${i === n - 1 ? 'auj.' : +p.d.slice(8)}</text>`;
+      });
+      if (!T30.some((p) => p.f.ok)) o += `<text x="${(L + W) / 2}" y="${H / 2}" text-anchor="middle">Pas encore assez de données</text>`;
+      svg.innerHTML = o;
+      hover(svg, n, (px) => Math.floor((px - L) / bw), (i) => { const p = T30[i];
+        if (!p.f.ok && p.f.feel == null) return null;
+        return { x: L + i * bw + bw / 2, y: p.f.ok ? y(p.f.score) : y(0) - 10, t: `<b>${esc(cap(fWd(p.d)))} ${esc(fShort(p.d))}</b>${p.f.ok ? Math.round(p.f.score) + '/100, ' : 'ressenti : '}${LV[p.f.fin][0].toLowerCase()}` }; });
+    });
+
+    if (nTot.length) mountChart('fsleep', (svg) => {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W) return;
+      const L = 30, R = 4, T = 10, B = 22, n = 7, mxh = Math.max(9, ...N7.map((x) => ((x.t || 0) + (x.ph[3] || 0)) / 3600)) + 0.3;
+      const bw = (W - L - R) / n, y = (h) => T + ((H - T - B) * (mxh - h)) / mxh, bwi = Math.min(46, bw * 0.62);
+      let o = '';
+      [4, 8].forEach((h) => { o += `<line class="gl${h === 8 ? ' dsh' : ''}" x1="${L}" x2="${W - R}" y1="${y(h)}" y2="${y(h)}"/><text x="${L - 6}" y="${y(h) + 4}" text-anchor="end">${h} h</text>`; });
+      o += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>`;
+      N7.forEach((nt, i) => {
+        const cx = L + i * bw + bw / 2, x0 = cx - bwi / 2;
+        o += `<text x="${cx}" y="${H - 5}" text-anchor="middle">${i === 6 ? 'auj.' : esc(fWd(nt.d).replace('.', ''))}</text>`;
+        if (!nt.t) return;
+        const segs = hasPh && (nt.ph[0] || nt.ph[1] || nt.ph[2]) ? ['deep', 'light', 'rem', 'awake'].map((k, j) => [k, (nt.ph[j] || 0) / 3600]).filter((s) => s[1] > 0) : [['light', nt.t / 3600]];
+        let acc = 0;
+        o += `<g data-i="${i}">`;
+        segs.forEach(([k, h], j) => { const yb = y(acc), yt = y(acc + h) + (j ? 0 : 0), top = j === segs.length - 1, rr = top ? Math.min(4, bwi / 2, yb - yt) : 0;
+          const gap = j < segs.length - 1 ? 2 : 0;
+          o += top ? `<path d="M${x0} ${yb}V${yt + rr}Q${x0} ${yt} ${x0 + rr} ${yt}H${x0 + bwi - rr}Q${x0 + bwi} ${yt} ${x0 + bwi} ${yt + rr}V${yb}Z" fill="${SLC[k]}"/>` : `<rect x="${x0}" y="${yt + gap}" width="${bwi}" height="${Math.max(0, yb - yt - gap)}" fill="${SLC[k]}"/>`;
+          acc += h; });
+        o += '</g>';
+        if (i === 6 || i === N7.length - 1) o += `<text class="vlb" x="${cx}" y="${y(acc) - 6}" text-anchor="middle">${fDurC(nt.t / 60)}</text>`;
+      });
+      svg.innerHTML = o;
+      hover(svg, n, (px) => Math.floor((px - L) / bw), (i) => { const nt = N7[i];
+        if (!nt.t) return null;
+        const ph = ['deep', 'light', 'rem', 'awake'].map((k, j) => (nt.ph[j] ? `${SLN[k]} ${fDurC(nt.ph[j] / 60)}` : '')).filter(Boolean).join(', ');
+        return { x: L + i * bw + bw / 2, y: y((nt.t + (nt.ph[3] || 0)) / 3600), t: `<b>Nuit vers ${esc(fWd(nt.d))} ${esc(fShort(nt.d))}</b>${fDurC(nt.t / 60)} de sommeil${nt.sc ? ', score ' + Math.round(nt.sc) : ''}${ph ? '<br>' + esc(ph) : ''}` }; });
+    });
+
+    if (fit) mountChart('ffit', (svg) => {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W) return;
+      const s = FS.s, n = s.length, L = 30, R = 8, T = 10, B = 22, mx = Math.max(1, ...s.map((p) => Math.max(p.ctl, p.atl))) * 1.12;
+      const x = (i) => L + ((W - L - R) * i) / Math.max(1, n - 1), y = (v) => T + ((H - T - B) * (mx - v)) / mx;
+      const line = (k) => s.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[k]).toFixed(1)).join('');
+      const step = mx > 120 ? 50 : mx > 50 ? 20 : 10;
+      let o = '<defs><linearGradient id="gfit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C_FIT + '" stop-opacity=".28"/><stop offset="1" stop-color="' + C_FIT + '" stop-opacity="0"/></linearGradient></defs>';
+      for (let v = step; v < mx; v += step) o += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke-opacity=".6"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+      o += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>`;
+      o += `<path d="${line('ctl')}L${x(n - 1)} ${y(0)}L${x(0)} ${y(0)}Z" fill="url(#gfit)"/>`;
+      o += `<path d="${line('atl')}" fill="none" stroke="${C_FAT}" stroke-width="2" stroke-linejoin="round"/><path d="${line('ctl')}" fill="none" stroke="${C_FIT}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      o += `<line class="gd" x1="0" x2="0" y1="${T}" y2="${y(0)}" style="opacity:0"/>`;
+      s.forEach((p, i) => { o += `<circle class="dotc" data-i="${i}" cx="${x(i)}" cy="${y(p.ctl)}" r="4" fill="${C_FIT}" stroke="var(--bg)" stroke-width="2"/><circle class="dotc" data-i="${i}" cx="${x(i)}" cy="${y(p.atl)}" r="4" fill="${C_FAT}" stroke="var(--bg)" stroke-width="2"/>`; });
+      [0, Math.round((n - 1) / 2), n - 1].forEach((i) => { o += `<text x="${x(i)}" y="${H - 5}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${i === n - 1 ? 'auj.' : esc(fShort(s[i].d))}</text>`; });
+      svg.innerHTML = o;
+      hover(svg, n, (px) => Math.round(((px - L) / (W - L - R)) * (n - 1)), (i) => ({ x: x(i), y: y(Math.max(s[i].ctl, s[i].atl)), t: `<b>${esc(cap(fWd(s[i].d)))} ${esc(fShort(s[i].d))}</b>Condition ${Math.round(s[i].ctl)}, fatigue ${Math.round(s[i].atl)}` }));
+    });
   }
   function formPanel() {
     const n = Object.keys(DAYS).filter((d) => d >= P.addD(TODAY, -31) && DAYS[d].rhr).length;
-    return `<label class="sw"><span><b>Calcul de forme</b><span class="small">Ajoute l\u2019onglet Forme : état du jour, suivi sur 14 jours, séances ajustées, et un encadré sous la séance du jour.</span></span><input type="checkbox" role="switch" id="formsw"${FORM_ON ? ' checked' : ''}></label>
+    return `<label class="sw"><span><b>Calcul de forme</b><span class="small">Ajoute l\u2019onglet Santé : nuage de forme animé, signes vitaux, sommeil, tendance sur 30 jours, séances ajustées, et un encadré sous la séance du jour.</span></span><input type="checkbox" role="switch" id="formsw"${FORM_ON ? ' checked' : ''}></label>
       ${FORM_ON ? `<p class="small">${plural(n, 'jour')} de FC de repos sur les 32 derniers. Le calcul démarre avec ce qui est disponible et s\u2019affine jusqu\u2019à 32 jours. Sources : synchro Garmin et/ou Intervals.icu.</p>` : ''}`;
   }
 
@@ -1380,13 +1689,16 @@ var IV = (function(){
       <details class="gadv"><summary>Adresse du fichier chiffré</summary><div class="fld" style="max-width:none"><input id="gurl" type="url" inputmode="url" value="${esc(gUrl())}" placeholder="https://raw.githubusercontent.com/…/garmin.enc"></div></details>`;
   }
 
-  const view = () => { const h = location.hash.slice(1); return VIEWS.includes(h) && (h !== 'forme' || FORM_ON) ? h : 'aujourdhui'; };
+  const THEME = document.querySelector('meta[name=theme-color]');
+  const view = () => { let h = location.hash.slice(1); if (h === 'forme') h = 'sante'; return VIEWS.includes(h) && (h !== 'sante' || FORM_ON) ? h : 'aujourdhui'; };
   function render() {
     const v = view();
-    document.querySelectorAll('.tabs button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); if (b.dataset.v === 'forme') b.hidden = !FORM_ON; });
-    if (v !== 'forme' && fro) { fro.disconnect(); fro = null; }
-    hd.className = 'hd' + (v === 'aujourdhui' ? ' lift' : '');
-    ({ aujourdhui: vToday, 'a-venir': vNext, plan: vPlan, forme: vForme, fichier: vFile })[v]();
+    document.querySelectorAll('.tabs button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); if (b.dataset.v === 'sante') b.hidden = !FORM_ON; });
+    if (v !== 'sante') { unmountCharts(); hd.style.removeProperty('--lc'); }
+    hd.className = 'hd' + (v === 'aujourdhui' ? ' lift' : v === 'sante' ? ' snt' : '');
+    document.body.classList.toggle('snt', v === 'sante');
+    if (THEME) THEME.content = v === 'sante' ? '#0b1118' : '#c8432e';
+    ({ aujourdhui: vToday, 'a-venir': vNext, plan: vPlan, sante: vSante, fichier: vFile })[v]();
     if (openId) openSheet(openId);
   }
   const go = (v) => { if (location.hash !== '#' + v) location.hash = v; else render(); };
@@ -1525,7 +1837,7 @@ var IV = (function(){
     const t = e.target;
     if (t === fi) { importFile(fi.files && fi.files[0]); fi.value = ''; return; }
     if (t.dataset && t.dataset.sh != null) { const off = new Set(plan.off || []); if (t.checked) off.delete(t.dataset.sh); else off.add(t.dataset.sh); plan.off = [...off]; LS.set('mp.plan', plan); resolve(); render(); return; }
-    if (t.id === 'formsw') { FORM_ON = t.checked; LS.set('mp.form', FORM_ON); render(); toast(FORM_ON ? 'Onglet Forme ajouté.' : 'Calcul de forme désactivé.'); return; }
+    if (t.id === 'formsw') { FORM_ON = t.checked; LS.set('mp.form', FORM_ON); render(); toast(FORM_ON ? 'Onglet Santé ajouté.' : 'Onglet Santé retiré.'); return; }
     if (t.id === 'ivpullsw') {
       IVK.pull = t.checked; LS.set('mp.ivk', IVK);
       if (t.checked) { render(); ivPull(true); }
@@ -1545,7 +1857,7 @@ var IV = (function(){
   document.addEventListener('touchend', (e) => {
     if (!tx || !ov.hidden) { tx = null; return; }
     const dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1]; tx = null;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest('.chart,.ex')) { sel = P.addD(sel, dx < 0 ? 1 : -1); render(); }
+    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest('.chart,.ex,.sc,.orb')) { sel = P.addD(sel, dx < 0 ? 1 : -1); render(); }
   }, { passive: true });
   document.addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drop'); });
   document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });

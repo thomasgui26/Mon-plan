@@ -61,8 +61,15 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    doublon. Le désactiver efface ces données du téléphone. Intervals.icu peut masquer les activités
    venues de Garmin ou de Strava (règles de ces services) : la synchro Garmin reste alors la source fiable.
 
-7. Calcul de forme (option)
-   Fichier > Forme : l'interrupteur ajoute un 5e onglet « Forme » et un encadré sous la séance du jour.
+7. Onglet Santé (option)
+   Fichier > Santé : l'interrupteur ajoute un 5e onglet « Santé » et un encadré sous la séance du jour.
+   L'onglet s'affiche en mode nuit : un nuage de points animé prend la couleur de votre forme du jour
+   (vert très en forme, vert clair en forme, orange fatigué, rouge crevé) et s'agite davantage quand la
+   forme baisse ; l'anneau autour indique le score sur 100. Touchez le nuage pour le faire réagir.
+   En dessous : anneaux Sommeil / Charge / Plan, signes vitaux avec courbe sur 14 jours (FC de repos,
+   VFC, sommeil, score de sommeil, Body Battery, stress, pas), tendance sur 30 jours, nuits de la
+   semaine (phases de sommeil), condition et fatigue sur 42 jours, ressenti, indicateurs, séances ajustées.
+   Stress, Body Battery, pas et phases de sommeil viennent de la synchro Garmin (relue une fois sur 60 jours).
    5 indicateurs (FC repos 35 %, charge 25 %, score sommeil 20 %, VFC 15 %, durée de sommeil 5 %) :
    les 4 derniers jours comparés aux 28 précédents, pénalité de 0 à 3 chacun.
    Indice = 75 % de la moyenne pondérée + 25 % de la pire pénalité.
@@ -71,7 +78,7 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    Le bouton de l'encadré envoie la séance du jour adaptée à la forme sur la montre (via Intervals.icu).
    La synchro Garmin garde 60 jours de FC de repos, sommeil et VFC, et le temps par zone de FC.
    Le calcul démarre avec les données disponibles (« calcul provisoire ») et s'affine jusqu'à 28 jours de base.
-   Dans l'onglet Forme, « Synchroniser depuis Intervals.icu » relit 60 jours de données à la demande.
+   Dans l'onglet Santé, « Synchroniser depuis Intervals.icu » relit 60 jours de données à la demande.
 
 8. Séances inversées
    Vous avez fait la séance du lendemain (ou celle de la veille) à la place de celle du jour ?
