@@ -96,6 +96,7 @@ function pick(a) {
   for (const k of Object.keys(o)) if (o[k] === undefined || o[k] === '') delete o[k];
   return o;
 }
+const pos = (v) => (typeof v === 'number' && isFinite(v) && v > 0 ? Math.round(v) : undefined); // Garmin renvoie -1 / -2 quand la mesure manque
 const DAYS_WIN = 60;
 
 async function main() {
@@ -137,13 +138,15 @@ async function main() {
   const want = [];
   for (let i = DAYS_WIN - 1; i >= 0; i--) want.push(addDays(TODAY, -i));
   const recent = new Set(want.slice(-4));
-  const todo = want.filter((d) => recent.has(d) || !days[d] || !days[d]._c);
+  // _c = 2 : jour lu avec stress, Body Battery et pas (les jours lus avant sont relus une fois)
+  const todo = want.filter((d) => recent.has(d) || !days[d] || (days[d]._c || 0) < 2);
   const put = (d, o) => { days[d] = Object.assign(days[d] || {}, o); };
   try {
     for (const d of todo) {
       const s = await api('/usersummary-service/usersummary/daily', { calendarDate: d });
       if (s && (s.restingHeartRate || s.sleepingSeconds)) put(d, { rhr: num(s.restingHeartRate, 0), rhr7: num(s.lastSevenDaysAvgRestingHeartRate, 0), sleepS: num(s.sleepingSeconds, 0) });
-      put(d, { _c: 1 }); // jour lu : il ne sera plus redemandé (sauf les 4 derniers jours)
+      if (s) put(d, { stress: pos(s.averageStressLevel), bbHi: pos(s.bodyBatteryHighestValue), bbLo: pos(s.bodyBatteryLowestValue), steps: pos(s.totalSteps) });
+      put(d, { _c: 2 }); // jour lu : il ne sera plus redemandé (sauf les 4 derniers jours)
     }
   } catch (e) { warn.push('FC de repos : ' + e.message); }
   const from = todo.length ? todo[0] : TODAY;
@@ -155,7 +158,7 @@ async function main() {
       for (const x of Array.isArray(sl) ? sl : []) {
         if (!x || !x.calendarDate || !x.sleepTimeSeconds) continue;
         const sc = x.sleepScores && x.sleepScores.overall && x.sleepScores.overall.value;
-        put(x.calendarDate, { sleepS: num(x.sleepTimeSeconds, 0), sleepScore: num(sc, 0) });
+        put(x.calendarDate, { sleepS: num(x.sleepTimeSeconds, 0), sleepScore: num(sc, 0), deep: pos(x.deepSleepSeconds), light: pos(x.lightSleepSeconds), rem: pos(x.remSleepSeconds), awake: pos(x.awakeSleepSeconds) });
       }
     }
   } catch (e) { warn.push('Sommeil : ' + e.message); }
