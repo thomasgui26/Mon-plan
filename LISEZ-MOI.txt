@@ -92,5 +92,18 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    Les inversions restent sur le téléphone (votre Excel n'est pas modifié) et tiennent quand vous
    réimportez le même fichier ; importer un autre fichier ou revenir à l'exemple les efface.
 
+9. Mode cyberpunk (option)
+   Fichier > Affichage > « Mode cyberpunk » : toute l'app passe en mode nuit, à la couleur de votre
+   forme du jour (cyan si l'onglet Santé n'est pas activé), avec chiffres et graphiques animés.
+   « Fond animé » ajoute un réseau de points qui dérive derrière les pages (à couper pour la batterie).
+   En plus de l'affichage standard :
+   - Aujourd'hui : mini-nuage de forme, détail de l'activité réalisée (FC max, cadence, puissance,
+     calories, charge, effets d'entraînement, temps par zone), semaine prévue / réalisée jour par jour,
+     charge de la semaine et temps par zone.
+   - Onglet Historique : chiffres des 30 derniers jours, calendrier de régularité, volume par mois,
+     intensité et sports sur 90 jours, records, dernières activités.
+   - Santé : courbes sur 60 jours (FC de repos, VFC, sommeil, Body Battery, stress) et lien sommeil / forme.
+   Désactivez l'interrupteur pour retrouver l'affichage standard, inchangé.
+
 Confidentialité : ce dépôt ne contient que le code de l'app. Votre plan reste sur le téléphone,
 vos données Garmin sont chiffrées (branche garmin-data) et les journaux GitHub ne contiennent aucune donnée.

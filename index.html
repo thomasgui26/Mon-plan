@@ -326,6 +326,94 @@ body.snt .btn{color:var(--ink)}
 @media(min-width:620px) and (max-width:899px){.vit{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:900px){.stop{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:center}.stop .rings{margin-top:0}.sgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
 @media(prefers-reduced-motion:reduce){.ring .arc,.drv .db i{animation:none}}
+/* CYBERPUNK : toute l'app en mode nuit, accent = couleur de la forme du jour (--lc sur body) */
+body.cy{--bg:#0b1118;--ink:#eef3f6;--mute:#93a0ae;--line:#1f2b37;--panel:#121b25;--bib:#101821;--bibink:#eef3f6;--bibmute:#93a0ae;--bibline:#24313e;--tint:#1a2531;--track:var(--lc);--acc:var(--lc);--ok:#2fd6a6;--good:#2fd6a6;--bad:#ff7a6b;color-scheme:dark;background-image:linear-gradient(rgba(140,170,200,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(140,170,200,.03) 1px,transparent 1px);background-size:36px 36px}
+#cybg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body.cy .hd{background-color:transparent;background-image:radial-gradient(90% 140% at 50% 0%,color-mix(in srgb,var(--lc) 22%,transparent),transparent 72%)}
+body.cy .hd h1{text-shadow:0 0 28px color-mix(in srgb,var(--lc) 40%,transparent)}
+body.cy .hd .sub{color:var(--mute)}
+body.cy .src{border-color:color-mix(in srgb,var(--lc) 55%,transparent)}
+body.cy .ib{border-color:var(--line);background:rgba(255,255,255,.03)}
+body.cy .day.on{background:color-mix(in srgb,var(--lc) 16%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--lc)}
+body.cy .day.on .wd{color:var(--mute)}
+body.cy .day.today .dn{text-decoration-color:var(--lc)}
+body.cy .day .mk i{box-shadow:0 0 0 1.5px var(--bg)}
+body.cy .bib{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)) var(--bib);border:1px solid color-mix(in srgb,var(--lc) 30%,transparent);box-shadow:0 24px 60px -30px color-mix(in srgb,var(--lc) 55%,transparent)}
+body.cy .bib::before{content:"";position:absolute;inset:9px;pointer-events:none;opacity:.8;background:linear-gradient(var(--lc),var(--lc)) top left/16px 2px no-repeat,linear-gradient(var(--lc),var(--lc)) top left/2px 16px no-repeat,linear-gradient(var(--lc),var(--lc)) top right/16px 2px no-repeat,linear-gradient(var(--lc),var(--lc)) top right/2px 16px no-repeat,linear-gradient(var(--lc),var(--lc)) bottom left/16px 2px no-repeat,linear-gradient(var(--lc),var(--lc)) bottom left/2px 16px no-repeat,linear-gradient(var(--lc),var(--lc)) bottom right/16px 2px no-repeat,linear-gradient(var(--lc),var(--lc)) bottom right/2px 16px no-repeat}
+body.cy .pin{display:none}
+body.cy .figs{border-top:1.5px solid var(--lc)}
+body.cy .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+body.cy .btn.red{background:var(--lc);border-color:var(--lc);color:#0b1118}
+body.cy .btn.ghost{color:var(--lc)}
+body.cy .real .rh b{color:var(--ok)}
+body.cy .mini div{background:var(--panel)}
+body.cy .mini .hot{background:#3a2412}
+body.cy .warn{color:#ff9a85}
+body.cy .kpis div{border-top:1.5px solid var(--lc)}
+body.cy .kpis small{color:var(--mute)}
+body.cy .wkh{border-bottom:1.5px solid color-mix(in srgb,var(--lc) 60%,transparent)}
+body.cy .xl span{border-top-color:var(--line)}
+body.cy .pt b{background:var(--bg)}
+body.cy .pan{background:var(--panel);border:1px solid var(--line)}
+body.cy .tabs button{font-size:12px}
+body.cy .tabs [aria-current=page] svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--lc) 70%,transparent))}
+@media(min-width:900px){body.cy .tabs{width:600px}}
+body.cy .ov{background:rgba(3,6,10,.7)}
+body.cy .row:hover .rt{color:var(--lc)}
+/* animations à l'ouverture d'une page (main.anim) */
+@keyframes gy{from{transform:scaleY(0)}}
+@keyframes gx{from{transform:scaleX(0)}}
+@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+body.cy main.anim .stk{transform-origin:bottom;animation:gy .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 18ms)}
+body.cy main.anim .pt i{transform-origin:left;animation:gx 1.1s cubic-bezier(.2,.7,.2,1) both}
+body.cy main.anim .zb i{transform-origin:left;animation:gx .9s cubic-bezier(.2,.7,.2,1) both}
+body.cy main.anim .gy{transform-box:fill-box;transform-origin:bottom;animation:gy .8s cubic-bezier(.2,.7,.2,1) both}
+body.cy main.anim .dr{stroke-dasharray:1;animation:dr 1.4s cubic-bezier(.3,.6,.2,1) both}
+body.cy main.anim .bib,body.cy main.anim .sb,body.cy main.anim .vt,body.cy main.anim .rec{animation:fi .5s ease-out both}
+body.cy main.anim .sb:nth-child(2){animation-delay:.06s}body.cy main.anim .sb:nth-child(3){animation-delay:.12s}body.cy main.anim .sb:nth-child(4){animation-delay:.18s}
+@media(prefers-reduced-motion:reduce){body.cy main.anim *{animation:none!important}}
+/* blocs propres au mode cyberpunk */
+.rf2{border-top:1px solid var(--bibline);margin-top:10px;padding-top:8px}
+.zt{margin:14px 0 0;font-size:13px;color:var(--bibmute)}
+.zb{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin-top:6px}
+.zb i{display:block;background:var(--c);min-width:2px}
+.zb.sm{height:5px;margin-top:6px;max-width:220px}
+.zl{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;font-size:12px;color:var(--bibmute)}
+.zl li{display:flex;flex-direction:column;line-height:1.3}
+.zl i{display:block;height:3px;border-radius:2px;background:var(--c);margin-bottom:4px}
+.zl b{color:var(--bibink);font-size:14px}
+.mo{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:18px;padding:4px 16px 4px 4px}
+.orb.sm{width:150px;height:150px;margin:0;flex:none}
+.orb.sm .oc .n{font-size:44px}
+.mot{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.mot b{font:700 28px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--lc)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;margin:2px 0 10px}
+.seg button{border:0;background:none;color:var(--mute);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--lc);color:#0b1118;font-weight:600}
+.recs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.recs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rec{background:var(--panel);border-radius:16px;padding:12px 14px;border-left:2px solid var(--lc)}
+.rec span{font-size:13px;color:var(--mute);line-height:1.3;display:block}
+.rec b{display:block;font:700 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:4px 0 2px;white-space:nowrap}
+.rec small{display:block;font-size:13px;color:var(--mute);line-height:1.3;overflow-wrap:anywhere}
+.hb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 12px;align-items:center;font-size:15px}
+.hb > div{display:contents}
+body.cy .sw input:checked{background:var(--lc)}
+.hb .tr{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--lc);border-radius:4px}
+.hb .small{white-space:nowrap}
+.al{list-style:none;margin:0;padding:0}
+.al li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.sm2{display:grid;gap:18px 28px}
+@media(min-width:700px){.sm2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.smh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.smh span{font-size:13px;color:var(--mute)}
+.sc svg.s60{height:96px}
+.sc svg.hm{height:auto}
+.sbw{grid-column:1/-1}
+.kpis.k5{grid-template-columns:repeat(auto-fit,minmax(12em,1fr))}
+.kpis.k5 dd{font-size:clamp(32px,7vw,40px)}
 </style>
 </head>
 <body>
@@ -336,6 +424,7 @@ body.snt .btn{color:var(--ink)}
 <button data-v="a-venir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h7"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>À venir</button>
 <button data-v="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-7M10 20V9M15 20v-5M20 20V5M3 20.5h18"/></svg>Plan</button>
 <button data-v="sante" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/><path d="M6.5 13h3l1.5-2.5 2 4 1.5-1.5h3"/></svg>Santé</button>
+<button data-v="historique" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="3.5" width="4.5" height="4.5" rx="1"/><rect x="16" y="3.5" width="4.5" height="4.5" rx="1" fill="currentColor"/><rect x="3.5" y="9.75" width="4.5" height="4.5" rx="1" fill="currentColor"/><rect x="9.75" y="9.75" width="4.5" height="4.5" rx="1"/><rect x="16" y="9.75" width="4.5" height="4.5" rx="1"/><rect x="3.5" y="16" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="16" width="4.5" height="4.5" rx="1" fill="currentColor"/><rect x="16" y="16" width="4.5" height="4.5" rx="1"/></svg>Historique</button>
 <button data-v="fichier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.2 14.6 12 11.8l2.8 2.8"/></svg>Fichier</button>
 </nav>
 <div class="ov" id="ov" hidden><div class="sh" role="dialog" aria-modal="true" aria-label="Détail de la séance"><div class="shx"><button class="btn" id="shx">Fermer</button></div><div id="shb"></div></div></div>
@@ -787,7 +876,7 @@ var IV = (function(){
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
-  const VIEWS = ['aujourdhui', 'a-venir', 'plan', 'sante', 'fichier'];
+  const VIEWS = ['aujourdhui', 'a-venir', 'plan', 'sante', 'historique', 'fichier'];
   const CAT = { easy: ['Endurance', '--c-easy'], qual: ['Qualité', '--c-qual'], long: ['Sortie longue', '--c-long'], race: ['Compétition', '--c-race'], str: ['Renfo', '--c-str'], cross: ['Croisé', '--c-cross'], rest: ['Repos', '--c-rest'], oth: ['Autre', '--c-oth'] };
   const FL = { date: 'Date', dow: 'Jour', wk: 'Semaine', phase: 'Phase', type: 'Type', title: 'Séance', dur: 'Durée', dist: 'Distance', int: 'Intensité', det: 'Détails', notes: 'Notes', ex: 'Exercice', sets: 'Séries', reps: 'Répétitions', load: 'Charge', rest: 'Récup', grid: 'Jours' };
   const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -1143,7 +1232,7 @@ var IV = (function(){
     const te = a.te ? `Effet d\u2019entraînement aérobie ${String(a.te).replace('.', ',')}${a.teL && TEL[a.teL] ? ', ' + TEL[a.teL] : ''}.` : '';
     return `<div class="real"><div class="rh"><b>Réalisé${a.src === 'iv' ? ' (Intervals.icu)' : ' (Garmin)'}</b><span>${esc(a.n || 'Activité')}${hh ? ', ' + esc(hh) : ''}</span></div>
       <div class="rf">${f.map((x) => `<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')}</div>
-      ${dm != null && Math.abs(dm) >= 5 ? `<p>${dm > 0 ? 'Plus long' : 'Plus court'} que prévu de ${fDur(Math.abs(dm))}.</p>` : ''}${te ? `<p>${te}</p>` : ''}</div>`;
+      ${dm != null && Math.abs(dm) >= 5 ? `<p>${dm > 0 ? 'Plus long' : 'Plus court'} que prévu de ${fDur(Math.abs(dm))}.</p>` : ''}${te ? `<p>${te}</p>` : ''}${realMore(a)}</div>`;
   }
   const extraCard = (a) => `<article class="xact">${dotS('oth')}<div><b>${esc(a.n || 'Activité')}</b><span class="small">${esc(realFigs(a).map((x) => x[1]).join(', '))}</span></div><span class="tagx">Hors plan</span></article>`;
   let sel = TODAY, S = [], byD = {}, weeks = [], openId = null;
@@ -1285,11 +1374,14 @@ var IV = (function(){
     const morning = hd0 && (hd0.rhr || hd0.sleepS || hd0.hrv) ? `<h3>${sel === TODAY ? 'Ce matin' : 'Forme du jour'}</h3><dl class="mini">${hd0.rhr ? `<div class="${hd0.rhr7 && hd0.rhr >= hd0.rhr7 + 5 ? 'hot' : ''}"><dt>FC de repos</dt><dd>${esc(hd0.rhr)} bpm</dd>${hd0.rhr7 ? `<small>moy. 7 j : ${esc(hd0.rhr7)}</small>` : ''}</div>` : ''}${hd0.sleepS ? `<div class="${hd0.sleepS < 6 * 3600 ? 'hot' : ''}"><dt>Sommeil</dt><dd>${fDur(hd0.sleepS / 60)}</dd>${hd0.sleepScore ? `<small>score ${esc(hd0.sleepScore)}</small>` : ''}</div>` : ''}${hd0.hrv ? `<div><dt>VFC nuit</dt><dd>${esc(hd0.hrv)} ms</dd>${hd0.hrvWeek ? `<small>moy. 7 j : ${esc(hd0.hrvWeek)}</small>` : ''}</div>` : ''}</dl>${tired ? '<p class="small warn">Signal de fatigue (FC de repos haute ou nuit courte) : pensez à adapter la séance.</p>' : ''}` : '';
     const xs = extraBy[sel] || [];
     const sg = SUG.filter((x) => sel === TODAY || sel === x.d || sel === x.n).map(sugCard).join('');
+    const cfb = CY ? cyFormBox() : null, cw = CY && inP ? cyWeek(m) : null;
     main.innerHTML = `<div class="in lift-main"><div class="grid2"><div>${sg}${bibs}${xs.length ? xs.map(extraCard).join('') : ''}${demoNote()}</div>
-      <aside>${morning}<h3>${sel >= P.monday(TODAY) && sel <= P.addD(P.monday(TODAY), 6) ? 'Cette semaine' : 'Semaine affichée'}</h3>
+      <aside>${cfb ? cfb.html : ''}${morning}<h3>${sel >= P.monday(TODAY) && sel <= P.addD(P.monday(TODAY), 6) ? 'Cette semaine' : 'Semaine affichée'}</h3>
       ${inP ? `<dl class="mini"><div><dt>Séances</dt><dd>${ws.length}</dd></div>${wm ? `<div><dt>Durée</dt><dd>${fDur(wm)}</dd></div>` : ''}${wk ? `<div><dt>Distance</dt><dd>${fKm(wk)}</dd></div>` : ''}<div><dt>Faites</dt><dd>${wd} sur ${ws.length}</dd></div>${wa.length ? `<div><dt>Réalisé</dt><dd>${fDur(ra)}</dd>${rk ? `<small>${fKm(rk)}</small>` : ''}</div>` : ''}</dl>` : '<p class="empty">Hors du plan.</p>'}
-      <h3>Ensuite</h3><ul class="list">${next.map(row).join('') || '<li class="empty">Plus aucune séance prévue.</li>'}</ul>
+      ${cw ? cw.html : ''}<h3>Ensuite</h3><ul class="list">${next.map(row).join('') || '<li class="empty">Plus aucune séance prévue.</li>'}</ul>
       ${next.length ? '<button class="btn ghost" data-v="a-venir">Voir tout le programme à venir</button>' : ''}</aside></div></div>`;
+    if (cfb) cfb.mount();
+    if (cw) cw.mount();
   }
   function vNext() {
     const up = S.filter((s) => s.d >= TODAY);
@@ -1325,7 +1417,7 @@ var IV = (function(){
       <div class="prog"><div class="pl"><span>Départ<b>${esc(fShort(first))}</b></span><span class="c">${pl}</span><span>Arrivée<b>${esc(fShort(last))}</b></span></div><div class="pt"><i style="width:${pct.toFixed(1)}%"></i>${dayN >= 1 && dayN <= all ? `<b style="left:${pct.toFixed(1)}%"></b>` : ''}</div></div>
       <h3>${useM ? 'Heures par semaine' : useK ? 'Kilomètres par semaine' : 'Séances par semaine'}</h3>
       <div class="chart"><div class="cw" style="--n:${weeks.length}">
-        <div class="cols">${data.map((d, i) => `<div class="col${i === ci ? ' cur' : ''}" title="Semaine ${i + 1} : ${esc(fv(d.t))}"><span class="v">${(!many || i === ci) && d.t ? esc(fv(d.t)) : ''}</span><span class="stk" style="height:${Math.round(d.t / mx * 160)}px">${order.filter((c) => d.by[c]).map((c) => `<i style="--c:var(${CAT[c][1]});height:${(d.by[c] / d.t * 100).toFixed(2)}%"></i>`).join('')}</span>${real[i] ? `<b class="rl" style="bottom:${Math.round(real[i] / mx * 160)}px" title="Réalisé : ${esc(fv(real[i]))}"></b>` : ''}</div>`).join('')}</div>
+        <div class="cols">${data.map((d, i) => `<div class="col${i === ci ? ' cur' : ''}" style="--i:${i}" title="Semaine ${i + 1} : ${esc(fv(d.t))}"><span class="v">${(!many || i === ci) && d.t ? esc(fv(d.t)) : ''}</span><span class="stk" style="height:${Math.round(d.t / mx * 160)}px">${order.filter((c) => d.by[c]).map((c) => `<i style="--c:var(${CAT[c][1]});height:${(d.by[c] / d.t * 100).toFixed(2)}%"></i>`).join('')}</span>${real[i] ? `<b class="rl" style="bottom:${Math.round(real[i] / mx * 160)}px" title="Réalisé : ${esc(fv(real[i]))}"></b>` : ''}</div>`).join('')}</div>
         <div class="xl">${weeks.map((w, i) => `<span class="${i === ci ? 'cur' : ''}">${many && i % 2 && i !== ci ? '' : 'S' + w.n}</span>`).join('')}</div>
         ${phs.some((p) => p.ph) ? `<div class="phs">${phs.map((p) => `<span style="flex-grow:${p.k}" title="${esc(p.ph)}">${esc(p.ph)}</span>`).join('')}</div>` : ''}
       </div></div>
@@ -1346,6 +1438,7 @@ var IV = (function(){
       ${(plan.warn || []).map((w) => `<p class="small warn">${esc(w)}</p>`).join('')}</section>` : '';
     const st = isF && plan.needStart ? `<section class="pan"><h3>Date de début</h3><p>Votre fichier n'a pas de dates, seulement des semaines${plan.startMode === 'day' ? ' et des numéros de jour' : ' et des jours'}. Choisissez ${plan.startMode === 'day' ? 'le jour 1 du plan' : 'un jour de la semaine 1'}.</p><div class="fld"><label for="start">Début du plan</label><input type="date" id="start" value="${esc(plan.start || '')}"></div></section>` : '';
     main.innerHTML = `<div class="in"><div class="panes">
+      <section class="pan"><h3>Affichage</h3>${cyPanel()}</section>
       <section class="pan"><h3>Votre plan</h3>${src}
         <div class="bf"><label class="btn red" for="fi">${isF ? 'Importer une nouvelle version' : 'Importer un fichier Excel'}</label>${isF ? '<button class="btn" id="reset">Revenir à l\u2019exemple</button>' : ''}</div>
         <p class="small">Excel (.xlsx, .xls), Numbers, OpenDocument ou CSV. Le fichier est lu sur cet appareil et n'est envoyé nulle part. Les séances cochées restent cochées quand vous réimportez une version modifiée.</p></section>
@@ -1581,11 +1674,13 @@ var IV = (function(){
       : `<div class="bf"><button class="btn" id="fsync">${IVK.pull ? 'Synchroniser depuis Intervals.icu' : 'Activer la remontée et synchroniser depuis Intervals.icu'}</button></div>`}
       <p class="small">${IVK && IVK.pull && IVD ? 'Dernière synchro Intervals.icu : ' + esc(fmt(IVD.fetched)) + '. ' : ''}${G && G.fetched ? 'Synchro Garmin : ' + esc(fmt(G.fetched)) + '. ' : ''}Stress, Body Battery, pas et phases de sommeil viennent de la synchro Garmin.</p></section>`;
 
+    const cyh = CY ? cyHealth() : null;
     main.innerHTML = `<div class="in snt-m">
       <div class="stop"><div>${hero}</div><div>${rings}${vit ? `<h3>Signes vitaux</h3><div class="vit">${vit}</div>` : `<div class="sb"><h3>Signes vitaux</h3><p class="small">Rien à afficher pour l’instant : connectez Garmin dans Fichier, ou synchronisez Intervals.icu en bas de page.</p></div>`}</div></div>
-      <div class="sgrid">${trend}${nights}${fit}${feel}${ind}${adj}${sync}</div>
+      <div class="sgrid">${trend}${nights}${fit}${cyh ? cyh.html : ''}${feel}${ind}${adj}${sync}</div>
       <p class="small" style="margin-top:26px">Score = 100 − indice × 33,3 ; indice = 75 % de la moyenne pondérée des pénalités + 25 % de la pire ; seuils 0,5 / 1,1 / 1,8. Charge d’une séance : minutes en Z1 à Z5 pondérées 1, 2, 3, 5, 8 ; hors zone 0,5 ; sans zones, durée × 1,5. Touchez le nuage pour le faire réagir.</p></div>`;
 
+    if (cyh) cyh.mount();
     const cv = $('#orbcv');
     if (cv) orbRun(cv, $('#orbn'), col, lvl == null ? 0.25 : [0.12, 0.3, 0.65, 1.05][lvl], f.ok ? f.score / 100 : 0.6, f.ok ? f.score : null);
 
@@ -1673,6 +1768,323 @@ var IV = (function(){
       hover(svg, n, (px) => Math.round(((px - L) / (W - L - R)) * (n - 1)), (i) => ({ x: x(i), y: y(Math.max(s[i].ctl, s[i].atl)), t: `<b>${esc(cap(fWd(s[i].d)))} ${esc(fShort(s[i].d))}</b>Condition ${Math.round(s[i].ctl)}, fatigue ${Math.round(s[i].atl)}` }));
     });
   }
+  // ---------- Mode cyberpunk : toute l'app en mode nuit, animée, avec plus de statistiques ----------
+  let CY = !!LS.get('mp.cy'), CYBG = LS.get('mp.cybg') !== false, HM = 'h', LASTV = null;
+  const CYAN = '#3fd3e6';
+  const ZC = ['#5b6b7d', '#4da3ff', '#2fd6a6', '#f2a33a', '#ff5c54'];
+  const SPN = { run: 'Course', bike: 'Vélo', walk: 'Marche', swim: 'Natation', str: 'Renfo', oth: 'Autre' };
+  const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const cyAccent = () => { if (!FORM_ON) return CYAN; const f = formOf(TODAY); return f.fin != null ? LVD[f.fin] : CYAN; };
+  const aDay = (a) => String(a.s || '').slice(0, 10);
+  const ffr = (v) => (typeof v === 'number' && isFinite(v) ? fr1(v) : '');
+  // minutes par zone de FC (Garmin en secondes, parfois en millisecondes)
+  function zoneMin(a) {
+    const z = Array.isArray(a.hz) ? a.hz : null, tot = z ? z.reduce((x, y) => x + (y || 0), 0) : 0;
+    if (!z || !tot) return null;
+    const k = a.dur && tot > a.dur * 3 ? 1 / 1000 : 1;
+    return [0, 1, 2, 3, 4].map((i) => ((z[i] || 0) * k) / 60);
+  }
+  const zSum = (L) => { const o = [0, 0, 0, 0, 0]; let any = false; L.forEach((a) => { const z = zoneMin(a); if (z) { any = true; z.forEach((m, i) => { o[i] += m; }); } }); return any ? o : null; };
+  function zoneBar(zm) {
+    const t = zm.reduce((x, y) => x + y, 0);
+    if (!t) return '';
+    return `<div class="zb" role="img" aria-label="Temps par zone : ${zm.map((m, i) => 'Z' + (i + 1) + ' ' + Math.round(m) + ' min').join(', ')}">${zm.map((m, i) => (m > 0 ? `<i style="--c:${ZC[i]};flex-grow:${m.toFixed(2)}"></i>` : '')).join('')}</div>
+      <ul class="zl">${zm.map((m, i) => `<li><i style="--c:${ZC[i]}"></i>Z${i + 1}<b>${m >= 1 ? fDurC(m) : Math.round(m * 60) + 's'}</b><span>${Math.round((m / t) * 100)} %</span></li>`).join('')}</ul>`;
+  }
+  // détails supplémentaires d'une activité réalisée
+  function realMore(a) {
+    if (!CY) return '';
+    const x = [];
+    if (a.hrMax) x.push(['FC max', Math.round(a.hrMax) + ' bpm']);
+    if (a.cad) x.push(['Cadence', Math.round(a.cad) + ' pas/min']);
+    if (a.pw) x.push(['Puissance', Math.round(a.pw) + ' W']);
+    if (a.down >= 5) x.push(['D−', Math.round(a.down) + ' m']);
+    if (a.cal) x.push(['Calories', Math.round(a.cal) + ' kcal']);
+    const ld = Math.round(actLoad(a));
+    if (ld) x.push(['Charge', String(ld)]);
+    if (ffr(a.te)) x.push(['Effet aérobie', ffr(a.te)]);
+    if (ffr(a.teA)) x.push(['Effet anaérobie', ffr(a.teA)]);
+    const zm = zoneMin(a);
+    return `${x.length ? `<div class="rf rf2">${x.map((y) => `<div><span>${y[0]}</span><b>${esc(y[1])}</b></div>`).join('')}</div>` : ''}${zm ? `<p class="zt">Temps par zone de FC</p>${zoneBar(zm)}` : ''}`;
+  }
+
+  // compteurs : les chiffres défilent à l'ouverture d'une page
+  function countUp() {
+    if (RM.matches) return;
+    const toks = [];
+    main.querySelectorAll('.kpis dd, .mini dd, .figs .v, .rf b, .stx b, .vv, .rec b, .mot .sc2').forEach((el) => { const n = el.firstChild; if (n && n.nodeType === 3 && /\d/.test(n.nodeValue)) toks.push({ n, src: n.nodeValue }); });
+    if (!toks.length) return;
+    const fmt = (src, k) => src.replace(/\d+(?:,\d+)?/g, (m) => {
+      const dec = m.includes(',') ? m.split(',')[1].length : 0, v = parseFloat(m.replace(',', '.')) * k;
+      const s = dec ? v.toFixed(dec).replace('.', ',') : String(Math.round(v));
+      return !dec && /^0\d/.test(m) ? s.padStart(m.length, '0') : s;
+    });
+    const t0 = performance.now();
+    const tick = (t) => {
+      const p = Math.min(1, (t - t0) / 800), k = 1 - Math.pow(1 - p, 3);
+      toks.forEach((o) => { if (o.n.isConnected) o.n.nodeValue = p < 1 ? fmt(o.src, k) : o.src; });
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    toks.forEach((o) => { o.n.nodeValue = fmt(o.src, 0); });
+    requestAnimationFrame(tick);
+  }
+
+  // fond animé : réseau de points qui dérive lentement (30 images/s au plus, en pause quand l'app est cachée)
+  const BG = { cv: null, raf: 0, pts: null, last: 0, col: CYAN };
+  function bgSync() {
+    const on = CY && CYBG && !RM.matches;
+    if (!on) { if (BG.cv) { cancelAnimationFrame(BG.raf); BG.cv.remove(); BG.cv = null; } return; }
+    if (BG.cv) return;
+    const cv = document.createElement('canvas');
+    cv.id = 'cybg'; cv.setAttribute('aria-hidden', 'true');
+    document.body.prepend(cv); BG.cv = cv;
+    const ctx = cv.getContext('2d');
+    if (!BG.pts) BG.pts = [...Array(48)].map(() => ({ x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.014, vy: (Math.random() - 0.5) * 0.014, r: 0.7 + Math.random() * 1.3, ph: Math.random() * 6.28 }));
+    let W = 0, H = 0;
+    const step = (t) => {
+      if (!BG.cv) return;
+      BG.raf = requestAnimationFrame(step);
+      if (document.hidden || t - BG.last < 33) return;
+      const dt = BG.last ? Math.min(0.1, (t - BG.last) / 1000) : 0.033;
+      BG.last = t;
+      const dpr = Math.min(1.5, window.devicePixelRatio || 1), w = window.innerWidth, h = window.innerHeight;
+      if (w !== W || h !== H) { W = w; H = h; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const [r, g, b] = hexRgb(BG.col), D = Math.min(260, Math.max(W, H) * 0.22), P2 = BG.pts;
+      P2.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; if (p.x < -0.05) p.x = 1.05; if (p.x > 1.05) p.x = -0.05; if (p.y < -0.05) p.y = 1.05; if (p.y > 1.05) p.y = -0.05; });
+      ctx.lineWidth = 1;
+      for (let i = 0; i < P2.length; i++) {
+        const a = P2[i], ax = a.x * W, ay = a.y * H;
+        for (let j = i + 1; j < P2.length; j++) {
+          const c = P2[j], dx = c.x * W - ax, dy = c.y * H - ay, d = Math.sqrt(dx * dx + dy * dy);
+          if (d < D) { ctx.strokeStyle = `rgba(${r},${g},${b},${((1 - d / D) * 0.13).toFixed(3)})`; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + dx, ay + dy); ctx.stroke(); }
+        }
+        ctx.fillStyle = `rgba(${r},${g},${b},${(0.25 + 0.2 * Math.sin(t * 0.0015 + a.ph)).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(ax, ay, a.r, 0, 6.283); ctx.fill();
+      }
+    };
+    BG.raf = requestAnimationFrame(step);
+  }
+
+  // Aujourd'hui : mini-nuage de forme
+  function cyFormBox() {
+    if (!FORM_ON) return { html: '', mount() {} };
+    const f = formOf(TODAY), col = f.fin != null ? LVD[f.fin] : NOD;
+    const html = `<h3>Forme du jour</h3><div class="mo" style="--lc:${col}"><div class="orb sm"><canvas id="orbcv" aria-hidden="true"></canvas><div class="oc">${f.ok ? `<span class="n"><span id="orbn">${Math.round(f.score)}</span></span>` : ''}</div></div>
+      <div class="mot"><b>${f.fin != null ? LV[f.fin][0] : 'Pas encore de données'}</b><span class="small">${f.ok ? 'Score ' + Math.round(f.score) + '/100' + (f.prov ? ', provisoire' : '') : f.feel != null ? 'Selon votre ressenti' : 'Synchronisez Garmin ou Intervals.icu'}</span><button class="lnk2" data-v="sante">Détails dans Santé</button></div></div>`;
+    return { html, mount() { const cv = $('#orbcv'); if (cv) orbRun(cv, $('#orbn'), col, f.fin == null ? 0.25 : [0.12, 0.3, 0.65, 1.05][f.fin], f.ok ? f.score / 100 : 0.6, f.ok ? f.score : null); } };
+  }
+  // Aujourd'hui : semaine prévue / réalisée, charge, temps par zone
+  function cyWeek(m) {
+    const days = [...Array(7)].map((_, i) => P.addD(m, i));
+    const D = days.map((d) => ({ d, pl: sum(work(byD[d] || []), 'dur'), re: (actsByDay[d] || []).reduce((x, a) => x + (a.dur || 0), 0) / 60, ld: LOAD[d] || 0, n: (actsByDay[d] || []).length }));
+    const pl = D.reduce((x, y) => x + y.pl, 0), re = D.reduce((x, y) => x + y.re, 0), ld = D.reduce((x, y) => x + y.ld, 0);
+    if (!pl && !re) return { html: '', mount() {} };
+    const prev = [1, 2, 3, 4].map((w) => [...Array(7)].reduce((x, _, i) => x + (LOAD[P.addD(m, i - 7 * w)] || 0), 0)), hasPrev = LOAD_FROM && LOAD_FROM <= P.addD(m, -7);
+    const pa = hasPrev ? avg(prev) : null;
+    const zm = zSum(days.reduce((acc, d) => acc.concat(actsByDay[d] || []), []));
+    const html = `<h3>Prévu et réalisé</h3>
+      <div class="stx"><div><span>Réalisé</span><b>${fDurC(re)}</b></div>${pl ? `<div><span>Prévu</span><b>${fDurC(pl)}</b></div><div><span>Avancement</span><b>${Math.round((re / pl) * 100)}<small> %</small></b></div>` : ''}${ld ? `<div><span>Charge</span><b>${Math.round(ld)}</b>${pa ? `<small class="small">moy. 4 sem. : ${Math.round(pa)}</small>` : ''}</div>` : ''}</div>
+      <div class="sc"><svg id="cywk" role="img" aria-label="Minutes prévues et réalisées par jour"></svg><div class="tip" hidden></div></div>
+      <ul class="lgd"><li><i style="--c:var(--line)"></i>Prévu</li><li><i style="--c:var(--lc)"></i>Réalisé</li></ul>
+      ${zm ? `<p class="zt">Temps par zone cette semaine</p>${zoneBar(zm)}` : ''}`;
+    const mount = () => mountChart('cywk', (svg) => {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W) return;
+      const L = 4, R = 4, T = 16, B = 22, bw = (W - L - R) / 7, mx = Math.max(30, ...D.map((x) => Math.max(x.pl, x.re))) * 1.08, y = (v) => T + ((H - T - B) * (mx - v)) / mx;
+      const bar = (x0, w, v, fill, cls) => { if (v <= 0) return ''; const yt = y(v), rr = Math.min(4, w / 2, y(0) - yt); return `<path class="${cls}" d="M${x0} ${y(0)}V${yt + rr}Q${x0} ${yt} ${x0 + rr} ${yt}H${x0 + w - rr}Q${x0 + w} ${yt} ${x0 + w} ${yt + rr}V${y(0)}Z" fill="${fill}"/>`; };
+      let o = `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>`;
+      D.forEach((x, i) => {
+        const cx = L + i * bw + bw / 2, wp = Math.min(34, bw * 0.62), wr = wp * 0.55;
+        o += `<g data-i="${i}">${bar(cx - wp / 2, wp, x.pl, 'var(--line)', '')}${bar(cx - wr / 2, wr, x.re, 'var(--lc)', 'gy')}</g>`;
+        o += `<text x="${cx}" y="${H - 5}" text-anchor="middle"${x.d === TODAY ? ' class="vlb"' : ''}>${esc(fWd(x.d).replace('.', ''))}</text>`;
+      });
+      svg.innerHTML = o;
+      hover(svg, 7, (px) => Math.floor((px - L) / bw), (i) => { const x = D[i]; if (!x.pl && !x.re) return null; return { x: L + i * bw + bw / 2, y: y(Math.max(x.pl, x.re)), t: `<b>${esc(cap(fWd(x.d)))} ${esc(fShort(x.d))}</b>Prévu ${x.pl ? fDurC(x.pl) : '–'}, réalisé ${x.re ? fDurC(x.re) : '–'}${x.ld ? '<br>Charge ' + Math.round(x.ld) : ''}` }; });
+    });
+    return { html, mount };
+  }
+
+  // Historique : régularité, volumes mensuels, zones, sports, records, dernières activités
+  function vHist() {
+    const A = allActs().filter((a) => /^\d{4}-\d\d-\d\d$/.test(aDay(a)) && aDay(a) <= TODAY).sort((x, y) => (x.s < y.s ? -1 : 1));
+    hd.innerHTML = `<div class="in">${bar()}<h1>Historique</h1><div class="sub"><span>${A.length ? `${plural(A.length, 'activité')} depuis le ${esc(fLongL(aDay(A[0])))}` : 'Aucune activité synchronisée'}</span></div></div>`;
+    if (!A.length) { main.innerHTML = `<div class="in"><section class="pan" style="margin-top:22px"><p>Connectez Garmin, ou activez la remontée Intervals.icu, dans Fichier pour remplir l’historique.</p><div class="bf"><button class="btn red" data-v="fichier">Ouvrir Fichier</button></div></section></div>`; return; }
+    const inR = (a, f, t) => aDay(a) >= f && aDay(a) <= t;
+    const tot = (L) => ({ n: L.length, km: L.reduce((x, a) => x + (a.dist || 0), 0) / 1000, h: L.reduce((x, a) => x + (a.dur || 0), 0) / 3600, up: L.reduce((x, a) => x + (a.up || 0), 0), ld: L.reduce((x, a) => x + actLoad(a), 0) });
+    const c = tot(A.filter((a) => inR(a, P.addD(TODAY, -29), TODAY))), p = tot(A.filter((a) => inR(a, P.addD(TODAY, -59), P.addD(TODAY, -30))));
+    const hasP = aDay(A[0]) <= P.addD(TODAY, -45);
+    const dl = (x, y) => (hasP && y ? `<small>${x >= y ? '▲' : '▼'} ${Math.abs(Math.round((x / y - 1) * 100))} % vs 30 j précédents</small>` : '');
+    const kpis = `<dl class="kpis k5"><div><dt>Distance, 30 j</dt><dd>${fKm(c.km)}${dl(c.km, p.km)}</dd></div><div><dt>Durée, 30 j</dt><dd>${fDur(c.h * 60)}${dl(c.h, p.h)}</dd></div><div><dt>Séances, 30 j</dt><dd>${c.n}${dl(c.n, p.n)}</dd></div>${c.up ? `<div><dt>Dénivelé, 30 j</dt><dd>${Math.round(c.up).toLocaleString('fr-FR')} m${dl(c.up, p.up)}</dd></div>` : ''}<div><dt>Charge, 30 j</dt><dd>${Math.round(c.ld).toLocaleString('fr-FR')}${dl(c.ld, p.ld)}</dd></div></dl>`;
+
+    // séries de jours actifs
+    const act = (d) => (actsByDay[d] || []).length > 0;
+    let cur = 0, d0 = act(TODAY) ? TODAY : P.addD(TODAY, -1);
+    while (act(d0)) { cur++; d0 = P.addD(d0, -1); }
+    let best = 0, run = 0;
+    for (let d = aDay(A[0]); d <= TODAY; d = P.addD(d, 1)) { if (act(d)) { run++; best = Math.max(best, run); } else run = 0; }
+    const act90 = [...Array(90)].filter((_, i) => act(P.addD(TODAY, -i))).length;
+    const heat = `<section class="sb"><h3>Régularité</h3><div class="stx"><div><span>Jours actifs, 90 j</span><b>${act90}</b></div><div><span>Série en cours</span><b>${cur}<small> j</small></b></div><div><span>Plus longue série</span><b>${best}<small> j</small></b></div></div>
+      <div class="sc"><svg id="cyheat" class="hm" role="img" aria-label="Calendrier des jours d’entraînement, couleur selon la charge"></svg><div class="tip" hidden></div></div>
+      <ul class="lgd"><li>Charge du jour :</li><li><i style="--c:var(--line)"></i>aucune</li>${[0.3, 0.55, 0.8, 1].map((o, i) => `<li><i style="--c:var(--lc);opacity:${o}"></i>${['faible', 'moyenne', 'forte', 'très forte'][i]}</li>`).join('')}</ul></section>`;
+
+    // volumes mensuels
+    const MO = {};
+    A.forEach((a) => { const k = aDay(a).slice(0, 7), o = MO[k] = MO[k] || { h: 0, k: 0 }; o.h += (a.dur || 0) / 3600; if (GT(String(a.t || '')) === 'run') o.k += (a.dist || 0) / 1000; });
+    const months = [];
+    for (let k = TODAY.slice(0, 7), i = 0; i < 12 && k >= aDay(A[0]).slice(0, 7); i++) { months.unshift(k); const y = +k.slice(0, 4), mo = +k.slice(5, 7) - 1; k = mo ? `${y}-${pad(mo)}` : `${y - 1}-12`; }
+    const monthly = `<section class="sb"><h3>Volume par mois</h3><div class="seg" role="group" aria-label="Unité"><button data-hm="h" aria-pressed="${HM === 'h'}">Heures, tous sports</button><button data-hm="k" aria-pressed="${HM === 'k'}">Km de course</button></div>
+      <div class="sc"><svg id="cymon" role="img" aria-label="Volume d’entraînement par mois"></svg><div class="tip" hidden></div></div></section>`;
+
+    // zones et sports sur 90 jours
+    const A90 = A.filter((a) => inR(a, P.addD(TODAY, -89), TODAY)), z90 = zSum(A90);
+    const zt = z90 ? z90.reduce((x, y) => x + y, 0) : 0;
+    const zones = z90 ? `<section class="sb"><h3>Intensité sur 90 jours</h3><div class="stx"><div><span>En Z1 et Z2</span><b>${Math.round(((z90[0] + z90[1]) / zt) * 100)}<small> %</small></b></div><div><span>En Z4 et Z5</span><b>${Math.round(((z90[3] + z90[4]) / zt) * 100)}<small> %</small></b></div></div>${zoneBar(z90)}
+      <p class="small">Repère courant en endurance : environ 80 % du temps en zones faciles (Z1–Z2).</p></section>` : '';
+    const SP = {};
+    A90.forEach((a) => { const g = GT(String(a.t || '')), o = SP[g] = SP[g] || { h: 0, n: 0 }; o.h += (a.dur || 0) / 3600; o.n++; });
+    const spk = Object.keys(SP).sort((x, y) => SP[y].h - SP[x].h), spm = spk.length ? SP[spk[0]].h : 1;
+    const sports = spk.length ? `<section class="sb"><h3>Par sport, 90 jours</h3><div class="hb">${spk.map((g) => `<div><span>${SPN[g]}</span><span class="tr"><i style="width:${Math.max(2, (SP[g].h / spm) * 100).toFixed(1)}%"></i></span><span class="small">${fDurC(SP[g].h * 60)}, ${SP[g].n}</span></div>`).join('')}</div></section>` : '';
+
+    // records
+    const runs = A.filter((a) => GT(String(a.t || '')) === 'run' && a.dist > 0);
+    const top = (L, f) => L.reduce((b, a) => (f(a) > (b ? f(b) : -Infinity) ? a : b), null);
+    const spd = (a) => (a.mov || a.dur ? a.dist / (a.mov || a.dur) : 0);
+    const R = [];
+    const rl = top(runs, (a) => a.dist); if (rl) R.push(['Plus longue course', fKm(rl.dist / 1000), rl]);
+    const r5 = top(runs.filter((a) => a.dist >= 5000), spd); if (r5) R.push(['Meilleure allure, 5 km et plus', pace(r5), r5]);
+    const r10 = top(runs.filter((a) => a.dist >= 10000), spd); if (r10) R.push(['Meilleure allure, 10 km et plus', pace(r10), r10]);
+    const ll = top(A, (a) => a.dur || 0); if (ll && ll.dur) R.push(['Plus longue séance', fDur(ll.dur / 60), ll]);
+    const lu = top(A, (a) => a.up || 0); if (lu && lu.up >= 50) R.push(['Plus gros dénivelé', Math.round(lu.up) + ' m', lu]);
+    const lc = top(A, actLoad); if (lc) R.push(['Plus grosse charge', String(Math.round(actLoad(lc))), lc]);
+    const WK = {};
+    runs.forEach((a) => { const k = P.monday(aDay(a)); WK[k] = (WK[k] || 0) + a.dist / 1000; });
+    const bw = Object.keys(WK).sort((x, y) => WK[y] - WK[x])[0];
+    const recs = R.length ? `<section class="sb"><h3>Records</h3><div class="recs">${R.map(([l, v, a]) => `<div class="rec"><span>${l}</span><b>${esc(v)}</b><small>${esc(fShort(aDay(a)))} ${aDay(a).slice(0, 4)}, ${esc(a.n || SPN[GT(String(a.t || ''))])}</small></div>`).join('')}${bw ? `<div class="rec"><span>Meilleure semaine de course</span><b>${esc(fKm(WK[bw]))}</b><small>${esc(rng(bw))}</small></div>` : ''}</div></section>` : '';
+
+    // dernières activités
+    const last = A.slice(-12).reverse();
+    const list = `<section class="sb"><h3>Dernières activités</h3><ul class="al">${last.map((a) => { const g = GT(String(a.t || '')), z = zoneMin(a); return `<li><span class="dt"><span class="a">${esc(fWd(aDay(a)))}</span><span class="n">${+aDay(a).slice(8)}</span><span class="a">${esc(fMon(aDay(a)))}</span></span><span class="rb"><span class="rc">${esc(SPN[g])}${a.src === 'iv' ? ', Intervals.icu' : ''}</span><span class="rt">${esc(a.n || SPN[g])}</span><span class="rm">${esc(realFigs(a).map((x) => x[1]).join(', '))}</span>${z ? `<span class="zb sm">${z.map((m, i) => (m > 0 ? `<i style="--c:${ZC[i]};flex-grow:${m.toFixed(2)}"></i>` : '')).join('')}</span>` : ''}</span></li>`; }).join('')}</ul></section>`;
+
+    main.innerHTML = `<div class="in">${kpis}<div class="sgrid">${heat}${monthly}${zones}${sports}</div>${recs}${list}</div>`;
+
+    mountChart('cyheat', (svg) => {
+      const W = svg.clientWidth;
+      if (!W) return;
+      const L = 30, T = 18, nW = Math.max(12, Math.min(53, Math.floor((W - L) / 17))), s = (W - L) / nW, cs = s - 3, H = T + 7 * s;
+      svg.style.height = H + 'px';
+      const m0 = P.addD(P.monday(TODAY), -7 * (nW - 1));
+      const vals = [];
+      for (let i = 0; i < nW * 7; i++) { const d = P.addD(m0, i); if (d <= TODAY && LOAD[d] > 0) vals.push(LOAD[d]); }
+      vals.sort((x, y) => x - y);
+      const q = (p) => vals[Math.min(vals.length - 1, Math.floor(p * vals.length))] || 0, q1 = q(0.25), q2 = q(0.5), q3 = q(0.75);
+      let o = '';
+      ['lun', 'mer', 'ven'].forEach((l, j) => { o += `<text x="${L - 6}" y="${T + j * 2 * s + cs / 2 + 4}" text-anchor="end">${l}</text>`; });
+      for (let w = 0; w < nW; w++) {
+        const wm = P.addD(m0, 7 * w);
+        if (w === 0 || wm.slice(5, 7) !== P.addD(wm, -7).slice(5, 7)) o += `<text x="${L + w * s}" y="${T - 6}">${esc(fMon(P.addD(wm, 6)).replace('.', ''))}</text>`;
+        for (let r = 0; r < 7; r++) {
+          const d = P.addD(wm, r);
+          if (d > TODAY) continue;
+          const v = LOAD[d] || 0, op = !v && !act(d) ? 0 : v <= q1 ? 0.3 : v <= q2 ? 0.55 : v <= q3 ? 0.8 : 1;
+          o += `<rect data-i="${w * 7 + r}" x="${(L + w * s).toFixed(1)}" y="${(T + r * s).toFixed(1)}" width="${cs.toFixed(1)}" height="${cs.toFixed(1)}" rx="3" fill="${op ? 'var(--lc)' : 'var(--line)'}"${op ? ` fill-opacity="${op}"` : ''}${d === TODAY ? ' stroke="var(--ink)" stroke-width="1.5"' : ''}/>`;
+        }
+      }
+      svg.innerHTML = o;
+      hover(svg, nW * 7, (px) => null, () => null);
+      svg.onpointermove = svg.onpointerdown = (e) => {
+        const rc = svg.getBoundingClientRect(), w = Math.floor((e.clientX - rc.left - L) / s), r = Math.floor((e.clientY - rc.top - T) / s), tip = svg.parentNode.querySelector('.tip');
+        const d = w >= 0 && w < nW && r >= 0 && r < 7 ? P.addD(m0, w * 7 + r) : null;
+        if (!d || d > TODAY) { tip.hidden = true; return; }
+        const L2 = actsByDay[d] || [], mn = L2.reduce((x, a) => x + (a.dur || 0), 0) / 60;
+        tip.innerHTML = `<b>${esc(cap(fWd(d)))} ${esc(fShort(d))}</b>${L2.length ? `${esc(L2.map((a) => a.n || SPN[GT(String(a.t || ''))]).join(', '))}<br>${fDurC(mn)}, charge ${Math.round(LOAD[d] || 0)}` : 'Repos'}`;
+        tip.hidden = false;
+        const tx = Math.max(0, Math.min(rc.width - tip.offsetWidth, L + w * s + cs / 2 - tip.offsetWidth / 2));
+        tip.style.transform = `translate(${tx}px,${Math.max(-8, T + r * s - tip.offsetHeight - 8)}px)`;
+      };
+    });
+    mountChart('cymon', (svg) => {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W) return;
+      const vals = months.map((k) => (MO[k] ? MO[k][HM] : 0)), n = months.length, L = 34, R = 4, T = 18, B = 22, bw = (W - L - R) / n;
+      const mx = Math.max(HM === 'h' ? 5 : 20, ...vals) * 1.1, y = (v) => T + ((H - T - B) * (mx - v)) / mx, st = mx > 400 ? 100 : mx > 150 ? 50 : mx > 60 ? 20 : mx > 25 ? 10 : 5;
+      let o = '';
+      for (let v = st; v < mx; v += st) o += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke-opacity=".6"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+      o += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>`;
+      const fv = (v) => (HM === 'h' ? fDurC(v * 60) : fKm(v));
+      vals.forEach((v, i) => {
+        const w = Math.min(40, bw * 0.66), x0 = L + i * bw + (bw - w) / 2;
+        if (v > 0) { const yt = y(v), rr = Math.min(4, w / 2, y(0) - yt); o += `<path class="gy" data-i="${i}" d="M${x0} ${y(0)}V${yt + rr}Q${x0} ${yt} ${x0 + rr} ${yt}H${x0 + w - rr}Q${x0 + w} ${yt} ${x0 + w} ${yt + rr}V${y(0)}Z" fill="var(--lc)"${i === n - 1 ? ' fill-opacity=".55"' : ''}/>`; }
+        if (i === n - 1 && v > 0) o += `<text class="vlb" x="${x0 + w / 2}" y="${y(v) - 6}" text-anchor="middle">${esc(fv(v))}</text>`;
+        if (n <= 7 || i % 2 === (n - 1) % 2) o += `<text x="${x0 + w / 2}" y="${H - 5}" text-anchor="middle">${esc(DF({ month: 'short' }).format(toD(months[i] + '-01')).replace('.', ''))}</text>`;
+      });
+      svg.innerHTML = o;
+      hover(svg, n, (px) => Math.floor((px - L) / bw), (i) => (vals[i] > 0 ? { x: L + i * bw + bw / 2, y: y(vals[i]), t: `<b>${esc(cap(DF({ month: 'long', year: 'numeric' }).format(toD(months[i] + '-01'))))}</b>${esc(fv(vals[i]))}${i === n - 1 ? ' (mois en cours)' : ''}` } : null));
+    });
+  }
+
+  // Santé : courbes sur 60 jours et lien sommeil / forme
+  function cyHealth() {
+    const KS = [['rhr', 'FC de repos', (v) => Math.round(v) + ' bpm'], ['hrv', 'VFC nocturne', (v) => Math.round(v) + ' ms'], ['sleepS', 'Sommeil', (v) => fDurC(v / 60)], ['bbHi', 'Body Battery', (v) => String(Math.round(v))], ['stress', 'Stress moyen', (v) => String(Math.round(v))]];
+    const SM = KS.map(([k, l, fv]) => { const s = series(k, 60); return s.filter((v) => v != null).length >= 5 ? { k, l, fv, s } : null; }).filter(Boolean);
+    const F60 = [...Array(60)].map((_, i) => { const d = P.addD(TODAY, i - 59); return { d, f: formOf(d), sl: dayVal(d, 'sleepS') }; });
+    const XY = F60.filter((p) => p.f.ok && p.sl);
+    let reg = null;
+    if (XY.length >= 8) {
+      const xs = XY.map((p) => p.sl / 3600), ys = XY.map((p) => p.f.score), mx = avg(xs), my = avg(ys);
+      let sxy = 0, sxx = 0, syy = 0;
+      xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; syy += (ys[i] - my) ** 2; });
+      if (sxx > 0 && syy > 0) reg = { a: sxy / sxx, b: my - (sxy / sxx) * mx, r: sxy / Math.sqrt(sxx * syy) };
+    }
+    const rTxt = !reg ? '' : reg.r > 0.3 ? `Les nuits plus longues vont avec un meilleur score : environ ${Math.round(Math.abs(reg.a))} points par heure de sommeil.` : reg.r < -0.3 ? 'Curieusement, vos nuits longues vont avec un score plus bas : souvent le signe de nuits de récupération après une grosse charge.' : 'Pas de lien net pour l’instant entre la durée de vos nuits et votre score.';
+    const html = `${SM.length ? `<section class="sb sbw"><h3>Courbes sur 60 jours</h3><p class="small">Valeur du jour en fin, moyenne glissante sur 7 jours en couleur.</p><div class="sm2">${SM.map((x) => { const l7 = x.s.slice(-7).filter((v) => v != null); return `<div><div class="smh"><b>${x.l}</b><span>${l7.length ? 'moy. 7 j : ' + esc(x.fv(avg(l7))) : ''}</span></div><div class="sc"><svg id="cy60-${x.k}" class="s60" role="img" aria-label="${x.l} sur 60 jours"></svg><div class="tip" hidden></div></div></div>`; }).join('')}</div></section>` : ''}
+      ${XY.length >= 8 ? `<section class="sb"><h3>Sommeil et forme</h3><div class="stx"><div><span>Nuits comparées</span><b>${XY.length}</b></div>${reg ? `<div><span>Corrélation</span><b>${(reg.r >= 0 ? '+' : '−') + fr1(Math.abs(reg.r), 2)}</b></div>` : ''}</div>
+        <div class="sc"><svg id="cyxy" role="img" aria-label="Score de forme selon la durée de sommeil, 60 jours"></svg><div class="tip" hidden></div></div>
+        <p class="small">${esc(rTxt)} Le score tient déjà compte du sommeil : le lien est en partie mécanique.</p></section>` : ''}`;
+    const mount = () => {
+      SM.forEach((x) => mountChart('cy60-' + x.k, (svg) => {
+        const W = svg.clientWidth, H = svg.clientHeight;
+        if (!W) return;
+        const s = x.s, n = s.length, v7 = s.map((_, i) => { const w = s.slice(Math.max(0, i - 6), i + 1).filter((v) => v != null); return w.length >= 3 ? avg(w) : null; });
+        const all = s.filter((v) => v != null);
+        let lo = Math.min(...all), hi = Math.max(...all);
+        if (hi - lo < 1e-6) { hi += 1; lo -= 1; }
+        const pd = (hi - lo) * 0.12; lo -= pd; hi += pd;
+        const L = 4, R = 4, T = 8, B = 16, X = (i) => L + ((W - L - R) * i) / (n - 1), Y = (v) => T + ((H - T - B) * (hi - v)) / (hi - lo);
+        const path = (arr) => { let d = '', pen = false; arr.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; }); return d; };
+        let o = `<path d="${path(s)}" fill="none" stroke="var(--mute)" stroke-opacity=".45" stroke-width="1.5" stroke-linejoin="round"/><path class="dr" pathLength="1" d="${path(v7)}" fill="none" stroke="var(--lc)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+        o += `<line class="gd" x1="0" x2="0" y1="${T}" y2="${H - B}" style="opacity:0"/>`;
+        s.forEach((v, i) => { if (v != null) o += `<circle class="dotc" data-i="${i}" cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="var(--lc)" stroke="var(--bg)" stroke-width="1.5"/>`; });
+        o += `<text x="${L}" y="${H - 2}">${esc(fShort(P.addD(TODAY, -59)))}</text><text x="${W - R}" y="${H - 2}" text-anchor="end">auj.</text>`;
+        svg.innerHTML = o;
+        hover(svg, n, (px) => Math.round(((px - L) / (W - L - R)) * (n - 1)), (i) => (s[i] == null ? null : { x: X(i), y: Y(s[i]), t: `<b>${esc(cap(fWd(P.addD(TODAY, i - 59))))} ${esc(fShort(P.addD(TODAY, i - 59)))}</b>${esc(x.fv(s[i]))}${v7[i] != null ? ', moy. 7 j ' + esc(x.fv(v7[i])) : ''}` }));
+      }));
+      if (XY.length >= 8) mountChart('cyxy', (svg) => {
+        const W = svg.clientWidth, H = svg.clientHeight;
+        if (!W) return;
+        const xs = XY.map((p) => p.sl / 3600), x0 = Math.floor(Math.min(...xs) - 0.3), x1 = Math.ceil(Math.max(...xs) + 0.3);
+        const L = 30, R = 8, T = 10, B = 30, X = (v) => L + ((W - L - R) * (v - x0)) / (x1 - x0), Y = (v) => T + ((H - T - B) * (100 - v)) / 100;
+        let o = '';
+        [25, 50, 75, 100].forEach((v) => { o += `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke-opacity=".6"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`; });
+        for (let h = x0; h <= x1; h++) o += `<text x="${X(h)}" y="${H - 14}" text-anchor="middle">${h} h</text>`;
+        o += `<text x="${W - R}" y="${H - 1}" text-anchor="end">sommeil de la nuit</text>`;
+        if (reg) o += `<line class="dr" pathLength="1" x1="${X(x0)}" y1="${Y(Math.max(0, Math.min(100, reg.a * x0 + reg.b)))}" x2="${X(x1)}" y2="${Y(Math.max(0, Math.min(100, reg.a * x1 + reg.b)))}" stroke="var(--ink)" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+        XY.forEach((p, i) => { o += `<circle data-i="${i}" cx="${X(p.sl / 3600).toFixed(1)}" cy="${Y(p.f.score).toFixed(1)}" r="5" fill="${LVD[p.f.fin]}" fill-opacity=".85" stroke="var(--bg)" stroke-width="2"/>`; });
+        svg.innerHTML = o;
+        const pts = XY.map((p) => [X(p.sl / 3600), Y(p.f.score)]);
+        hover(svg, XY.length, (px) => { let b = -1, bd = Infinity; pts.forEach((q, i) => { const d = Math.abs(q[0] - px); if (d < bd) { bd = d; b = i; } }); return bd < 20 ? b : null; },
+          (i) => ({ x: pts[i][0], y: pts[i][1], t: `<b>${esc(cap(fWd(XY[i].d)))} ${esc(fShort(XY[i].d))}</b>${fDurC(XY[i].sl / 60)} de sommeil, score ${Math.round(XY[i].f.score)}` }));
+      });
+    };
+    return { html, mount };
+  }
+  function cyPanel() {
+    return `<label class="sw"><span><b>Mode cyberpunk</b><span class="small">Toute l’app en mode nuit, à la couleur de votre forme du jour, avec des graphiques animés, plus de statistiques et un onglet Historique. Désactivez pour retrouver l’affichage standard.</span></span><input type="checkbox" role="switch" id="cysw"${CY ? ' checked' : ''}></label>
+      ${CY ? `<label class="sw"><span><b>Fond animé</b><span class="small">Réseau de points qui dérive lentement derrière les pages. Coupez-le pour économiser la batterie.</span></span><input type="checkbox" role="switch" id="cybgsw"${CYBG ? ' checked' : ''}></label>
+      ${FORM_ON ? '' : '<p class="small">Activez l’onglet Santé ci-dessous pour que la couleur suive votre forme du jour (cyan sinon).</p>'}` : ''}`;
+  }
+
   function formPanel() {
     const n = Object.keys(DAYS).filter((d) => d >= P.addD(TODAY, -31) && DAYS[d].rhr).length;
     return `<label class="sw"><span><b>Calcul de forme</b><span class="small">Ajoute l\u2019onglet Santé : nuage de forme animé, signes vitaux, sommeil, tendance sur 30 jours, séances ajustées, et un encadré sous la séance du jour.</span></span><input type="checkbox" role="switch" id="formsw"${FORM_ON ? ' checked' : ''}></label>
@@ -1690,15 +2102,22 @@ var IV = (function(){
   }
 
   const THEME = document.querySelector('meta[name=theme-color]');
-  const view = () => { let h = location.hash.slice(1); if (h === 'forme') h = 'sante'; return VIEWS.includes(h) && (h !== 'sante' || FORM_ON) ? h : 'aujourdhui'; };
+  const view = () => { let h = location.hash.slice(1); if (h === 'forme') h = 'sante'; return VIEWS.includes(h) && (h !== 'sante' || FORM_ON) && (h !== 'historique' || CY) ? h : 'aujourdhui'; };
   function render() {
     const v = view();
-    document.querySelectorAll('.tabs button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); if (b.dataset.v === 'sante') b.hidden = !FORM_ON; });
-    if (v !== 'sante') { unmountCharts(); hd.style.removeProperty('--lc'); }
+    unmountCharts();
+    document.querySelectorAll('.tabs button').forEach((b) => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); if (b.dataset.v === 'sante') b.hidden = !FORM_ON; if (b.dataset.v === 'historique') b.hidden = !CY; });
+    document.body.classList.toggle('cy', CY);
+    if (CY) { BG.col = cyAccent(); document.body.style.setProperty('--lc', BG.col); } else document.body.style.removeProperty('--lc');
+    if (v !== 'sante') hd.style.removeProperty('--lc');
     hd.className = 'hd' + (v === 'aujourdhui' ? ' lift' : v === 'sante' ? ' snt' : '');
     document.body.classList.toggle('snt', v === 'sante');
-    if (THEME) THEME.content = v === 'sante' ? '#0b1118' : '#c8432e';
-    ({ aujourdhui: vToday, 'a-venir': vNext, plan: vPlan, sante: vSante, fichier: vFile })[v]();
+    if (THEME) THEME.content = CY || v === 'sante' ? '#0b1118' : '#c8432e';
+    main.classList.toggle('anim', v !== LASTV);
+    ({ aujourdhui: vToday, 'a-venir': vNext, plan: vPlan, sante: vSante, historique: vHist, fichier: vFile })[v]();
+    if (CY && v !== LASTV) countUp();
+    LASTV = v;
+    bgSync();
     if (openId) openSheet(openId);
   }
   const go = (v) => { if (location.hash !== '#' + v) location.hash = v; else render(); };
@@ -1797,6 +2216,7 @@ var IV = (function(){
       return;
     }
     if (t.id === 'ivday') { t.disabled = true; t.textContent = 'Envoi…'; ivSend(true).finally(() => { if (t.isConnected) t.disabled = false; }); return; }
+    if (ds.hm) { HM = ds.hm; render(); return; }
     if (ds.feel != null) { if (ds.feel === 'x') delete FEEL[TODAY]; else FEEL[TODAY] = +ds.feel; LS.set('mp.feel', FEEL); render(); return; }
     if (t.id === 'ivforget') {
       if (t.dataset.armed) { IVK = null; IVD = null; try { localStorage.removeItem('mp.ivk'); localStorage.removeItem('mp.ivdata'); } catch (x) {} gMatch(); render(); toast('Clé Intervals.icu effacée de cet appareil.'); }
@@ -1837,6 +2257,8 @@ var IV = (function(){
     const t = e.target;
     if (t === fi) { importFile(fi.files && fi.files[0]); fi.value = ''; return; }
     if (t.dataset && t.dataset.sh != null) { const off = new Set(plan.off || []); if (t.checked) off.delete(t.dataset.sh); else off.add(t.dataset.sh); plan.off = [...off]; LS.set('mp.plan', plan); resolve(); render(); return; }
+    if (t.id === 'cysw') { CY = t.checked; LS.set('mp.cy', CY); LASTV = null; render(); toast(CY ? 'Mode cyberpunk activé.' : 'Affichage standard rétabli.'); return; }
+    if (t.id === 'cybgsw') { CYBG = t.checked; LS.set('mp.cybg', CYBG); render(); return; }
     if (t.id === 'formsw') { FORM_ON = t.checked; LS.set('mp.form', FORM_ON); render(); toast(FORM_ON ? 'Onglet Santé ajouté.' : 'Onglet Santé retiré.'); return; }
     if (t.id === 'ivpullsw') {
       IVK.pull = t.checked; LS.set('mp.ivk', IVK);
