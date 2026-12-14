@@ -30,7 +30,7 @@ Contenu du dossier
 4. Mettre à jour le plan
    Modifiez votre Excel, puis réimportez-le. Les séances cochées « faites » restent cochées.
 
-Format du fichier : voir le modèle « Plan entrainement (modele).xlsx », feuille « Mode d'emploi ».
+Format du fichier : voir LISEZ-MOI-EXCEL.txt (colonnes, ordre, formats des cases, exemples).
 Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont facultatives.
 
 5. Synchro Garmin (facultatif)

@@ -1,0 +1,178 @@
+MON PLAN - comment préparer le fichier Excel du plan d'entraînement
+==================================================================
+
+L'essentiel
+- Une ligne par séance, sous une ligne d'en-têtes (les noms de colonnes).
+- Seule la date est indispensable. Les autres colonnes sont facultatives, mais plus il y en a,
+  plus l'app affiche d'infos (durée, distance, couleurs, graphiques, envoi sur la montre).
+- L'ordre des colonnes est libre. Les majuscules et les accents des en-têtes ne comptent pas.
+- Formats lus : .xlsx (conseillé), .xls, .xlsm, .ods, .numbers, .csv.
+- Le fichier est lu sur le téléphone, rien n'est envoyé ailleurs.
+
+
+1. Les colonnes conseillées, dans cet ordre
+-------------------------------------------
+
+  Colonne     Exemple                               Ce que l'app en fait
+  ---------   -----------------------------------   ---------------------------------------------
+  Date        15/12/2026                            Jour de la séance (indispensable)
+  Semaine     1                                     Regroupe le plan par semaine
+  Phase       Fondation                             Bandeaux de phases (Plan, spirale)
+  Type        Fractionné                            Couleur et catégorie de la séance
+  Séance      VMA 8 × 400 m                         Titre affiché en gros
+  Durée       55                                    Durée prévue, en minutes
+  Distance    9                                     Distance prévue, en km
+  Intensité   VMA 95-100 %, 4'10/km                 Allure, zone, % FCmax...
+  Détails     20' EF, 8 × 400 m récup 1'30, 10' EF  Déroulé de la séance (voir § 6 pour la montre)
+  Notes       Sur piste si possible                 Encadré « Note »
+
+Exemple de tableau (la ligne 1 contient les en-têtes) :
+
+  Date       | Sem. | Phase     | Type          | Séance        | Durée | Distance | Intensité   | Détails
+  15/12/2026 | 1    | Fondation | Endurance     | Footing       | 45    | 8        | EF          | 45' en aisance respiratoire.
+  17/12/2026 | 1    |           | Fractionné    | VMA 8 × 400 m | 55    | 10       | 4'10/km     | 20' EF, 8 × 400 m récup 1'30, 10' EF
+  19/12/2026 | 1    |           | Renforcement  | Renfo course  | 30    |          | Modérée     | 3 tours : gainage, squats, fentes.
+  20/12/2026 | 1    |           | Sortie longue | Sortie longue | 1h10  | 12       | EF          | 70' en endurance fondamentale.
+  22/12/2026 | 2    |           | Repos         | Repos         |       |          |             |
+  21/02/2027 | 10   | Affûtage  | Compétition   | Semi-marathon | 1h50  | 21,1     | Allure semi | Partir prudemment.
+
+Dans la colonne Phase, une case vide reprend la phase de la ligne du dessus : il suffit de l'écrire
+au début de chaque bloc.
+
+
+2. Les formats des cases
+------------------------
+
+Date
+- Une vraie date Excel (conseillé), ou du texte : 15/12/2026, 15/12/26, 2026-12-15, 15 déc., 15 décembre.
+- Toujours jour / mois / année (format français). Sans année, l'app la devine.
+- Case Date vide : la séance garde la date de la ligne du dessus (pratique pour 2 séances le même jour).
+
+Durée
+- Un nombre de minutes : 45, 90.
+- Ou du texte : 1h30, 1 h 15, 1:30, 45 min, 45'.
+- Attention : un nombre de 6 ou moins est lu en heures (1,5 = 1 h 30 ; 2 = 2 h).
+  Pour forcer l'unité, nommez la colonne « Durée (min) » ou « Durée (h) ».
+
+Distance
+- Un nombre en km : 10, 21,1.
+- Un nombre de 300 ou plus est lu en mètres (400 = 0,4 km). Ou du texte : 10 km, 800 m.
+- Pour forcer les mètres, nommez la colonne « Distance (m) ».
+
+Texte (Séance, Détails, Notes)
+- Les retours à la ligne dans une case (Alt+Entrée) sont conservés.
+- Gardez le titre court (60 caractères au plus), le reste va dans Détails.
+- Sans colonne Durée ou Distance, l'app lit « 45 min » ou « 10 km » dans le titre s'il n'y a pas d'ambiguïté.
+
+
+3. Les noms de colonnes reconnus
+--------------------------------
+Vous pouvez garder vos propres en-têtes : l'app reconnaît ces variantes.
+
+  Date        Date, Dates, Le, Date de la séance (et tout en-tête qui commence par « Date »)
+  Jour        Jour, Jours, Day, J, Jour de la semaine
+  Semaine     Semaine, Sem, Sem., Week, S, N° semaine, Numéro de semaine
+  Phase       tout en-tête contenant : phase, bloc, cycle, période, mésocycle, microcycle
+  Type        Type, Type de séance, Catégorie, Discipline, Sport, Activité, Nature
+  Séance      Séance, Entraînement, Workout, Session, Intitulé, Titre, Programme, Nom
+  Durée       Durée, Temps, Time, Duration, Minutes, Min, Heures, Volume horaire
+  Distance    Distance, Km, Kilomètres, Dist, Kms
+  Intensité   Intensité, Allure, Zone, RPE, FC, Fréquence cardiaque, Vitesse, Pace, Rythme,
+              Effort, Watts, Puissance, VMA
+  Détails     Détails, Description, Contenu, Consigne, Déroulé, Structure, Corps de séance, Échauffement
+  Notes       Notes, Commentaire, Remarque, Ressenti, Conseil, Observation, Infos
+
+Toute autre colonne (Lieu, Chaussures, Partenaire...) est gardée et affichée dans le détail de la séance.
+
+
+4. La colonne Type : les mots qui donnent la catégorie (et la couleur)
+----------------------------------------------------------------------
+L'app cherche ces mots dans Type, puis dans Séance, puis dans Détails. Le premier groupe qui
+correspond gagne, dans cet ordre :
+
+  Repos          repos, off, relâche, jour libre
+  Compétition    compétition, course officielle, race, dossard, jour J ; ou un titre qui commence
+                 par Semi, Marathon, 10 km, 5 km, Triathlon, Duathlon, Ironman
+  Sortie longue  sortie longue, SL, long run, longue
+  Renfo          renfo, muscu, gainage, PPG, force, core, yoga, pilates, mobilité, étirements,
+                 abdos, circuit, full body
+  Croisé         vélo, home trainer, VTT, natation, piscine, elliptique, rameur, marche, rando, ski
+  Qualité        fractionné, VMA, intervalles, seuil, tempo, fartlek, côtes, piste, allure,
+                 spécifique, vitesse, « 8 × 400 », « 30/30 »
+  Endurance      footing, endurance, EF, jogging, récup, décrassage, activation, course, trail
+
+Le plus simple : écrivez dans Type l'un de ces mots (Endurance, Fractionné, Seuil, Sortie longue,
+Renforcement, Vélo, Repos, Compétition).
+
+
+5. Les autres dispositions acceptées
+------------------------------------
+
+a) Sans dates : colonnes Semaine + Jour
+   Jour = lundi ... dimanche (ou lun, mar...), ou 1 à 7. Après l'import, choisissez la date de
+   début dans l'onglet Fichier (« Début du plan »).
+
+     Semaine | Jour     | Type       | Séance
+     1       | mardi    | Endurance  | Footing 45'
+     1       | jeudi    | Fractionné | 8 × 400 m
+
+b) Jours numérotés : une colonne Jour avec J1, J2, J3... (ou 1, 2, 3...) sans colonne Semaine.
+   Le jour 1 est la date de début choisie dans Fichier.
+
+c) Une grille : une ligne par semaine, une colonne par jour.
+   En-têtes : Semaine, Lundi, Mardi, Mercredi, Jeudi, Vendredi, Samedi, Dimanche (+ Phase facultative).
+   La colonne Semaine peut contenir un numéro (1, 2...) ou la date du lundi.
+   Chaque case contient la séance en texte ; une case vide ou « - » = pas de séance.
+
+     Semaine | Phase     | Lundi | Mardi       | Mercredi | Jeudi           | Vendredi | Samedi | Dimanche
+     1       | Fondation | Repos | Footing 45' |          | VMA 8 × 400 m   | Repos    |        | SL 1h10
+
+d) Un tableau de musculation : colonnes Date, Séance, Exercice, Séries, Répétitions, Charge (et Récup).
+   Une ligne par exercice ; les lignes de même date et même séance forment une seule séance,
+   affichée avec son tableau d'exercices.
+
+     Date       | Séance        | Exercice | Séries | Répétitions | Charge | Récup
+     16/12/2026 | Haut du corps | Tractions| 4      | 8           | PDC    | 1'30
+     16/12/2026 | Haut du corps | Pompes   | 3      | 15          |        | 1'
+
+e) Plusieurs feuilles : toutes sont lues. Vous pouvez en désactiver dans Fichier > « Feuilles utilisées ».
+
+
+6. Pour que la séance parte bien sur la montre (Intervals.icu)
+--------------------------------------------------------------
+Sont envoyées : endurance, qualité et sorties longues en course à pied, et le vélo.
+Ne sont pas envoyés : renfo, repos, compétitions.
+
+- La colonne Durée est nécessaire : sans durée, la séance n'est pas envoyée.
+- Sorties longues et vélo partent en un seul bloc (zone 2 ; zone 1 pour le vélo si l'intensité dit « Z1 »).
+- Pour une séance de qualité découpée en blocs, écrivez tout le déroulé sur la PREMIÈRE ligne de
+  Détails, en blocs séparés par des virgules. Les lignes suivantes restent affichées dans l'app
+  mais ne sont pas envoyées.
+
+    20' EF, 8 × 400 m récup 1'30, 10' EF
+    15' EF, 3 × 8' récup 2', 10' EF
+    15' EF, 2 séries de 10 × (30'' vite / 30'' trot), 3' entre les séries, 10' EF
+    20' EF, 6 × 1000 m récup 1'30, 10' EF
+    35' EF, 6 lignes droites
+
+  Écritures comprises : 20' ou 20 min ; 30'' ou 30 s ; 1'30 ; « 8 × 400 m » ou « 8x400m » ; 1 km.
+- Intensité : une allure « 4'10/km » ou une fourchette « 4'05-4'15/km » devient la cible des
+  répétitions rapides. Sinon : « seuil » = zone 4, le reste = zone 5. Les récupérations sont en zone 1.
+- La Durée doit couvrir à peu près la somme des blocs (5 minutes de marge). Si l'app ne comprend pas
+  le déroulé, la séance part en un seul bloc d'endurance de la durée prévue.
+
+
+7. Les pièges à éviter
+----------------------
+- Une seule ligne d'en-têtes, sans cellules fusionnées. Des lignes de titre au-dessus ne gênent
+  pas : l'app cherche les en-têtes dans les 25 premières lignes.
+- Les lignes dont la séance commence par « Total », « Bilan », « Sous-total » ou « Cumul » sont ignorées.
+- Une date illisible fait ignorer la ligne : l'app le signale dans Fichier > « Ce que l'application a lu ».
+- Durée « 2 » = 2 heures, pas 2 minutes (voir § 2).
+- Dates au format jour/mois, pas mois/jour.
+
+
+8. Mettre à jour le plan
+------------------------
+Modifiez l'Excel, puis réimportez-le (Fichier > « Importer une nouvelle version »).
+Les séances déjà cochées restent cochées. Pensez à renvoyer les séances vers la montre ensuite.
