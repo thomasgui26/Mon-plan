@@ -190,3 +190,16 @@ Les séances déjà cochées restent cochées. Pensez à renvoyer les séances v
 
   Date       | Type        | Séance           | Distance | D+   | Départ | Ravitos | Notes
   24/01/2027 | Compétition | Trail des Crêtes | 32       | 1270 | 8h30   | 11 ; 22 | Dossard 412
+
+
+8. Pour le mode Triathlon (facultatif)
+--------------------------------------
+- Écrivez le sport dans Type ou dans le titre : Natation, Vélo (ou Home trainer), Course,
+  Enchaînement (vélo + course).
+- Pour la course : Type « Compétition » et un titre avec le format : « Triathlon M du Lac »,
+  « Ironman 70.3 Nice », « Triathlon sprint », « Ironman ».
+- Colonnes reconnues en plus : « Natation » (mètres), « Vélo » (km), « Course » (km), « D+ vélo »,
+  « Départ » (7h00), « Lieu », « Ravitos » (km de la course à pied).
+
+  Date       | Type        | Séance            | Natation | Vélo | Course | D+ vélo | Départ
+  20/06/2027 | Compétition | Ironman 70.3 Nice | 1900     | 90   | 21,1   | 1500    | 7h00
