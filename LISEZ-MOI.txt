@@ -127,6 +127,11 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
      avant / pendant / après, sac, « prêt pour la course ? ». « Ajuster le plan » permet de déplacer,
      changer, ajouter ou supprimer chaque prise, et de régler cadence, glucides et eau visés, heure de
      départ, temps visé et ravitos. Ces réglages restent sur le téléphone.
+   - Temps prévu : touchez le cadre violet de la course pour saisir votre temps (h:mm) ;
+     « Revenir à l'estimation » rend la main à l'app.
+   - Ravitos et passages : « Modifier » permet d'ajouter, nommer ou supprimer chaque ravito avec son km,
+     son D+ cumulé et son temps prévu depuis le départ. Laissez une case vide : l'app la calcule (≈).
+     Le tronçon entre deux ravitos (km, D+, temps) et l'heure de passage sont calculés.
    Où l'app trouve la course : une ligne du plan qui parle de trail (Type ou titre avec « trail », ou D+
    au-dessus du seuil réglable dans Fichier, 300 m par défaut) et qui est une compétition (Type
    « Compétition », ou « dossard », « course officielle », « objectif » dans le titre ou les notes).
@@ -152,6 +157,10 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
      sac, « prêt pour la course ? ». « Ajuster le plan » règle chaque prise (bidon, gel, barre…), les
      glucides visés à vélo et en course, l'eau, l'heure de départ, les distances, les temps visés et les
      ravitos de la course à pied. GPX vélo et GPX course s'importent depuis la page de la course.
+   - Temps par discipline : touchez le cadre bleu pour saisir natation, T1, vélo, T2 et course (h:mm) ;
+     le total et l'heure d'arrivée suivent. « Revenir à l'estimation » efface vos temps.
+   - Ravitos vélo et course à pied : « Modifier » pour ajouter chaque ravito avec son km, son D+ cumulé
+     et son temps prévu depuis le début du vélo ou de la course. Tronçons et heures de passage calculés.
    Où l'app trouve le triathlon : une ligne dont le titre ou le type parle de triathlon (« Triathlon »,
    « 70.3 », « Ironman », duathlon, aquathlon) et qui est une compétition (Type « Compétition », ou
    « dossard » / « objectif » ; un titre qui commence par « Triathlon » suffit). Format lu dans le titre :

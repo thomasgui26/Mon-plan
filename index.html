@@ -589,6 +589,12 @@ body.tr .trw{display:block}
 .tmon b span{color:#8e8e93}
 .tmon .nav2 .ib{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:var(--ink)}
 .tfig{display:flex;flex-wrap:wrap;gap:14px 26px}
+.tbtn{all:unset;display:block;width:100%;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:16px}
+.tbtn:focus-visible{outline:2px solid #fff;outline-offset:6px}
+.rbe{padding:10px 0;border-bottom:1px solid var(--line)}
+.rbe input{background:#1c1c1e;border:0;color:var(--ink);border-radius:12px;padding:0 10px;font-size:16px;min-height:40px;width:100%;box-sizing:border-box}
+.rbf{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.rbf label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);flex:1;min-width:0}
 .tfig>div{flex:none}
 .tchips{display:flex;gap:8px;overflow-x:auto;margin:16px -4px 0;padding:2px 4px 4px;scrollbar-width:none}
 .tchips::-webkit-scrollbar{display:none}
@@ -2947,6 +2953,52 @@ var IV = (function(){
     return out;
   }
 
+  // ---------- ravitos (roadbook) : km, D+ cumulé et temps prévu saisis à la main, tronçons calculés ----------
+  let TRRB = false, TREST = false, TRIRB = false, TRIEST = false;
+  function rbCalc(rows, tot) {
+    const P0 = { n: 'Départ', km: 0, up: 0, t: 0 }, PF = { n: 'Arrivée', km: tot.km || 0, up: tot.up || 0, t: tot.min || 0, fin: true };
+    const val = (v) => (v == null || v === '' || !isFinite(+v) ? null : +v);
+    const mid = (rows || []).map((r, i) => ({ n: r.n || 'Ravito ' + (i + 1), km: val(r.km), up: val(r.up), t: val(r.t), i })).filter((r) => r.km > 0 && (!tot.km || r.km < tot.km)).sort((a, b) => a.km - b.km);
+    const all = [P0].concat(mid, [PF]);
+    // D+ manquant : au prorata des km entre deux points connus ; temps manquant : au prorata du km-effort
+    all.forEach((p, j) => { if (p.up != null) return; let a = j - 1; while (all[a].up == null) a--; let b = j + 1; while (all[b].up == null) b++; const A = all[a], B = all[b]; p.up = A.up + ((B.up - A.up) * (p.km - A.km)) / ((B.km - A.km) || 1); p.upEst = true; });
+    all.forEach((p, j) => { if (p.t != null) return; let a = j - 1; while (all[a].t == null) a--; let b = j + 1; while (all[b].t == null) b++; const A = all[a], B = all[b], ka = A.km + A.up / 100, kb = B.km + B.up / 100; p.t = A.t + ((B.t - A.t) * (p.km + p.up / 100 - ka)) / ((kb - ka) || 1); p.tEst = true; });
+    all.forEach((p, j) => { if (j) { const q = all[j - 1]; p.dk = p.km - q.km; p.du = p.up - q.up; p.dt = p.t - q.t; } });
+    return all;
+  }
+  const rbMin = (all, k) => { for (let j = 1; j < all.length; j++) if (k <= all[j].km) { const A = all[j - 1], B = all[j]; return A.t + ((B.t - A.t) * (k - A.km)) / ((B.km - A.km) || 1); } return all[all.length - 1].t; };
+  const rbKm = (all, m) => { for (let j = 1; j < all.length; j++) if (m <= all[j].t) { const A = all[j - 1], B = all[j]; return A.km + ((B.km - A.km) * (m - A.t)) / ((B.t - A.t) || 1); } return all[all.length - 1].km; };
+  // affichage : un ravito par ligne (km, D+ cumulé, tronçon, temps prévu) ; en édition, des champs
+  function rbView(all, o) {
+    if (o.edit) {
+      const rows = o.rows || [];
+      return `<div class="tflat" style="padding:2px 14px 6px">${rows.map((r, i) => { const p = all.find((q) => q.i === i) || {}; return `<div class="rbe"><input class="rbn" data-rb="${o.scope}|${i}|n" type="text" aria-label="Nom du ravito" value="${esc(r.n || 'Ravito ' + (i + 1))}">
+        <div class="rbf"><label>km<input data-rb="${o.scope}|${i}|km" type="text" inputmode="decimal" value="${r.km != null ? nf(r.km, 1) : ''}"></label><label>D+ cumulé<input data-rb="${o.scope}|${i}|up" type="text" inputmode="numeric" value="${r.up != null && r.up !== '' ? Math.round(r.up) : ''}" placeholder="${p.up != null ? '≈ ' + Math.round(p.up) : ''}"></label><label>Temps prévu<input data-rb="${o.scope}|${i}|t" type="text" inputmode="numeric" value="${r.t != null && r.t !== '' ? hm(r.t) : ''}" placeholder="${p.t != null ? '≈ ' + hm(p.t) : 'h:mm'}"></label><button class="tstep del" data-rbdel="${o.scope}|${i}" aria-label="Supprimer ce ravito">✕</button></div></div>`; }).join('')}
+        <button class="trow" data-rbadd="${o.scope}" style="color:var(--acc)">+ Ajouter un ravito</button>
+        <p class="tcap" style="margin:0 2px 8px">Temps prévu : depuis le ${o.from || 'départ'}. Laisse le D+ ou le temps vide, l’app les calcule (≈). Le tronçon entre deux ravitos est calculé tout seul.</p></div>`;
+    }
+    if (all.length <= 2 && o.empty) return `<div class="tflat"><p class="tempty" style="padding:0">${o.empty}</p></div>`;
+    return `<div class="tflat" style="padding:4px 18px">${all.slice(1).map((p) => `<div class="vrow" style="align-items:flex-start">${pic(p.fin ? 'drapeau' : o.pic || 'flasque', 30)}<div style="flex:1;min-width:0"><div style="font-size:16px">${esc(p.n)}</div><div class="tcap">km ${nf(p.km, 1)}${o.noUp ? '' : ` · D+ ${p.upEst ? '≈ ' : ''}${nf(p.up)} m`}</div><div class="tcap">tronçon +${nf(p.dk, 1)} km${o.noUp ? '' : ` · +${nf(Math.max(0, p.du))} m`} · ${hm(p.dt)}</div></div><div style="text-align:right;flex:none"><div style="font-size:16px;font-variant-numeric:tabular-nums">${p.tEst ? '≈ ' : ''}${hm(p.t)}</div><div class="tcap">${esc(hClock(o.start, (o.off || 0) + p.t))}</div></div></div>`).join('')}</div>`;
+  }
+  // ravitos de la course ouverte : où les lire et les enregistrer
+  function rbGet(scope) {
+    const parts = location.hash.slice(1).split('/'), key = parts[1] === 'c' ? decodeURIComponent(parts.slice(2).join('/')) : null, s = key ? S.find((x) => rk(x) === key) : null;
+    if (!s) return null;
+    if (scope === 'trail') { const ri = raceInfo(s); return { rows: ((RACES[key] || {}).rb || ri.rbDef).map((r) => Object.assign({}, r)), tot: ri.km, save: (r) => { raceSet(key, { rb: r }); delete RACES[key].items; delete RACES[key].rav; saveRaces(); } }; }
+    const ri = triInfo(s), f = scope === 'trib' ? 'rbB' : 'rbR';
+    return { rows: ((TRIR[key] || {})[f] || (scope === 'trib' ? [] : ri.rbRDef)).map((r) => Object.assign({}, r)), tot: scope === 'trib' ? ri.bk : ri.rn, save: (r) => { triSet(key, { [f]: r }); if (scope === 'trir') { delete TRIR[key].rav; saveTriR(); } } };
+  }
+  function rbField(t) {
+    const [scope, i, f] = t.dataset.rb.split('|'), g = rbGet(scope);
+    if (!g || !g.rows[+i]) return;
+    const v = t.value.trim(), r = g.rows[+i];
+    if (f === 'n') r.n = v.slice(0, 40);
+    else if (f === 'km') { const n = numFr(v); if (n > 0) r.km = Math.round(n * 10) / 10; }
+    else if (f === 'up') { const n = numFr(v); r.up = v === '' ? null : n >= 0 ? Math.round(n) : r.up; }
+    else if (f === 't') { const q = v.match(/^(\d{1,2})\s*[:h]\s*(\d{1,2})?$/); r.t = v === '' ? null : q ? +q[1] * 60 + +(q[2] || 0) : /^\d+$/.test(v) ? +v : r.t; }
+    g.save(g.rows); render();
+  }
+
   // ---------- la course : plan Excel + fiche gardée sur l'appareil + GPX ----------
   function raceInfo(s) {
     const key = rk(s), R = RACES[key] || {}, G = GPX['r:' + key] || null, C = G ? trCalc(G) : null;
@@ -2958,18 +3010,26 @@ var IV = (function(){
     const up = R.up != null ? R.up : C && C.hasE ? Math.round(C.up) : tUp(s);
     const ravX = xcol(s, /ravit|ravito|^aid|ravitaillement/), ravT = txt.match(/ravi?t?o?s?\s*(?:aux?\s*)?(?:km)?\s*:?\s*((?:\d+(?:[.,]\d)?\s*(?:km)?\s*(?:,|;|et|\/)\s*)+\d+(?:[.,]\d)?)/i);
     const nums = (t) => (String(t || '').match(/\d+(?:[.,]\d+)?/g) || []).map((v) => +v.replace(',', '.')).filter((v) => v > 0 && (!km || v < km));
-    const rav = R.rav || (G && G.wp && G.wp.length ? G.wp.filter((w) => /ravit|ravito|aid|food|eau|water|refresh|cp\b|check/i.test(w.n)).map((w) => w.km) : null) || (ravX ? nums(ravX) : ravT ? nums(ravT[1]) : []);
+    const wpR = G && G.wp ? G.wp.filter((w) => /ravit|ravito|aid|food|eau|water|refresh|cp\b|check/i.test(w.n)) : [];
+    const rav0 = R.rav || (wpR.length ? wpR.map((w) => w.km) : null) || (ravX ? nums(ravX) : ravT ? nums(ravT[1]) : []);
     const kp = kePace(), kk = km ? ke(km, up) : null;
-    const est = R.est || (kk ? Math.round((kk * kp.p) / 60) : s.dur || 240);
+    const estAuto = kk ? Math.round((kk * kp.p) / 60) : s.dur || 240, est = R.est || estAuto;
     // minute de passage à un km donné : profil du GPX (km-effort cumulé), sinon proportionnel
     let cum = null;
     if (G && C && C.hasE) { cum = [0]; for (let i = 1; i < G.d.length; i++) cum.push(cum[i - 1] + (G.d[i] - G.d[i - 1]) / 1000 + Math.max(0, C.e[i] - C.e[i - 1]) / 100); }
-    const minAt = (k) => { if (!km) return 0; if (!cum) return (k / km) * est; let i = 0; while (i < G.d.length - 1 && G.d[i] < k * 1000) i++; return (cum[i] / cum[cum.length - 1]) * est; };
-    const kmAt = (m) => { if (!km) return null; if (!cum) return (m / est) * km; const f = (m / est) * cum[cum.length - 1]; let i = 0; while (i < cum.length - 1 && cum[i] < f) i++; return G.d[i] / 1000; };
+    // ravitos : saisis à la main (km, D+ cumulé, temps prévu), sinon repris du GPX ou de l'Excel
+    let cuAt = null;
+    if (G && C && C.hasE) { const cu = [0]; for (let i = 1; i < G.d.length; i++) cu.push(cu[i - 1] + Math.max(0, C.e[i] - C.e[i - 1])); const fx = C.up / (cu[cu.length - 1] || 1); cuAt = (k) => { let i = 0; while (i < G.d.length - 1 && G.d[i] < k * 1000) i++; return cu[i] * fx; }; }
+    const rbDef = rav0.map((k, i) => { const w = wpR.find((x) => Math.abs(x.km - k) < 0.05); return { n: w ? w.n : 'Ravito ' + (i + 1), km: k, up: cuAt ? Math.round(cuAt(k)) : null, t: null }; });
+    const rbAll = rbCalc(R.rb || rbDef, { km: km || 0, up: up || 0, min: est }), useRb = !!(R.rb && R.rb.some((r) => (r.up != null && r.up !== '') || (r.t != null && r.t !== '')));
+    const rav = rbAll.filter((p) => p.i != null).map((p) => p.km);
+    const minAt = (k) => { if (!km) return 0; if (useRb) return rbMin(rbAll, k); if (!cum) return (k / km) * est; let i = 0; while (i < G.d.length - 1 && G.d[i] < k * 1000) i++; return (cum[i] / cum[cum.length - 1]) * est; };
+    const kmAt = (m) => { if (!km) return null; if (useRb) return rbKm(rbAll, m); if (!cum) return (m / est) * km; const f = (m / est) * cum[cum.length - 1]; let i = 0; while (i < cum.length - 1 && cum[i] < f) i++; return G.d[i] / 1000; };
     const gph = R.gph || TRS.gph, mlh = R.mlh || TRS.mlh, every = R.every || TRS.every;
+    if (!useRb) { rbAll.forEach((p) => { if (p.i != null && p.tEst) p.t = minAt(p.km); }); rbAll.forEach((p, j) => { if (j) p.dt = p.t - rbAll[j - 1].t; }); }
     const ravM = rav.map((k) => Math.round(minAt(k) / 5) * 5);
     const items = (R.items || nutPlan(est, every, ravM)).map((x) => Object.assign({}, x, { km: kmAt(x.m) }));
-    return { s, key, R, G, C, start, km, up, rav, ravM, kk, kp, est, gph, mlh, every, items, minAt, kmAt, lieu: xcol(s, /^lieu|^ville|^place|^endroit/) };
+    return { s, key, R, G, C, start, km, up, rav, ravM, kk, kp, est, estAuto, rbDef, rbAll, gph, mlh, every, items, minAt, kmAt, lieu: xcol(s, /^lieu|^ville|^place|^endroit/) };
   }
   const upRaces = () => S.filter((s) => s.d >= TODAY && isRaceS(s));
   let TRSEL = LS.get('mp.trsel') || null; // course choisie dans l'onglet Trail
@@ -3190,8 +3250,9 @@ var IV = (function(){
     const ri = raceInfo(s), dd = daysTo(s.d), C = ri.C, G = ri.G;
     if (isRaceS(s) && TRSEL !== ri.key) { TRSEL = ri.key; LS.set('mp.trsel', TRSEL); }
     hd.innerHTML = `<div class="in"><div class="tback"><button class="tpill" data-v="trail">${BACK}Trail</button><span class="tpill2" style="color:#CFC2FF;background:rgba(125,91,255,.2)">${G ? 'Parcours GPX importé' : 'Sans parcours GPX'}</span></div>${isRaceS(s) ? raceChips(s, true) : ''}<h1 style="margin-top:16px">${esc(s.title)}</h1><p class="tsub">${esc(fLong(s.d))} ${s.d.slice(0, 4)} · départ ${esc(hClock(ri.start, 0))}${ri.lieu ? ' · ' + esc(ri.lieu) : ''}</p></div>`;
-    const hero = `<div class="tcard" style="--g:#7D5BFF;margin-top:14px"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${ri.km ? nf(ri.km, ri.km < 10 ? 1 : 0) : '–'}</span><div class="tcap" style="margin-top:6px">km${ri.up ? ' · ' + nf(ri.up) + ' m D+' : ''}</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">temps estimé</div></div></div>
-      <p style="margin:14px 0 0;font-size:15px;color:#d1d1d6;line-height:1.45">${ri.kk ? `Estimation : ${nf(ri.kk, 1)} km-effort à ${ri.kp.n ? `ton allure récente (${paceS(ri.kp.p)} par km-effort, ${plural(ri.kp.n, 'sortie')} trail des 8 dernières semaines)` : 'une allure par défaut de 6’15 par km-effort : synchronise tes sorties pour l’affiner'}.` : 'Ajoute la distance (colonne Distance de l’Excel ou GPX) pour estimer ton temps.'}</p></div>`;
+    const hero = `<div class="tcard" style="--g:#7D5BFF;margin-top:14px"><button class="tbtn" data-tr="estedit" aria-expanded="${TREST}"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${ri.km ? nf(ri.km, ri.km < 10 ? 1 : 0) : '–'}</span><div class="tcap" style="margin-top:6px">km${ri.up ? ' · ' + nf(ri.up) + ' m D+' : ''}</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">${ri.R.est ? 'temps prévu' : 'temps estimé'} ✎</div></div></div></button>
+      ${TREST ? `<div class="trf" style="margin-top:10px;border-bottom:0"><label for="rq-est2">Temps prévu (h:mm)</label><input id="rq-est2" data-rf="est" class="wide" type="text" inputmode="numeric" value="${hm(ri.est)}"></div><div class="bf" style="margin-top:4px"><button class="btn pri" data-tr="estedit">OK</button>${ri.R.est ? '<button class="btn" data-tr="estreset">Revenir à l’estimation</button>' : ''}</div>` : ''}
+      <p style="margin:14px 0 0;font-size:15px;color:#d1d1d6;line-height:1.45">${ri.R.est ? `Temps prévu saisi par toi (touche le cadre pour le changer). Estimation de l’app : ${fDur(ri.estAuto)}.` : ri.kk ? `Touche le cadre pour saisir ton temps prévu. Estimation : ${nf(ri.kk, 1)} km-effort à ${ri.kp.n ? `ton allure récente (${paceS(ri.kp.p)} par km-effort, ${plural(ri.kp.n, 'sortie')} trail des 8 dernières semaines)` : 'une allure par défaut de 6’15 par km-effort : synchronise tes sorties pour l’affiner'}.` : 'Ajoute la distance (colonne Distance de l’Excel ou GPX) pour estimer ton temps.'}</p></div>`;
     const it = ri.items.slice().sort((a, b) => a.m - b.m), food = it.filter((x) => TY[x.type][1] > 0), total = it.reduce((x, y) => x + TY[y.type][1], 0), per = Math.round(total / (ri.est / 60));
     const pts = [0].concat(food.map((x) => x.m)).concat([ri.est]); let gap = 0, ga = 0;
     for (let i = 1; i < pts.length; i++) if (pts[i] - pts[i - 1] > gap) { gap = pts[i] - pts[i - 1]; ga = pts[i - 1]; }
@@ -3210,7 +3271,6 @@ var IV = (function(){
         <div class="trf"><label for="rq-mlh">Eau visée (ml/h)</label><input id="rq-mlh" data-rf="mlh" type="number" inputmode="numeric" min="100" max="1500" step="50" value="${ri.mlh}"></div>
         <div class="trf"><label for="rq-start">Heure de départ</label><input id="rq-start" data-rf="start" type="time" value="${esc(ri.start)}"></div>
         <div class="trf"><label for="rq-est">Temps visé (h:mm)</label><input id="rq-est" data-rf="est" class="wide" type="text" inputmode="numeric" value="${hm(ri.est)}"></div>
-        <div class="trf"><label for="rq-rav">Ravitos (km)</label><input id="rq-rav" data-rf="rav" class="wide" type="text" inputmode="decimal" placeholder="11 ; 22" value="${esc(ri.rav.map((k) => nf(k, 1)).join(' ; '))}"></div>
         <div class="trf" style="border-bottom:0"><label for="rq-km">Distance · D+</label><input id="rq-km" data-rf="km" type="text" inputmode="decimal" value="${ri.km ? nf(ri.km, 1) : ''}" style="width:70px"><input data-rf="up" type="text" inputmode="numeric" aria-label="D+ en mètres" value="${ri.up || ''}" style="width:80px"></div></div>
         <div class="bf"><button class="btn" data-tr="regen">Recalculer le plan conseillé</button></div>
         <div class="tflat" style="padding:0 14px;margin-top:12px">${it.map((x) => { const i = ri.items.indexOf(ri.items.find((y) => y === x)); return `<div class="tedit">${pic(TY[x.type][2], 32)}<div style="flex:1;min-width:0"><select data-ri="${i}" aria-label="Type de prise">${optT(x.type)}</select><div class="tcap">${hm(x.m)}${x.km != null ? ' · km ' + nf(x.km, 1) : ''}${TY[x.type][1] ? ' · ' + TY[x.type][1] + ' g' : ''}</div></div><button class="tstep" data-tr="mv:${i}:-5" aria-label="5 minutes plus tôt">−5</button><button class="tstep" data-tr="mv:${i}:5" aria-label="5 minutes plus tard">+5</button><button class="tstep del" data-tr="del:${i}" aria-label="Supprimer cette prise">✕</button></div>`; }).join('')}
@@ -3225,7 +3285,8 @@ var IV = (function(){
     const A = trActs(), A120 = A.filter((a) => String(a.s).slice(0, 10) >= P.addD(TODAY, -120)), lon = Math.max(0, ...A120.map((a) => (a.dist || 0) / 1000)), bigU = Math.max(0, ...A120.map((a) => a.up || 0));
     const tested = A.filter((a) => String(a.s).slice(0, 10) >= P.addD(TODAY, -60) && ATE[a.id] && Object.values(ATE[a.id]).some(Boolean)).length, longs = A.filter((a) => String(a.s).slice(0, 10) >= P.addD(TODAY, -60) && (a.dur || 0) >= 75 * 60).length;
     const bar = (lab, v, goal, u, col) => { const ok = goal && v >= goal, p = goal ? Math.min(100, (v / goal) * 100) : 0; return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px"><span style="font-size:16px">${lab}</span><span class="tcap" style="${ok ? 'color:#30D158' : ''}">${nf(v, u === 'km' ? 1 : 0)} / ${nf(goal, u === 'km' ? 1 : 0)} ${u}${ok ? ' ✓' : ''}</span></div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:8px"><i style="display:block;width:${p.toFixed(0)}%;height:100%;border-radius:3px;background:${ok ? '#30D158' : col}"></i></div></div>`; };
-    main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}<h3>Le parcours et tes prises</h3>${prof}${tiles}
+    const rbSec = `<div class="trh"><h3>Ravitos et passages</h3><button class="tpill${TRRB ? ' on' : ''}" data-tr="rbedit">${TRRB ? 'Terminé' : '✎ Modifier'}</button></div>${rbView(ri.rbAll, { scope: 'trail', edit: TRRB, start: ri.start, rows: ri.R.rb || ri.rbDef, pic: 'flasque' })}`;
+    main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}<h3>Le parcours et tes prises</h3>${prof}${tiles}${rbSec}
       <h3>Avant</h3>${lst(before)}</div><div>
       <div class="trh"><h3>Pendant</h3><button class="tpill${TREDIT ? ' on' : ''}" data-tr="edit">${TREDIT ? 'Terminé' : '✎ Ajuster le plan'}</button></div>${during}
       <h3>Après</h3>${lst([['recup', 'Dans les 30 min', 'Boisson de récupération', 'Ou un lait chocolaté et une banane.'], ['pates', 'Dans les 2 h', 'Un vrai repas', 'Glucides et protéines. Continue à boire.']])}
@@ -3270,10 +3331,13 @@ var IV = (function(){
     if (v.startsWith('go:')) { TRSEL = v.slice(3); LS.set('mp.trsel', TRSEL); TREDIT = false; go('trail/c/' + TRSEL); window.scrollTo(0, 0); return; }
     if (v === 'all') { TRALL = !TRALL; render(); return; }
     if (v === 'edit') { TREDIT = !TREDIT; render(); return; }
+    if (v === 'rbedit') { TRRB = !TRRB; render(); return; }
+    if (v === 'estedit') { TREST = !TREST; render(); if (TREST) { const i = $('#rq-est2'); if (i) i.focus(); } return; }
     if (v.startsWith('norace:')) { raceSet(v.slice(7), { race: false }); go('trail'); toast('Retirée des courses : elle reste une sortie trail.'); return; }
     if (v.startsWith('mkrace:')) { raceSet(v.slice(7), { race: true }); go('trail/c/' + v.slice(7)); return; }
     if (!ri) return;
     if (v === 'regen') { raceSet(key, { items: null }); delete RACES[key].items; saveRaces(); render(); toast('Plan conseillé recalculé.'); return; }
+    if (v === 'estreset') { raceSet(key, {}); delete RACES[key].est; delete RACES[key].items; saveRaces(); TREST = false; render(); return; }
     if (v === 'add') { const L = items(), last = L.reduce((x, y) => Math.max(x, y.m), 0); L.push({ m: Math.min(ri.est, last + ri.every), type: 'gel' }); raceSet(key, { items: L }); render(); return; }
     let m;
     if ((m = v.match(/^mv:(\d+):(-?\d+)$/))) { const L = items(); if (L[+m[1]]) L[+m[1]].m = Math.max(0, Math.min(ri.est + 30, L[+m[1]].m + +m[2])); raceSet(key, { items: L }); render(); return; }
@@ -3291,7 +3355,7 @@ var IV = (function(){
     else if (f === 'gph' && n >= 10 && n <= 150) P2.gph = Math.round(n);
     else if (f === 'mlh' && n >= 50 && n <= 2000) P2.mlh = Math.round(n);
     else if (f === 'start' && /^\d\d:\d\d$/.test(v)) P2.start = v;
-    else if (f === 'est') { const q = v.match(/^(\d{1,2})\s*[:h]\s*(\d{1,2})?$/); if (q) { P2.est = +q[1] * 60 + +(q[2] || 0); P2.items = null; } }
+    else if (f === 'est') { const q = v.match(/^(\d{1,2})\s*[:h]\s*(\d{1,2})?$/); if (q) { P2.est = +q[1] * 60 + +(q[2] || 0); P2.items = null; TREST = false; } }
     else if (f === 'rav') { P2.rav = (v.match(/\d+(?:[.,]\d+)?/g) || []).map((x) => +x.replace(',', '.')).filter((x) => x > 0).sort((a, b) => a - b); P2.items = null; }
     else if (f === 'km' && n > 0 && n < 1000) { P2.km = n; P2.items = null; }
     else if (f === 'up' && n >= 0 && n < 30000) { P2.up = Math.round(n); P2.items = null; }
@@ -3377,11 +3441,14 @@ var IV = (function(){
     const tq = txt.match(/d[ée]part\s*(?:à|a|:)?\s*(\d{1,2}\s*[h:]\s*\d{0,2})/i);
     const start = R.start || clock(xcol(s, /depart|horaire|^heure de|^start/)) || (tq ? clock(tq[1]) : '') || '08:00';
     const ravX = xcol(s, /ravit|ravito|^aid/), rav = R.rav || (ravX ? (ravX.match(/\d+(?:[.,]\d+)?/g) || []).map((v) => +v.replace(',', '.')).filter((v) => v > 0 && v < rn) : []);
-    const aid = rav.length ? rav : (() => { const o = [], st = rn >= 15 ? 2.5 : rn >= 8 ? 2.5 : rn / 2; for (let k = st; k < rn - 0.5; k += st) o.push(Math.round(k * 10) / 10); return o; })();
+    const aid0 = rav.length ? rav : (() => { const o = [], st = rn >= 15 ? 2.5 : rn >= 8 ? 2.5 : rn / 2; for (let k = st; k < rn - 0.5; k += st) o.push(Math.round(k * 10) / 10); return o; })();
+    const rbRDef = aid0.map((k, i) => ({ n: 'Ravito ' + (i + 1), km: k, up: null, t: null }));
+    const rbAllR = rbCalc(R.rbR || rbRDef, { km: rn, up: R.upR || 0, min: tm.run }), rbAllB = rbCalc(R.rbB || [], { km: bk, up: upB, min: tm.bike });
+    const aid = rbAllR.filter((p) => p.i != null).map((p) => p.km);
     const every = R.every || TRIS.every, gphB = R.gphB || TRIS.gphB, gphR = R.gphR || TRIS.gphR, mlh = R.mlh || TRIS.mlh;
     const segAt = (m) => ['swim', 't1', 'bike', 't2', 'run'].find((k) => m < B[k][1]) || 'run';
     const items = (R.items || triPlan(B, every)).map((x) => Object.assign({}, x, { seg: segAt(x.m) }));
-    return { s, key, R, f, F, sw, bk, rn, upB, GB, CB, GR, CR, pf, tm, B, est: acc, start, aid, every, gphB, gphR, mlh, items, lieu: xcol(s, /^lieu|^ville|^place|^endroit/) };
+    return { s, key, R, f, F, sw, bk, rn, upB, rbRDef, rbAllR, rbAllB, GB, CB, GR, CR, pf, tm, B, est: acc, start, aid, every, gphB, gphR, mlh, items, lieu: xcol(s, /^lieu|^ville|^place|^endroit/) };
   }
   function triChips(cur, nav) {
     const L = upTri();
@@ -3483,8 +3550,12 @@ var IV = (function(){
     const ri = triInfo(s), dd = daysTo(s.d), key = ri.key, R = ri.R, chk = R.chk || {};
     if (isTriRace(s) && TRISEL !== key) { TRISEL = key; LS.set('mp.trisel', key); }
     hd.innerHTML = `<div class="in"><div class="tback"><button class="tpill" data-v="tri">${BACK}Triathlon</button><span class="tpill2" style="color:#64D2FF;background:rgba(100,210,255,.14)">${ri.f ? 'Format ' + esc(FMT[ri.f][0]) : 'Format à préciser'}</span></div>${isTriRace(s) ? triChips(s, true) : ''}<h1 style="margin-top:16px">${esc(s.title)}</h1><p class="tsub">${esc(fLong(s.d))} ${s.d.slice(0, 4)} · départ ${esc(hClock(ri.start, 0))}${ri.lieu ? ' · ' + esc(ri.lieu) : ''}</p></div>`;
-    const hero = `<div class="tcard" style="--g:#0A84FF;margin-top:14px"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">temps estimé</div></div><div><span class="tnum" style="font-size:34px">${hClock(ri.start, ri.est).replace(' h ', 'h')}</span><div class="tcap" style="margin-top:6px">arrivée vers</div></div></div>
-      <p style="margin:14px 0 0;font-size:15px;color:#d1d1d6;line-height:1.45">Estimation d’après tes 8 dernières semaines : natation ${p100(ri.pf.swP)} /100 m${ri.pf.n[0] ? '' : ' (par défaut)'}, vélo ${nf(ri.pf.bkV, 1)} km/h${ri.pf.n[1] ? '' : ' (par défaut)'}${ri.upB ? ' avec ' + nf(ri.upB) + ' m de D+' : ''}, course ${paceS(ri.pf.rnP)} /km${ri.pf.n[2] ? '' : ' (par défaut)'} ralentie par la fatigue.</p></div>`;
+    const man = ['tsw', 't1', 'tbk', 't2', 'trn'].some((k) => R[k] != null);
+    const hero = `<div class="tcard" style="--g:#0A84FF;margin-top:14px"><button class="tbtn" data-tri="estedit" aria-expanded="${TRIEST}"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">${man ? 'temps prévu' : 'temps estimé'} ✎</div></div><div><span class="tnum" style="font-size:34px">${hClock(ri.start, ri.est).replace(' h ', 'h')}</span><div class="tcap" style="margin-top:6px">arrivée vers</div></div></div>
+      <div class="tbar" style="margin-top:14px;height:10px">${['swim', 't1', 'bike', 't2', 'run'].map((k) => `<i style="flex-grow:${ri.tm[k]};background:${SEGC[k]}"></i>`).join('')}</div>
+      <div class="tg3" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px">${['swim', 't1', 'bike', 't2', 'run'].map((k) => `<div><div style="font-size:15px;font-variant-numeric:tabular-nums">${hm(ri.tm[k])}</div><div class="tcap">${{ swim: 'natation', t1: 'T1', bike: 'vélo', t2: 'T2', run: 'course' }[k]}</div></div>`).join('')}</div></button>
+      ${TRIEST ? `<div style="margin-top:10px">${[['tsw', 'Natation', ri.tm.swim], ['t1', 'Transition 1', ri.tm.t1], ['tbk', 'Vélo', ri.tm.bike], ['t2', 'Transition 2', ri.tm.t2], ['trn', 'Course à pied', ri.tm.run]].map((x) => `<div class="trf"><label for="tq2-${x[0]}">${x[1]} (h:mm)</label><input id="tq2-${x[0]}" data-tf="${x[0]}" type="text" inputmode="numeric" value="${hm(x[2])}"></div>`).join('')}</div><div class="bf" style="margin-top:8px"><button class="btn pri" data-tri="estedit">OK</button>${man ? '<button class="btn" data-tri="estreset">Revenir à l’estimation</button>' : ''}</div>` : ''}
+      <p style="margin:14px 0 0;font-size:15px;color:#d1d1d6;line-height:1.45">${man ? 'Temps saisis par toi : touche le cadre pour les changer. ' : 'Touche le cadre pour saisir tes temps par discipline et tes transitions. '}Estimation d’après tes 8 dernières semaines : natation ${p100(ri.pf.swP)} /100 m${ri.pf.n[0] ? '' : ' (par défaut)'}, vélo ${nf(ri.pf.bkV, 1)} km/h${ri.pf.n[1] ? '' : ' (par défaut)'}${ri.upB ? ' avec ' + nf(ri.upB) + ' m de D+' : ''}, course ${paceS(ri.pf.rnP)} /km${ri.pf.n[2] ? '' : ' (par défaut)'} ralentie par la fatigue.</p></div>`;
     const segRow = (k, dist) => `<div class="vrow">${k === 't1' || k === 't2' ? `<span style="width:40px;text-align:center;font-size:15px;color:#a1a1a6;flex:none">${k.toUpperCase()}</span>` : pic(SPC[k][2], 40)}<div style="flex:1"><div style="font-size:16px">${SEGN[k]}</div><div class="tcap">${dist}</div></div><div style="text-align:right"><div style="font-size:16px;font-variant-numeric:tabular-nums">${hm(ri.tm[k])}</div><div class="tcap">fin vers ${esc(hClock(ri.start, ri.B[k][1]))}</div></div></div>`;
     const segs = `<div class="tflat" style="padding:16px 18px 6px"><div class="tbar" style="height:12px">${['swim', 't1', 'bike', 't2', 'run'].map((k) => `<i style="flex-grow:${ri.tm[k]};background:${SEGC[k]}"></i>`).join('')}</div>
       ${segRow('swim', `${nf(ri.sw)} m`)}${segRow('t1', 'combinaison, casque, vélo')}${segRow('bike', `${nf(ri.bk, 1)} km${ri.upB ? ' · ' + nf(ri.upB) + ' m D+' : ''}`)}${segRow('t2', 'vélo au rack, chaussures')}${segRow('run', `${nf(ri.rn, 1)} km · ravitos km ${ri.aid.map((k) => nf(k, 1)).join(', ')}`)}</div>`;
@@ -3509,8 +3580,7 @@ var IV = (function(){
         <div class="trf"><label for="tq-mlh">Eau (ml/h)</label><input id="tq-mlh" data-tf="mlh" type="number" inputmode="numeric" min="100" max="1500" step="50" value="${ri.mlh}"></div>
         <div class="trf"><label for="tq-start">Heure de départ</label><input id="tq-start" data-tf="start" type="time" value="${esc(ri.start)}"></div>
         <div class="trf"><label for="tq-sw">Natation (m) · vélo (km) · course (km)</label><input id="tq-sw" data-tf="sw" type="text" inputmode="numeric" value="${ri.sw}" style="width:64px"><input data-tf="bk" type="text" inputmode="decimal" aria-label="Distance vélo en km" value="${nf(ri.bk, 1)}" style="width:56px"><input data-tf="rn" type="text" inputmode="decimal" aria-label="Distance course en km" value="${nf(ri.rn, 1)}" style="width:56px"></div>
-        <div class="trf"><label for="tq-tsw">Temps visés (h:mm) natation · vélo · course</label><input id="tq-tsw" data-tf="tsw" type="text" inputmode="numeric" value="${hm(ri.tm.swim)}" style="width:62px"><input data-tf="tbk" type="text" inputmode="numeric" aria-label="Temps vélo" value="${hm(ri.tm.bike)}" style="width:62px"><input data-tf="trn" type="text" inputmode="numeric" aria-label="Temps course" value="${hm(ri.tm.run)}" style="width:62px"></div>
-        <div class="trf" style="border-bottom:0"><label for="tq-rav">Ravitos course (km)</label><input id="tq-rav" data-tf="rav" class="wide" type="text" inputmode="decimal" value="${esc(ri.aid.map((k) => nf(k, 1)).join(' ; '))}"></div></div>
+</div>
         <div class="bf"><button class="btn" data-tri="regen">Recalculer le plan conseillé</button></div>
         <div class="tflat" style="padding:0 14px;margin-top:12px">${it.map((x) => { const i = ri.items.indexOf(x); return `<div class="tedit">${pic(TY[x.type][2], 32)}<div style="flex:1;min-width:0"><select data-tfi="${i}" aria-label="Type de prise">${optT(x.type)}</select><div class="tcap">${hm(x.m)} · ${SEGN[x.seg]}${TY[x.type][1] ? ' · ' + TY[x.type][1] + ' g' : ''}</div></div><button class="tstep" data-tri="mv:${i}:-5" aria-label="5 minutes plus tôt">−5</button><button class="tstep" data-tri="mv:${i}:5" aria-label="5 minutes plus tard">+5</button><button class="tstep del" data-tri="del:${i}" aria-label="Supprimer cette prise">✕</button></div>`; }).join('')}
         <button class="trow" data-tri="add" style="color:var(--acc)">+ Ajouter une prise</button></div>
@@ -3522,7 +3592,8 @@ var IV = (function(){
     const bar = (lab, v, goal, u, col, dec) => { const ok = goal && v >= goal, p = goal ? Math.min(100, (v / goal) * 100) : 0; return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px"><span style="font-size:16px">${lab}</span><span class="tcap" style="${ok ? 'color:#30D158' : ''}">${nf(v, dec)} / ${nf(goal, dec)} ${u}${ok ? ' ✓' : ''}</span></div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:8px"><i style="display:block;width:${p.toFixed(0)}%;height:100%;border-radius:3px;background:${ok ? '#30D158' : col}"></i></div></div>`; };
     const cnt = {}; it.forEach((x) => { cnt[x.type] = (cnt[x.type] || 0) + 1; });
     const bag = [['gel', (cnt.gel || 0) + (cnt.gelc || 0), 'gel', 'gels'], ['bidon', Math.max(1, Math.ceil((cnt.bidon || 0) / 3)), 'bidon', 'bidon'], ['barre', cnt.barre ? Math.ceil(cnt.barre / 2) : 0, 'barre', 'barre'], ['pate', cnt.pate || 0, 'pate', 'pâte de fruits'], ['sel', Math.max(1, Math.round(ri.est / 60)), 'sel', 'pastille']].filter((x) => x[1] > 0);
-    main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}<h3>Ta course, segment par segment</h3>${segs}${prof}${tiles}<h3>Avant</h3>${lst(before)}
+    const rbSec = `<div class="trh"><h3>Ravitos</h3><button class="tpill${TRIRB ? ' on' : ''}" data-tri="rbedit">${TRIRB ? 'Terminé' : '✎ Modifier'}</button></div><p class="tcap" style="margin:-4px 4px 8px">Vélo</p>${rbView(ri.rbAllB, { scope: 'trib', edit: TRIRB, start: ri.start, off: ri.B.bike[0], rows: ri.R.rbB || [], noUp: !ri.rbAllB.some((p) => p.up > 0), pic: 'bidon', from: 'début du vélo', empty: 'Aucun ravito vélo saisi : touche « Modifier » pour les ajouter (km, D+ cumulé, temps prévu).' })}<p class="tcap" style="margin:14px 4px 8px">Course à pied</p>${rbView(ri.rbAllR, { scope: 'trir', edit: TRIRB, start: ri.start, off: ri.B.run[0], rows: ri.R.rbR || ri.rbRDef, noUp: !ri.rbAllR.some((p) => p.up > 0), pic: 'goutte', from: 'début de la course à pied' })}`;
+    main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}<h3>Ta course, segment par segment</h3>${segs}${rbSec}${prof}${tiles}<h3>Avant</h3>${lst(before)}
       <h3>Transition 1</h3><div class="tflat" style="padding:4px 18px">${chkL(T1, 'a')}</div><h3>Transition 2</h3><div class="tflat" style="padding:4px 18px">${chkL(T2, 'b')}</div></div><div>
       <div class="trh"><h3>Pendant</h3><button class="tpill${TRIEDIT ? ' on' : ''}" data-tri="edit">${TRIEDIT ? 'Terminé' : '✎ Ajuster le plan'}</button></div>${during}
       <h3>Après</h3>${lst([['recup', 'Dans les 30 min', 'Boisson de récupération', 'Ou un lait chocolaté et une banane.'], ['pates', 'Dans les 2 h', 'Un vrai repas', 'Glucides et protéines. Continue à boire.']])}
@@ -3553,8 +3624,11 @@ var IV = (function(){
     if (v.startsWith('norace:')) { triSet(v.slice(7), { race: false }); go('tri'); toast('Retirée des triathlons.'); return; }
     if (v.startsWith('mkrace:')) { triSet(v.slice(7), { race: true }); go('tri/c/' + v.slice(7)); return; }
     if (v === 'edit') { TRIEDIT = !TRIEDIT; render(); return; }
+    if (v === 'rbedit') { TRIRB = !TRIRB; render(); return; }
+    if (v === 'estedit') { TRIEST = !TRIEST; render(); return; }
     if (!ri) return;
     if (v === 'regen') { triSet(key, {}); delete TRIR[key].items; saveTriR(); render(); toast('Plan conseillé recalculé.'); return; }
+    if (v === 'estreset') { triSet(key, {}); ['tsw', 't1', 'tbk', 't2', 'trn', 'items'].forEach((k) => delete TRIR[key][k]); saveTriR(); TRIEST = false; render(); return; }
     if (v === 'add') { const L = items(), last = L.reduce((x, y) => Math.max(x, y.m), ri.B.bike[0]); L.push({ m: Math.min(ri.est, last + ri.every), type: 'gel' }); triSet(key, { items: L }); render(); return; }
     let m;
     if ((m = v.match(/^mv:(\d+):(-?\d+)$/))) { const L = items(); if (L[+m[1]]) L[+m[1]].m = Math.max(0, Math.min(ri.est, L[+m[1]].m + +m[2])); triSet(key, { items: L }); render(); return; }
@@ -3574,7 +3648,7 @@ var IV = (function(){
     else if (f === 'start' && /^\d\d:\d\d$/.test(v)) { P2.start = v; reset = false; }
     else if (f === 'sw' && n > 0) P2.sw = n < 20 ? n * 1000 : n;
     else if ((f === 'bk' || f === 'rn') && n > 0) P2[f] = n;
-    else if (['tsw', 'tbk', 'trn'].includes(f) && hmv() > 0) P2[f] = hmv();
+    else if (['tsw', 'tbk', 'trn', 't1', 't2'].includes(f) && hmv() > 0) P2[f] = hmv();
     else if (f === 'rav') P2.rav = (v.match(/\d+(?:[.,]\d+)?/g) || []).map((x) => +x.replace(',', '.')).filter((x) => x > 0).sort((a, b) => a - b);
     else { render(); return; }
     triSet(key, P2);
@@ -3673,6 +3747,8 @@ var IV = (function(){
     if (ds.tr) { if (ds.tr.startsWith('mkrace')) closeSheet(); trAction(ds.tr); return; }
     if (ds.tri) { if (ds.tri.startsWith('mkrace')) closeSheet(); triAction(ds.tri); return; }
     if (ds.gpx) { GPXT = ds.gpx; const g = $('#gpxfi'); g.value = ''; g.click(); return; }
+    if (ds.rbadd) { const g = rbGet(ds.rbadd); if (g) { const last = g.rows.reduce((x, r) => Math.max(x, +r.km || 0), 0), tot = g.tot || last + 10; g.rows.push({ n: 'Ravito ' + (g.rows.length + 1), km: Math.round(((last + tot) / 2) * 10) / 10, up: null, t: null }); g.save(g.rows); render(); } return; }
+    if (ds.rbdel) { const [sc, i] = ds.rbdel.split('|'), g = rbGet(sc); if (g) { g.rows.splice(+i, 1); g.save(g.rows); render(); } return; }
     if (ds.gpxdel) { delete GPX[ds.gpxdel]; saveGpx(); render(); toast('GPX retiré.'); return; }
     if (ds.v) { closeSheet(); go(ds.v); window.scrollTo(0, 0); return; }
     if (ds.go) { sel = ds.go; closeSheet(); go('aujourdhui'); window.scrollTo(0, 0); return; }
@@ -3753,6 +3829,7 @@ var IV = (function(){
     if (t.dataset && t.dataset.ate) { const [id, i] = t.dataset.ate.split('|'); const o = ATE[id] = ATE[id] || {}; if (t.checked) o[i] = 1; else delete o[i]; if (!Object.keys(o).length) delete ATE[id]; LS.set('mp.ate', ATE); render(); return; }
     if (t.dataset && (t.dataset.rf != null || t.dataset.ri != null)) { trField(t); return; }
     if (t.dataset && (t.dataset.tf != null || t.dataset.tfi != null)) { triField(t); return; }
+    if (t.dataset && t.dataset.rb) { rbField(t); return; }
     if (t.dataset && t.dataset.tchk) { const [k, i] = t.dataset.tchk.split('|'), c = Object.assign({}, (TRIR[k] || {}).chk || {}); if (t.checked) c[i] = 1; else delete c[i]; triSet(k, { chk: c }); return; }
     if (/^tri-(gphB|gphR|mlh|every)$/.test(t.id)) { const n = numFr(t.value); if (n > 0) { TRIS[t.id.slice(4)] = Math.round(n); LS.set('mp.tris', TRIS); } render(); return; }
     if (t.id === 'trisw') { TRIM = t.checked; LS.set('mp.tri', TRIM); if (TRIM) { TRAILM = false; LS.set('mp.trail', false); if (CY) { CY = false; LS.set('mp.cy', false); } } TR = TRAILM || TRIM; LASTV = null; render(); toast(TRIM ? 'Mode Triathlon activé : nouvel onglet Triathlon.' : 'Affichage standard rétabli.'); return; }
