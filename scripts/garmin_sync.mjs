@@ -1,6 +1,7 @@
 // Synchro Garmin -> fichier chiffré lu par l'app « Mon plan ».
 // Lancé par .github/workflows/garmin-sync.yml. Aucune donnée personnelle n'est écrite dans les journaux.
 // Secrets attendus : GARMIN_API_KEY (clé API personnelle Garmin Connect) et SYNC_PASSWORD (mot de passe de chiffrement).
+// Deuxième compte : GARMIN_API_KEY2 et SYNC_PASSWORD2, lancé avec SECRET_SUFFIX=2 (fichier garmin2.enc).
 import { webcrypto as C } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,11 +13,14 @@ const PREV = process.env.PREV_FILE || 'prev/garmin.enc';
 const OUT = process.env.OUT_FILE || 'out/garmin.enc';
 const SINCE = (process.env.SYNC_SINCE || '').trim();
 const ITER = 310000;
+const SFX = (process.env.SECRET_SUFFIX || '').trim(); // '' : compte 1, '2' : compte 2
+const KN = 'GARMIN_API_KEY' + SFX, PN = 'SYNC_PASSWORD' + SFX, WHO = SFX ? `Compte ${SFX} : ` : '';
 
-const fail = (msg) => { console.error('::error::' + msg); process.exit(1); };
+const fail = (msg) => { console.error('::error::' + WHO + msg); process.exit(1); };
 const warn = [];
 if (!KEY || !PASS) {
-  console.log('::notice::Synchro Garmin en attente : ajoutez les secrets GARMIN_API_KEY et SYNC_PASSWORD dans Settings > Secrets and variables > Actions.');
+  if (SFX && !KEY && !PASS) { console.log(`${WHO}non configuré (secrets ${KN} et ${PN} absents).`); process.exit(0); }
+  console.log(`::notice::${WHO}Synchro Garmin en attente : ajoutez ${!KEY && !PASS ? `les secrets ${KN} et ${PN}` : `le secret ${!KEY ? KN : PN}`} dans Settings > Secrets and variables > Actions.`);
   process.exit(0);
 }
 
@@ -52,7 +56,7 @@ async function getToken() {
     method: 'POST', headers: { Authorization: `ApiKey ${KEY}` },
   });
   const txt = await r.text();
-  if (r.status === 401 || r.status === 403) fail(`Garmin refuse la clé (HTTP ${r.status}). Vérifiez le secret GARMIN_API_KEY : clé copiée en entier, non supprimée, non expirée.`);
+  if (r.status === 401 || r.status === 403) fail(`Garmin refuse la clé (HTTP ${r.status}). Vérifiez le secret ${KN} : clé copiée en entier, non supprimée, non expirée.`);
   if (!r.ok) fail(`Demande de jeton refusée (HTTP ${r.status}, ${r.headers.get('content-type') || 'sans type'}) : ${txt.slice(0, 160).replace(/\s+/g, ' ')}`);
   let j = null;
   try { j = JSON.parse(txt); } catch { /* jeton en texte brut */ }
@@ -134,7 +138,7 @@ async function main() {
       prev = await decryptFile(f, PASS);
       salt = ub64(f.salt);
     } catch {
-      console.log('Reprise complète.');
+      console.log(WHO + 'Reprise complète.');
     }
   }
   if (!salt) salt = C.getRandomValues(new Uint8Array(16));
@@ -225,8 +229,8 @@ async function main() {
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(await encryptObj(payload, PASS, salt)));
   // journaux publics : aucun chiffre, aucune date, aucun contenu
-  console.log('Synchro terminée.');
-  if (warn.length) console.log('::warning::Une partie des données de forme n\u2019a pas pu être lue (détail visible dans l\u2019app).');
+  console.log(WHO + 'Synchro terminée.');
+  if (warn.length) console.log('::warning::' + WHO + 'Une partie des données de forme n\u2019a pas pu être lue (détail visible dans l\u2019app).');
 }
 
 main().catch((e) => fail(e.message || String(e)));
