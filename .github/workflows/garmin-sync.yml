@@ -16,40 +16,70 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       TZ: Europe/Paris
     steps:
       - uses: actions/checkout@v4
 
-      - name: Reprendre le fichier précédent
+      - name: Reprendre les fichiers précédents
         run: |
           mkdir -p prev out
           if git ls-remote --exit-code --heads origin garmin-data > /dev/null 2>&1; then
             git fetch --depth=1 origin garmin-data
-            git show FETCH_HEAD:garmin.enc > prev/garmin.enc || rm -f prev/garmin.enc
+            for f in garmin.enc garmin2.enc; do
+              git show "FETCH_HEAD:$f" > "prev/$f" 2> /dev/null || rm -f "prev/$f"
+            done
           fi
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Récupérer les données Garmin et les chiffrer
+      # compte 1 : secrets GARMIN_API_KEY et SYNC_PASSWORD -> garmin.enc
+      - name: Compte 1 - récupérer les données Garmin et les chiffrer
+        id: g1
+        continue-on-error: true
         env:
           GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY }}
           SYNC_PASSWORD: ${{ secrets.SYNC_PASSWORD }}
           SYNC_SINCE: ${{ vars.SYNC_SINCE }}
+          PREV_FILE: prev/garmin.enc
+          OUT_FILE: out/garmin.enc
         run: node scripts/garmin_sync.mjs
 
-      - name: Publier le fichier chiffré (branche garmin-data)
-        if: ${{ hashFiles('out/garmin.enc') != '' }}
+      # compte 2 : secrets GARMIN_API_KEY2 et SYNC_PASSWORD2 -> garmin2.enc
+      - name: Compte 2 - récupérer les données Garmin et les chiffrer
+        id: g2
+        continue-on-error: true
+        env:
+          GARMIN_API_KEY: ${{ secrets.GARMIN_API_KEY2 }}
+          SYNC_PASSWORD: ${{ secrets.SYNC_PASSWORD2 }}
+          SYNC_SINCE: ${{ vars.SYNC_SINCE2 || vars.SYNC_SINCE }}
+          SECRET_SUFFIX: '2'
+          PREV_FILE: prev/garmin2.enc
+          OUT_FILE: out/garmin2.enc
+        run: node scripts/garmin_sync.mjs
+
+      - name: Publier les fichiers chiffrés (branche garmin-data)
         env:
           TOKEN: ${{ github.token }}
         run: |
+          # un compte en échec garde son fichier précédent
+          for f in garmin.enc garmin2.enc; do
+            if [ ! -f "out/$f" ] && [ -f "prev/$f" ]; then cp "prev/$f" "out/$f"; fi
+          done
           cd out
+          if ! ls *.enc > /dev/null 2>&1; then echo "Rien à publier."; exit 0; fi
           git init -q -b garmin-data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add garmin.enc
+          git add *.enc
           git commit -q -m "Données Garmin chiffrées"
           git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" garmin-data
+
+      - name: Signaler un compte en échec
+        if: ${{ steps.g1.outcome == 'failure' || steps.g2.outcome == 'failure' }}
+        run: |
+          echo "::error::Synchro en échec pour : ${{ steps.g1.outcome == 'failure' && 'compte 1 ' || '' }}${{ steps.g2.outcome == 'failure' && 'compte 2' || '' }} (détail dans l'étape du compte)."
+          exit 1
