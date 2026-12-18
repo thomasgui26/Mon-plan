@@ -188,5 +188,17 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    « Vélo » (km), « Course » (km), « D+ vélo », « Départ », « Lieu », « Ravitos » (km de la course).
    La synchro Garmin récupère aussi le tracé des sorties vélo en extérieur et de la natation en eau libre.
 
+12. Widget iPhone (Scriptable, gratuit)
+   Un widget en verre clair : la ou les séances du jour et le volume de course de la semaine (heures et km),
+   avec les 7 jours en barres et les prochaines séances (grand format). Tailles : petit, moyen, grand, et
+   écran verrouillé (rectangulaire, en ligne, rond). Clair ou sombre selon l'iPhone.
+   a. Installez Scriptable (App Store) et ouvrez-le une fois.
+   b. App > Fichier > Widget iPhone > « Exporter le widget », puis « Enregistrer dans Fichiers » >
+      iCloud Drive > Scriptable. Ou « Copier le script », puis dans Scriptable : +, collez, nommez « Mon plan ».
+   c. Écran d'accueil : appui long > Modifier > Ajouter un widget > Scriptable. Appui long sur le widget >
+      Modifier le widget > Script : « Mon plan ».
+   Le plan est figé dans le script au moment de l'export : réexportez après chaque modification de l'Excel
+   ou inversion de séances. Le volume affiché est celui prévu au plan (course uniquement).
+
 Confidentialité : ce dépôt ne contient que le code de l'app. Votre plan reste sur le téléphone,
 vos données Garmin sont chiffrées (branche garmin-data) et les journaux GitHub ne contiennent aucune donnée.

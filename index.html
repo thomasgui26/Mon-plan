@@ -1748,6 +1748,7 @@ var IV = (function(){
       <section class="pan"><h3>Intervals.icu</h3>${ivPanel()}</section>
       <section class="pan"><h3>Strava</h3>${svPanel()}</section>
       <section class="pan"><h3>Santé</h3>${formPanel()}</section>
+      <section class="pan"><h3>Widget iPhone</h3>${wPanel()}</section>
       ${st}${rep}
       <section class="pan"><h3>Format attendu</h3><p>Une ligne par séance, avec une ligne d'en-têtes. Seule la date est indispensable, l'ordre et les noms exacts des colonnes sont libres.</p>
         <dl class="cl"><dt>Date</dt><dd>03/12/2026 ou date Excel</dd><dt>Séance</dt><dd>VMA 8 × 400 m</dd><dt>Type</dt><dd>Endurance, Fractionné, Seuil, Sortie longue, Renfo, Vélo, Repos…</dd><dt>Durée</dt><dd>55, 1h30 ou 1:30</dd><dt>Distance</dt><dd>10 (km)</dd><dt>Intensité</dt><dd>Allure, zone, % VMA</dd><dt>Détails, Notes</dt><dd>Texte libre, retours à la ligne conservés</dd><dt>Semaine, Phase</dt><dd>Pour regrouper le plan</dd></dl>
@@ -1861,6 +1862,40 @@ var IV = (function(){
       GPX['a:' + a.id] = thin(T, 420); saveGpx(); render();
     } catch (e) { /* pas de tracé : la page reste sur les chiffres de l'activité */ }
   }
+  // ---------- widget iPhone (Scriptable) : script avec le plan intégré, à partir du lundi de la semaine en cours ----------
+  function wScript() {
+    const from = P.monday(TODAY), num = (v, k) => (typeof v === 'number' && isFinite(v) ? Math.round(v * k) / k : null);
+    const s = S.filter((x) => x.d >= from).map((x) => [x.d, String(x.title || 'Séance').replace(/\s+/g, ' ').slice(0, 70), x.cat, sportS(x), num(x.dur, 1), num(x.dist, 100), String(x.int || '').replace(/\s+/g, ' ').slice(0, 70) || null]);
+    const data = { v: 1, at: new Date().toISOString(), plan: plan.src === 'demo' ? 'Plan d\u2019exemple' : plan.name, url: location.origin + location.pathname, s };
+    return document.getElementById('wtpl').textContent.trim().replace('/*DATA*/null', () => JSON.stringify(data)) + '\n';
+  }
+  async function wCopy(code) {
+    code = code || wScript();
+    try { await navigator.clipboard.writeText(code); }
+    catch (e) {
+      const ta = document.createElement('textarea'); ta.value = code; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, code.length);
+      const ok = document.execCommand('copy'); ta.remove();
+      if (!ok) { toast('Copie impossible sur cet appareil.', 1); return; }
+    }
+    toast('Script copié : dans Scriptable, touchez +, collez, puis nommez-le « Mon plan ».');
+  }
+  async function wShare() {
+    const code = wScript(), f = new File([code], 'Mon plan.js', { type: 'text/plain' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    wCopy(code); // partage de fichier refusé par l'appareil : le script est copié à la place
+  }
+  function wPanel() {
+    const n = S.filter((x) => x.d >= P.monday(TODAY) && x.cat !== 'rest').length;
+    return `<p>Un widget en verre clair pour l'écran d'accueil ou l'écran verrouillé : la ou les séances du jour et le volume de course de la semaine, en heures et en km.</p>
+      <div class="bf"><button class="btn red" id="wshare">Exporter le widget</button><button class="btn" id="wcopy">Copier le script</button></div>
+      <p class="small">${n ? plural(n, 'séance') + ' intégrée' + (n > 1 ? 's' : '') + ', de cette semaine à la fin du plan' : 'Aucune séance à venir dans ce plan'}. Le plan est figé dans le script : réexportez après chaque modification de votre Excel ou inversion de séances.</p>
+      <ol class="steps small"><li>Installez Scriptable (App Store, gratuit) et ouvrez-le une fois.</li><li>« Exporter le widget », puis « Enregistrer dans Fichiers » &gt; iCloud Drive &gt; Scriptable. Ou « Copier le script », puis dans Scriptable : +, collez, et nommez le script « Mon plan ».</li><li>Écran d'accueil : appui long &gt; Modifier &gt; Ajouter un widget &gt; Scriptable, en petit, moyen ou grand. Appui long sur le widget &gt; Modifier le widget &gt; Script : « Mon plan ».</li><li>Écran verrouillé : même chose avec un widget Scriptable rectangulaire, en ligne ou rond.</li></ol>
+      <p class="small">Toucher le widget ouvre Mon plan dans Safari.</p>`;
+  }
+
   function svPanel() {
     const fmt = (t) => { try { return DF({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); } catch (e) { return ''; } };
     if (SVK && SVK.rt) {
@@ -3971,6 +4006,8 @@ var IV = (function(){
     if (t.id === 'ivsend') { t.disabled = true; t.textContent = 'Envoi…'; ivSend().finally(() => { if (t.isConnected) { t.disabled = false; } }); return; }
     if (t.id === 'ivpull') { ivPull(true); return; }
     if (t.id === 'svpull') { svPull(true, true); return; }
+    if (t.id === 'wshare') { wShare(); return; }
+    if (t.id === 'wcopy') { wCopy(); return; }
     if (t.id === 'svforget') {
       if (t.dataset.armed) {
         const tk = SVK && SVK.at;
@@ -4116,6 +4153,252 @@ var IV = (function(){
   setTimeout(() => { loadX().catch(() => {}); }, 2000);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+</script>
+<script type="text/plain" id="wtpl">
+// Mon plan : widget Scriptable, généré par l'app Mon plan.
+// Plan intégré au moment de l'export : réexportez depuis l'app (Fichier > Widget iPhone) après chaque modification du plan.
+// Tailles : petit, moyen, grand, et écran verrouillé (rectangulaire, en ligne, rond).
+const DATA = /*DATA*/null;
+
+const pad = (n) => String(n).padStart(2, '0');
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addD = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+const monday = (s) => addD(s, -((parse(s).getDay() + 6) % 7));
+const NOW = new Date(), TODAY = ymd(NOW), MON = monday(TODAY);
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const INI = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const fDur = (m) => { m = Math.round(m || 0); if (!m) return ''; const h = Math.floor(m / 60), r = m % 60; return h ? `${h} h${r ? ' ' + pad(r) : ''}` : `${r} min`; };
+const fKm = (k) => (k >= 100 ? String(Math.round(k)) : String(Math.round(k * 10) / 10).replace('.', ',')) + ' km';
+
+// ---------- couleurs : verre clair le jour, verre fumé en mode sombre ----------
+const C = (l, d, la = 1, da = la) => Color.dynamic(new Color(l, la), new Color(d, da));
+const INK = C('#1c1c1e', '#ffffff');
+const MUTE = C('#6c6c72', '#b4b4ba');
+const RED = C('#ff3b30', '#ff453a');
+const GLASS = C('#ffffff', '#ffffff', 0.62, 0.12);
+const EDGE = C('#ffffff', '#ffffff', 0.95, 0.22);
+const TRACK = C('#1c1c1e', '#ffffff', 0.08, 0.14);
+const CATC = { easy: ['#0a84ff', '#409cff'], qual: ['#ff9500', '#ff9f0a'], long: ['#af52de', '#bf5af2'], race: ['#d6a40a', '#ffd60a'], str: ['#28a745', '#30d158'], cross: ['#ff2d55', '#ff375f'], oth: ['#8e8e93', '#98989d'], rest: ['#8e8e93', '#636366'] };
+const SPORT = { bike: 'Vélo', swim: 'Natation', str: 'Renfo', brick: 'Enchaînement', tri: 'Triathlon' };
+const catCol = (c) => { const x = CATC[c] || CATC.oth; return C(x[0], x[1]); };
+
+const FONTS = { r: 'regularRoundedSystemFont', m: 'mediumRoundedSystemFont', s: 'semiboldRoundedSystemFont', b: 'boldRoundedSystemFont', h: 'heavyRoundedSystemFont' };
+const F = (size, w = 'r') => Font[FONTS[w]](size);
+function txt(parent, s, size, w = 'r', color = INK, lines = 1) {
+  const t = parent.addText(String(s));
+  t.font = F(size, w); t.textColor = color; t.lineLimit = lines; t.minimumScaleFactor = 0.75;
+  return t;
+}
+function glass(parent, p = 10, r = 18) {
+  const g = parent.addStack();
+  g.layoutVertically(); g.backgroundColor = GLASS; g.cornerRadius = r; g.borderColor = EDGE; g.borderWidth = 1;
+  g.setPadding(p, p + 2, p, p + 2);
+  return g;
+}
+
+// ---------- données du jour et de la semaine ----------
+const S = ((DATA && DATA.s) || []).map((x) => ({ d: x[0], t: x[1], c: x[2], sp: x[3], m: x[4], k: x[5], i: x[6] }));
+const work = (d) => S.filter((s) => s.d === d && s.c !== 'rest');
+const today = work(TODAY);
+const restToday = !today.length && S.some((s) => s.d === TODAY && s.c === 'rest');
+const week = [...Array(7)].map((_, i) => { const d = addD(MON, i), r = S.filter((s) => s.d === d && s.sp === 'run'); return { d, km: r.reduce((a, s) => a + (s.k || 0), 0), min: r.reduce((a, s) => a + (s.m || 0), 0), n: r.length }; });
+const wKm = week.reduce((a, x) => a + x.km, 0), wMin = week.reduce((a, x) => a + x.min, 0), wN = week.reduce((a, x) => a + x.n, 0);
+const last = S.length ? S[S.length - 1].d : null, ended = !!last && TODAY > last;
+const nextDay = (() => { for (let i = 1; i <= 14; i++) { const d = addD(TODAY, i), w = work(d); if (w.length) return { d, w, i }; } return null; })();
+const meta = (s) => [fDur(s.m), s.k ? fKm(s.k) : '', s.sp !== 'run' ? SPORT[s.sp] : ''].filter(Boolean).join(' · ');
+const weekLine = () => (wN ? [fDur(wMin), wKm ? fKm(wKm) : ''].filter(Boolean).join(' · ') : 'pas de course');
+const emptyMsg = () => (!S.length ? 'Plan vide : réexportez depuis Mon plan' : ended ? 'Plan terminé : réexportez le nouveau' : restToday ? 'Journée de repos' : 'Pas de séance aujourd\u2019hui');
+const whenTxt = (n) => (n.i === 1 ? 'Demain' : cap(JOURS[parse(n.d).getDay()]) + ' ' + parse(n.d).getDate());
+
+// ---------- briques ----------
+function dateBlock(parent, big) {
+  const b = parent.addStack(); b.layoutVertically();
+  txt(b, MOIS[NOW.getMonth()].toUpperCase(), big ? 11 : 10, 'b', RED);
+  txt(b, NOW.getDate(), big ? 40 : 34, 's', RED);
+  txt(b, cap(JOURS[NOW.getDay()]), big ? 13 : 12, 'm', INK);
+  return b;
+}
+function sessRow(parent, s, opt = {}) {
+  const r = parent.addStack(); r.layoutHorizontally(); r.centerAlignContent();
+  const bar = r.addStack(); bar.size = new Size(4, opt.h || 28); bar.cornerRadius = 2; bar.backgroundColor = catCol(s.c);
+  r.addSpacer(8);
+  const col = r.addStack(); col.layoutVertically(); col.spacing = 1;
+  txt(col, s.t, opt.size || 14, 's', INK, opt.lines || 1);
+  const m = meta(s);
+  if (m) txt(col, m, (opt.size || 14) - 2, 'm', MUTE);
+  if (opt.int && s.i) txt(col, s.i, (opt.size || 14) - 3, 'r', MUTE);
+  r.addSpacer();
+  return r;
+}
+function metric(parent, val, unit, size) {
+  const m = parent.addStack(); m.layoutHorizontally(); m.bottomAlignContent();
+  txt(m, val, size, 's', INK);
+  if (unit) { m.addSpacer(2); txt(m, unit, Math.round(size * 0.55), 'm', MUTE); }
+  return m;
+}
+function weekMetrics(parent, size) {
+  const h = Math.floor(wMin / 60), mn = Math.round(wMin % 60);
+  const row = parent.addStack(); row.layoutHorizontally(); row.bottomAlignContent();
+  if (!wN) { txt(row, 'Pas de course', size * 0.7, 's', MUTE); return row; }
+  if (wMin) { metric(row, h ? `${h}h${mn ? pad(mn) : ''}` : String(mn), h ? '' : 'min', size); row.addSpacer(12); }
+  if (wKm) metric(row, String(Math.round(wKm * 10) / 10).replace('.', ','), 'km', size);
+  return row;
+}
+// barres des 7 jours : volume de course prévu, aujourd'hui en rouge
+function weekStrip(parent, H) {
+  const by = wKm ? 'km' : 'min', mx = Math.max(...week.map((x) => x[by]), 1);
+  const row = parent.addStack(); row.layoutHorizontally(); row.bottomAlignContent();
+  week.forEach((x, i) => {
+    const col = row.addStack(); col.layoutVertically(); col.centerAlignContent();
+    const isT = x.d === TODAY, past = x.d < TODAY;
+    const box = col.addStack(); box.layoutVertically(); box.size = new Size(14, H);
+    box.addSpacer();
+    const hh = x[by] ? Math.max(5, Math.round((x[by] / mx) * H)) : 3;
+    const bar = box.addStack(); bar.size = new Size(14, hh); bar.cornerRadius = hh > 8 ? 4 : 1.5;
+    bar.backgroundColor = !x[by] ? TRACK : isT ? RED : past ? C('#1c1c1e', '#ffffff', 0.28, 0.35) : C('#0a84ff', '#409cff', 0.85);
+    col.addSpacer(4);
+    const lb = col.addStack(); lb.size = new Size(14, 13); lb.centerAlignContent();
+    txt(lb, INI[i], 10, isT ? 'h' : 'm', isT ? RED : MUTE);
+    if (i < 6) row.addSpacer(6);
+  });
+  return row;
+}
+
+// ---------- tailles ----------
+function small(w) {
+  w.setPadding(14, 14, 12, 14);
+  const top = w.addStack(); top.layoutHorizontally(); top.bottomAlignContent();
+  txt(top, NOW.getDate(), 28, 's', RED);
+  top.addSpacer(6);
+  const tc = top.addStack(); tc.layoutVertically();
+  txt(tc, MOIS[NOW.getMonth()].toUpperCase(), 9, 'b', RED);
+  txt(tc, cap(JOURS[NOW.getDay()]), 11, 'm', INK);
+  w.addSpacer(6);
+  if (today.length) {
+    const s = today[0];
+    const b = w.addStack(); b.layoutHorizontally();
+    const bar = b.addStack(); bar.size = new Size(4, 34); bar.cornerRadius = 2; bar.backgroundColor = catCol(s.c);
+    b.addSpacer(7);
+    const c = b.addStack(); c.layoutVertically();
+    txt(c, s.t, 13, 's', INK, 2);
+    const m = meta(s); if (m) txt(c, m, 11, 'm', MUTE);
+    if (today.length > 1) txt(c, `+ ${today.length - 1} autre${today.length > 2 ? 's' : ''}`, 10, 'm', MUTE);
+  } else txt(w, emptyMsg(), 13, 's', MUTE, 2);
+  w.addSpacer();
+  const g = glass(w, 6, 12);
+  txt(g, 'SEMAINE · COURSE', 8, 'b', MUTE);
+  txt(g, weekLine(), 12, 's', INK);
+}
+function medium(w) {
+  w.setPadding(14, 14, 14, 14);
+  const row = w.addStack(); row.layoutHorizontally();
+  const left = row.addStack(); left.layoutVertically(); left.size = new Size(104, 0);
+  dateBlock(left, false);
+  left.addSpacer(8);
+  txt(left, 'SEMAINE · COURSE', 8, 'b', MUTE);
+  left.addSpacer(2);
+  if (!wN) txt(left, 'Pas de course', 13, 's', MUTE);
+  else {
+    if (wMin) txt(left, fDur(wMin), 16, 's', INK);
+    if (wKm) txt(left, fKm(wKm), 16, 's', INK);
+  }
+  row.addSpacer(10);
+  const g = glass(row, 10, 18);
+  txt(g, 'AUJOURD\u2019HUI', 9, 'b', RED);
+  g.addSpacer(6);
+  if (!today.length) {
+    txt(g, emptyMsg(), 14, 's', MUTE, 2);
+    if (nextDay) { g.addSpacer(6); txt(g, whenTxt(nextDay) + ' : ' + nextDay.w[0].t, 11, 'm', MUTE, 2); }
+  } else today.slice(0, 3).forEach((s, i) => { if (i) g.addSpacer(6); sessRow(g, s, { size: today.length > 2 ? 12 : 14, h: today.length > 2 ? 24 : 30 }); });
+  g.addSpacer();
+}
+function large(w) {
+  w.setPadding(16, 16, 16, 16);
+  const hd = w.addStack(); hd.layoutHorizontally(); hd.bottomAlignContent();
+  txt(hd, NOW.getDate(), 38, 's', RED);
+  hd.addSpacer(8);
+  const hc = hd.addStack(); hc.layoutVertically();
+  txt(hc, MOIS[NOW.getMonth()].toUpperCase(), 10, 'b', RED);
+  txt(hc, cap(JOURS[NOW.getDay()]), 15, 's', INK);
+  hd.addSpacer();
+  const pl = hd.addStack(); pl.layoutVertically();
+  txt(pl, 'Mon plan', 11, 'b', MUTE);
+  w.addSpacer(10);
+  const g = glass(w, 12, 20);
+  txt(g, 'AUJOURD\u2019HUI', 9, 'b', RED);
+  g.addSpacer(8);
+  if (!today.length) txt(g, emptyMsg(), 15, 's', MUTE, 2);
+  else today.slice(0, 3).forEach((s, i) => { if (i) g.addSpacer(8); sessRow(g, s, { size: 15, h: today.length < 3 && s.i ? 44 : 32, int: today.length < 3 }); });
+  w.addSpacer(10);
+  const wk = glass(w, 12, 20);
+  const wh = wk.addStack(); wh.layoutHorizontally(); wh.centerAlignContent();
+  const wl = wh.addStack(); wl.layoutVertically();
+  txt(wl, 'SEMAINE · COURSE', 9, 'b', MUTE);
+  wl.addSpacer(2);
+  weekMetrics(wl, 24);
+  wh.addSpacer();
+  const ws = wh.addStack(); ws.layoutVertically();
+  weekStrip(ws, 40);
+  // à venir : les prochaines séances, autant que la place le permet
+  const room = today.length >= 3 ? 0 : today.length === 2 ? 1 : today.length === 1 ? 2 : 3;
+  const next = [];
+  for (let i = 1; i <= 14 && next.length < room; i++) { const d = addD(TODAY, i); work(d).forEach((s) => { if (next.length < room) next.push(s); }); }
+  if (next.length) {
+    w.addSpacer(10);
+    const n = w.addStack(); n.layoutVertically(); n.setPadding(0, 6, 0, 6); n.spacing = 5;
+    txt(n, '\u00c0 VENIR', 9, 'b', MUTE);
+    next.forEach((s) => {
+      const r = n.addStack(); r.layoutHorizontally(); r.centerAlignContent();
+      const dot = r.addStack(); dot.size = new Size(7, 7); dot.cornerRadius = 3.5; dot.backgroundColor = catCol(s.c);
+      r.addSpacer(7);
+      const dd = parse(s.d), wd = s.d === addD(TODAY, 1) ? 'Demain' : cap(JOURS[dd.getDay()]).slice(0, 3) + '. ' + dd.getDate();
+      const lb = r.addStack(); lb.size = new Size(54, 0); txt(lb, wd, 11, 's', MUTE);
+      txt(r, s.t, 12, 'm', INK);
+      r.addSpacer(6);
+      const m = [fDur(s.m), s.k ? fKm(s.k) : ''].filter(Boolean).join(' · ');
+      if (m) txt(r, m, 11, 'm', MUTE);
+    });
+  }
+  w.addSpacer();
+}
+function lockRect(w) {
+  w.setPadding(0, 0, 0, 0);
+  const s = today[0];
+  txt(w, s ? s.t : emptyMsg(), 14, 'b', Color.white());
+  if (s && meta(s)) txt(w, meta(s), 12, 'm', Color.white());
+  txt(w, 'Sem. ' + weekLine(), 12, 'r', Color.white());
+}
+function lockInline(w) { const s = today[0]; txt(w, s ? `${s.t}${s.m ? ' · ' + fDur(s.m) : ''}` : 'Sem. ' + weekLine(), 12, 'm', Color.white()); }
+function lockCircle(w) {
+  w.setPadding(0, 0, 0, 0);
+  const c = w.addStack(); c.layoutVertically(); c.centerAlignContent();
+  txt(c, wKm ? String(Math.round(wKm)) : fDur(wMin) || '0', 18, 'b', Color.white()).centerAlignText();
+  txt(c, wKm ? 'km' : 'sem.', 10, 'm', Color.white()).centerAlignText();
+}
+
+const fam = config.widgetFamily || 'large';
+const w = new ListWidget();
+const bg = new LinearGradient();
+bg.colors = [C('#f4f6fa', '#30333a'), C('#dfe5ee', '#17191d')];
+bg.locations = [0, 1];
+bg.startPoint = new Point(0, 0); bg.endPoint = new Point(1, 1);
+if (!/^accessory/.test(fam)) w.backgroundGradient = bg;
+if (DATA && DATA.url) w.url = DATA.url;
+const mid = parse(addD(TODAY, 1)); mid.setMinutes(1);
+w.refreshAfterDate = new Date(Math.min(mid.getTime(), Date.now() + 60 * 60e3));
+if (fam === 'small') small(w);
+else if (fam === 'medium') medium(w);
+else if (fam === 'accessoryRectangular') lockRect(w);
+else if (fam === 'accessoryInline') lockInline(w);
+else if (fam === 'accessoryCircular') lockCircle(w);
+else large(w);
+
+if (config.runsInWidget || config.runsInAccessoryWidget) Script.setWidget(w);
+else await w.presentLarge();
+Script.complete();
 </script>
 </body>
 </html>
