@@ -1221,23 +1221,34 @@ var IV = (function(){
     gMatch();
   }
   // deux comptes possibles : garmin.enc (SYNC_PASSWORD) et garmin2.enc (SYNC_PASSWORD2) ; le mot de passe choisit le fichier
+  // variantes tolérées : espaces autour, majuscule ajoutée par l'iPhone sur la 1re lettre, apostrophe droite ou typographique
+  function pwVariants(pw) {
+    const o = new Set(), add = (x) => { if (x) o.add(x); };
+    for (const p of [pw, pw.trim()]) for (const c of [p, p.charAt(0).toLowerCase() + p.slice(1), p.charAt(0).toUpperCase() + p.slice(1)]) for (const q of [c, c.replace(/'/g, '\u2019'), c.replace(/\u2019/g, "'")]) add(q);
+    return [...o].slice(0, 8);
+  }
   async function gConnect(pass) {
     const u0 = gUrl(), urls = [u0];
     if (/\/garmin\.enc$/.test(u0)) urls.push(u0.replace(/garmin\.enc$/, 'garmin2.enc'));
-    let err = null, seen = false;
+    const seen = [], miss = [];
+    let err = null;
     for (const u of urls) {
       let file;
-      try { file = await gFetch(u); } catch (e) { if (!err) err = e; continue; }
-      seen = true;
-      const key = await gDerive(pass, file.salt, file.iter);
-      let data;
-      try { data = await gOpen(file, key); } catch (e) { continue; }
-      GK = { salt: file.salt, iter: file.iter, key: u8b64(await crypto.subtle.exportKey('raw', key)), url: u, acc: u === u0 ? 1 : 2 };
-      LS.set('mp.gkey', GK);
-      gStore(data);
-      return;
+      try { file = await gFetch(u); } catch (e) { if (!err) err = e; miss.push(u === u0 ? 1 : 2); continue; }
+      seen.push(u === u0 ? 1 : 2);
+      for (const pw of pwVariants(pass)) {
+        const key = await gDerive(pw, file.salt, file.iter);
+        let data;
+        try { data = await gOpen(file, key); } catch (e) { continue; }
+        GK = { salt: file.salt, iter: file.iter, key: u8b64(await crypto.subtle.exportKey('raw', key)), url: u, acc: u === u0 ? 1 : 2 };
+        LS.set('mp.gkey', GK);
+        gStore(data);
+        return;
+      }
     }
-    throw seen ? new Error('Mot de passe incorrect.') : err;
+    if (!seen.length) throw err;
+    if (seen.length === 2) throw new Error('Mot de passe incorrect pour le compte 1 comme pour le compte 2.');
+    throw new Error(`Mot de passe incorrect pour le compte ${seen[0]}.${miss.length ? ` Fichier du compte ${miss[0]} introuvable : lance la synchro GitHub.` : ''}`);
   }
   async function gSync(manual) {
     if (!GK || GK.stale || gBusy) return;
