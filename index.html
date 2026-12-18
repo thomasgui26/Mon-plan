@@ -1268,16 +1268,15 @@ var IV = (function(){
   const FITS = { run: ['easy', 'qual', 'long', 'race'], walk: ['easy', 'qual', 'long', 'race', 'cross'], bike: ['cross'], swim: ['cross'], str: ['str'], oth: ['oth', 'cross', 'str'] };
   let DAYS = {};
   const tsOf = (s) => { const t = new Date(String(s || '').replace(' ', 'T')).getTime(); return isNaN(t) ? 0 : t; };
-  // activités des deux sources : synchro Garmin (GitHub) et, si l'interrupteur est activé, Intervals.icu ; sans doublon
+  // activités de toutes les sources : synchro Garmin (GitHub) puis, si leur interrupteur est activé, Intervals.icu et Strava ; sans doublon
   function allActs() {
     const g = (G && G.acts) || [];
-    const iv = (IVK && IVK.pull && IVD && IVD.acts) || [];
-    if (!iv.length) return g;
-    if (!g.length) return iv;
+    const ex = [].concat((IVK && IVK.pull && IVD && IVD.acts) || [], (SVK && SVK.rt && SVK.pull && SVD && SVD.acts) || []);
+    if (!ex.length) return g;
     const out = g.slice();
-    iv.forEach((a) => {
+    ex.forEach((a) => {
       const ta = tsOf(a.s), ga = GT(String(a.t || ''));
-      const dup = g.some((b) => (a.gid && String(b.id) === String(a.gid)) || (Math.abs(tsOf(b.s) - ta) <= 5 * 60e3 && GT(String(b.t || '')) === ga));
+      const dup = out.some((b) => (a.gid && String(b.id) === String(a.gid)) || (Math.abs(tsOf(b.s) - ta) <= 5 * 60e3 && GT(String(b.t || '')) === ga));
       if (!dup) out.push(a);
     });
     return out;
@@ -1410,6 +1409,8 @@ var IV = (function(){
   const IVB = LS.get('mp.ivbase') || 'https://intervals.icu/api/v1';
   let IVK = LS.get('mp.ivk'), ivBusy = false, ivPullBusy = false;
   let IVD = LS.get('mp.ivdata');
+  let SVK = LS.get('mp.svk'), SVD = LS.get('mp.svdata'), SVCODE = null, svBusy = false; // Strava
+  const srcName = (a) => (a.src === 'iv' ? 'Intervals.icu' : a.src === 'sv' ? 'Strava' : 'Garmin');
   const ivNum = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v * 10) / 10 : undefined);
   function ivMap(a) {
     const o = { id: 'iv' + a.id, src: 'iv', gid: a.external_id != null ? String(a.external_id) : undefined, n: a.name || '',
@@ -1527,7 +1528,7 @@ var IV = (function(){
     const f = realFigs(a), dm = s.dur != null && a.dur ? Math.round(a.dur / 60 - s.dur) : null;
     const hh = /\d\d:\d\d/.test(String(a.s).slice(11, 16)) ? String(a.s).slice(11, 16).replace(':', ' h ') : '';
     const te = a.te ? `Effet d\u2019entraînement aérobie ${String(a.te).replace('.', ',')}${a.teL && TEL[a.teL] ? ', ' + TEL[a.teL] : ''}.` : '';
-    return `<div class="real"><div class="rh"><b>Réalisé${a.src === 'iv' ? ' (Intervals.icu)' : ' (Garmin)'}</b><span>${esc(a.n || 'Activité')}${hh ? ', ' + esc(hh) : ''}</span></div>
+    return `<div class="real"><div class="rh"><b>Réalisé (${srcName(a)})</b><span>${esc(a.n || 'Activité')}${hh ? ', ' + esc(hh) : ''}</span></div>
       <div class="rf">${f.map((x) => `<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')}</div>
       ${dm != null && Math.abs(dm) >= 5 ? `<p>${dm > 0 ? 'Plus long' : 'Plus court'} que prévu de ${fDur(Math.abs(dm))}.</p>` : ''}${te ? `<p>${te}</p>` : ''}${realMore(a)}</div>`;
   }
@@ -1588,7 +1589,7 @@ var IV = (function(){
       ${s.notes ? `<div class="note"><b>Note</b>${esc(s.notes)}</div>` : ''}
       ${s.x && s.x.length ? `<dl class="xtra">${s.x.map((p) => `<dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd>`).join('')}</dl>` : ''}
       ${s.cat !== 'rest' && ask === s.id ? `<div class="ask"><p><b>Faite aujourd'hui ?</b> Inverser cette séance du ${esc(fLongL(s.d))} avec ${(byD[TODAY] || []).length ? 'celle d’aujourd’hui' : 'aujourd’hui (repos)'} ?</p><div class="bf"><button class="btn red" data-askswap="${esc(s.id)}">${SWI}Inverser</button><button class="btn" data-askdone="${esc(s.id)}">Juste cocher</button><button class="btn" data-askno="1">Annuler</button></div></div>`
-      : s.cat !== 'rest' ? `<div class="bf">${ga ? `<span class="gok">${CHECK}Faite, enregistrée par ${ga.src === 'iv' ? 'Intervals.icu' : 'Garmin'}</span>` : `<button class="btn ${isD ? 'done' : 'pri'}" data-done="${esc(s.id)}" aria-pressed="${isD}">${isD ? CHECK + 'Séance faite' : 'Marquer comme faite'}</button>`}${s.phase ? `<span class="ph1">Phase ${esc(s.phase)}</span>` : ''}</div>` : ''}${trB ? `<div class="bf">${trB}</div>` : ''}
+      : s.cat !== 'rest' ? `<div class="bf">${ga ? `<span class="gok">${CHECK}Faite, enregistrée par ${srcName(ga)}</span>` : `<button class="btn ${isD ? 'done' : 'pri'}" data-done="${esc(s.id)}" aria-pressed="${isD}">${isD ? CHECK + 'Séance faite' : 'Marquer comme faite'}</button>`}${s.phase ? `<span class="ph1">Phase ${esc(s.phase)}</span>` : ''}</div>` : ''}${trB ? `<div class="bf">${trB}</div>` : ''}
     </article>`;
   }
   function restBib(d) {
@@ -1745,6 +1746,7 @@ var IV = (function(){
         <p class="small">Excel (.xlsx, .xls), Numbers, OpenDocument ou CSV. Le fichier est lu sur cet appareil et n'est envoyé nulle part. Les séances cochées restent cochées quand vous réimportez une version modifiée.</p></section>
       <section class="pan"><h3>Garmin : mes activités</h3>${gPanel()}</section>
       <section class="pan"><h3>Intervals.icu</h3>${ivPanel()}</section>
+      <section class="pan"><h3>Strava</h3>${svPanel()}</section>
       <section class="pan"><h3>Santé</h3>${formPanel()}</section>
       ${st}${rep}
       <section class="pan"><h3>Format attendu</h3><p>Une ligne par séance, avec une ligne d'en-têtes. Seule la date est indispensable, l'ordre et les noms exacts des colonnes sont libres.</p>
@@ -1752,6 +1754,130 @@ var IV = (function(){
         <p class="small">Aussi reconnus : une grille avec une ligne par semaine et une colonne par jour (Lundi … Dimanche), des colonnes Semaine + Jour sans dates, et un tableau de musculation (Exercice, Séries, Répétitions, Charge). Les autres colonnes s'affichent dans le détail.</p></section>
       <section class="pan"><h3>Installer sur l'iPhone</h3><ol class="steps"><li>Ouvrez l'adresse de l'application dans Safari.</li><li>Touchez le bouton Partager, puis « Sur l'écran d'accueil » et « Ajouter ».</li><li>Lancez Mon plan depuis son icône, puis importez votre Excel ici (Fichiers, iCloud Drive, OneDrive…).</li></ol><p class="small">L'app installée garde ses propres données : faites l'import depuis l'icône, pas depuis Safari.</p></section>
     </div></div>`;
+  }
+
+  // ---------- Strava : activités lues depuis ce téléphone (identifiants et jetons restent sur cet appareil) ----------
+  const SVA = 'https://www.strava.com';
+  const svRedirect = () => location.origin + location.pathname;
+  const svMap = (a) => {
+    const t = String(a.sport_type || a.type || '').replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase(), run = /run/.test(t);
+    const o = { id: 'sv' + a.id, src: 'sv', n: a.name || '', t, s: String(a.start_date_local || '').replace('T', ' ').slice(0, 19),
+      dist: ivNum(a.distance), dur: ivNum(a.elapsed_time || a.moving_time), mov: ivNum(a.moving_time), up: ivNum(a.total_elevation_gain),
+      hr: ivNum(a.average_heartrate), hrMax: ivNum(a.max_heartrate), cad: run && a.average_cadence ? Math.round(a.average_cadence * 2) : undefined,
+      pw: ivNum(a.average_watts), cal: ivNum(a.calories), manual: a.manual || undefined };
+    Object.keys(o).forEach((k) => { if (o[k] === undefined || o[k] === '' || o[k] === null) delete o[k]; });
+    return o;
+  };
+  const svSave = () => LS.set('mp.svk', SVK);
+  async function svPost(path, params) {
+    let r;
+    try { r = await fetch(SVA + path, { method: 'POST', body: new URLSearchParams(params) }); } catch (e) { throw new Error('Strava injoignable : vérifiez la connexion.'); }
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 429) throw new Error('Limite de requêtes Strava atteinte : réessayez dans un quart d\u2019heure.');
+    if (!r.ok) {
+      const bad = JSON.stringify(j.errors || '');
+      if (/client_id|Application|client_secret/i.test(bad)) throw new Error('Strava refuse le Client ID ou le Client Secret : vérifiez-les.');
+      if (/code/i.test(bad) && params.grant_type === 'authorization_code') throw new Error('Code Strava refusé (déjà utilisé ou expiré) : reconnectez-vous.');
+      if (params.grant_type === 'refresh_token') { SVK.rt = null; SVK.at = null; SVK.lost = 1; svSave(); render(); throw new Error('Strava a retiré l\u2019accès : reconnectez-vous dans Fichier.'); }
+      throw new Error('Strava a répondu une erreur (HTTP ' + r.status + ').');
+    }
+    return j;
+  }
+  function svKeep(j) {
+    delete SVK.lost; SVK.at = j.access_token; SVK.exp = (j.expires_at || 0) * 1000; if (j.refresh_token) SVK.rt = j.refresh_token;
+    if (j.athlete && (j.athlete.firstname || j.athlete.lastname)) SVK.ath = [j.athlete.firstname, j.athlete.lastname].filter(Boolean).join(' ');
+    svSave();
+  }
+  async function svToken() {
+    if (!SVK || !SVK.rt) throw new Error('Strava n\u2019est pas connecté.');
+    if (SVK.at && SVK.exp > Date.now() + 120e3) return SVK.at;
+    svKeep(await svPost('/oauth/token', { client_id: SVK.id, client_secret: SVK.sec, grant_type: 'refresh_token', refresh_token: SVK.rt }));
+    return SVK.at;
+  }
+  async function svGet(path) {
+    const tk = await svToken();
+    let r;
+    try { r = await fetch(SVA + '/api/v3' + path, { headers: { Authorization: 'Bearer ' + tk } }); } catch (e) { throw new Error('Strava injoignable : vérifiez la connexion.'); }
+    if (r.status === 401) { SVK.at = null; svSave(); throw new Error('Strava refuse l\u2019accès aux activités : reconnectez-vous en cochant l\u2019accès aux activités.'); }
+    if (r.status === 429) throw new Error('Limite de requêtes Strava atteinte : réessayez dans un quart d\u2019heure.');
+    if (!r.ok) throw new Error('Strava a répondu une erreur (HTTP ' + r.status + ').');
+    return r.json();
+  }
+  // connexion : page d'autorisation Strava, retour sur l'app avec ?code=…
+  function svAuthorize() {
+    location.href = `${SVA}/oauth/authorize?client_id=${encodeURIComponent(SVK.id)}&response_type=code&redirect_uri=${encodeURIComponent(svRedirect())}&approval_prompt=auto&scope=read,activity:read_all&state=mpstrava`;
+  }
+  async function svCode(code, scope) {
+    if (scope != null && !/activity:read/.test(scope)) throw new Error('Accès aux activités non coché sur la page Strava : reconnectez-vous et cochez-le.');
+    svKeep(await svPost('/oauth/token', { client_id: SVK.id, client_secret: SVK.sec, code, grant_type: 'authorization_code' }));
+    SVK.pull = true; SVK.on = Date.now(); svSave(); SVCODE = null;
+  }
+  function svBoot() {
+    const q = new URLSearchParams(location.search);
+    if (q.get('state') !== 'mpstrava') return;
+    const code = q.get('code'), scope = q.get('scope'), err = q.get('error');
+    history.replaceState(null, '', svRedirect() + '#fichier');
+    if (err || !code) { toast('Connexion Strava annulée.', 1); return; }
+    if (!SVK || !SVK.id || !SVK.sec) { SVCODE = code; return; } // page ouverte hors de l'app installée : le code est affiché à copier
+    svCode(code, scope).then(() => { render(); toast('Strava connecté' + (SVK.ath ? ' : ' + SVK.ath : '') + '.'); svPull(true, true); })
+      .catch((e) => { render(); toast(e.message, 1); });
+  }
+  const svDue = () => SVK && SVK.rt && SVK.pull && (!SVD || Date.now() - (SVD.fetched || 0) > 15 * 60e3);
+  async function svPull(manual, force) {
+    if (!SVK || !SVK.rt || !SVK.pull || svBusy) return;
+    svBusy = true;
+    try {
+      const full = force || !SVD || !Array.isArray(SVD.acts) || SVD.v !== 1;
+      const far = P.addD(TODAY, -60), first = S.length && S[0].d < far ? S[0].d : far;
+      const oldest = full ? first : P.addD(TODAY, -21), after = Math.floor(new Date(oldest + 'T00:00:00').getTime() / 1000);
+      const got = [];
+      for (let p = 1; p <= 10; p++) {
+        const page = await svGet(`/athlete/activities?after=${after}&per_page=200&page=${p}`);
+        (Array.isArray(page) ? page : []).forEach((a) => { if (a && a.id != null) got.push(svMap(a)); });
+        if (!Array.isArray(page) || page.length < 200) break;
+      }
+      const acts = (full ? [] : SVD.acts.filter((a) => String(a.s).slice(0, 10) < oldest)).concat(got);
+      SVD = { v: 1, acts, fetched: Date.now() };
+      if (!LS.set('mp.svdata', SVD)) toast('Stockage plein : données Strava gardées pour cette session.', 1);
+      gMatch(); render();
+      if (manual) toast('Strava à jour : ' + plural(acts.length, 'activité') + '.');
+    } catch (e) { if (manual) toast(e.message || 'Lecture Strava impossible.', 1); }
+    finally { svBusy = false; }
+  }
+  // tracé lu à la demande pour une sortie venue de Strava (onglets Trail et Triathlon)
+  const svTr = {};
+  async function svTrack(a) {
+    if (!SVK || !SVK.rt || a.src !== 'sv' || svTr[a.id]) return;
+    svTr[a.id] = 1;
+    try {
+      const js = await svGet(`/activities/${encodeURIComponent(String(a.id).slice(2))}/streams?keys=latlng,altitude,distance,time,heartrate&key_by_type=true`);
+      const by = js || {}, D = by.distance && by.distance.data;
+      if (!Array.isArray(D) || D.length < 5) return;
+      const n = D.length, T = { d: D.map((v) => Math.round(v || 0)) }, ok = (s) => s && Array.isArray(s.data) && s.data.length === n;
+      if (ok(by.altitude)) T.e = by.altitude.data.map((v) => (v == null ? null : Math.round(v * 10) / 10));
+      if (ok(by.latlng)) { T.la = by.latlng.data.map((v) => (v ? Math.round(v[0] * 1e5) / 1e5 : null)); T.lo = by.latlng.data.map((v) => (v ? Math.round(v[1] * 1e5) / 1e5 : null)); }
+      if (ok(by.time)) T.t = by.time.data.map((v) => (v == null ? null : Math.round(v)));
+      if (ok(by.heartrate)) T.hr = by.heartrate.data.map((v) => (v == null ? null : Math.round(v)));
+      GPX['a:' + a.id] = thin(T, 420); saveGpx(); render();
+    } catch (e) { /* pas de tracé : la page reste sur les chiffres de l'activité */ }
+  }
+  function svPanel() {
+    const fmt = (t) => { try { return DF({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); } catch (e) { return ''; } };
+    if (SVK && SVK.rt) {
+      const n = SVD ? (SVD.acts || []).length : 0;
+      return `<p>Connecté${SVK.ath ? ' au compte <b>' + esc(SVK.ath) + '</b>' : ''}.</p>
+      <label class="sw"><span><b>Récupérer mes activités Strava</b><span class="small">Lues directement depuis ce téléphone par l'API Strava. S'ajoutent à Garmin et Intervals.icu, sans doublon : une séance se coche toute seule quand une activité du même jour lui correspond.</span></span><input type="checkbox" role="switch" id="svpullsw"${SVK.pull ? ' checked' : ''}></label>
+      ${SVK.pull ? `<p class="small">${SVD ? `${plural(n, 'activité')} lue${n > 1 ? 's' : ''}, mise à jour ${esc(fmt(SVD.fetched))}.` : 'Lecture en cours…'}</p>
+      <div class="bf"><button class="btn" id="svpull">Actualiser depuis Strava</button></div>` : ''}
+      <div class="bf"><button class="btn" id="svforget">Déconnecter Strava</button></div>`;
+    }
+    const host = location.hostname || 'localhost';
+    return `${SVCODE ? `<div class="reco"><p><b>Code Strava reçu</b>, mais cette page n'a pas vos identifiants (elle s'est sans doute ouverte dans Safari au lieu de l'app). Copiez ce code, ouvrez Mon plan depuis son icône, puis Fichier &gt; Strava &gt; « Coller un code ».</p><p><b style="user-select:all;word-break:break-all">${esc(SVCODE)}</b></p></div>` : ''}
+      <p>Vos activités Strava (course, vélo, MyWhoosh, Zwift…) remontent dans l'app et cochent les séances faites.${SVK && SVK.lost ? ' <b>Strava a retiré l\u2019accès : reconnectez-vous.</b>' : ''}</p>
+      <form id="svform" class="fld"><label for="svid">Client ID</label><input id="svid" inputmode="numeric" autocomplete="off" value="${esc((SVK && SVK.id) || '')}" required><label for="svsec">Client Secret</label><input type="password" id="svsec" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc((SVK && SVK.sec) || '')}" required><button class="btn red" type="submit" id="svsub">Se connecter à Strava</button></form>
+      <ol class="steps small"><li>Sur strava.com/settings/api, créez une application : nom « Mon plan », catégorie libre, site web ${esc(location.origin || '')}.</li><li>Dans « Authorization Callback Domain », saisissez <b>${esc(host)}</b>.</li><li>Copiez le Client ID et le Client Secret ci-dessus, touchez « Se connecter à Strava » et acceptez en laissant cochée la lecture des activités (y compris « Moi uniquement »).</li></ol>
+      <details class="gadv"><summary>Coller un code</summary><p class="small">Si la page Strava s'est ouverte dans Safari, collez ici le code affiché (ou l'adresse complète de la page).</p><form id="svcform" class="fld"><input id="svcode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="code ou adresse" required><button class="btn" type="submit" id="svcsub">Valider le code</button></form></details>
+      <p class="small">Le Client ID, le Client Secret et la connexion restent sur cet appareil et ne sont envoyés qu'à Strava, jamais à GitHub.</p>`;
   }
 
   function ivPanel() {
@@ -2266,7 +2392,7 @@ var IV = (function(){
 
     // dernières activités
     const last = A.slice(-12).reverse();
-    const list = `<section class="sb"><h3>Dernières activités</h3><ul class="al">${last.map((a) => { const g = GT(String(a.t || '')), z = zoneMin(a); return `<li><span class="dt"><span class="a">${esc(fWd(aDay(a)))}</span><span class="n">${+aDay(a).slice(8)}</span><span class="a">${esc(fMon(aDay(a)))}</span></span><span class="rb"><span class="rc">${esc(SPN[g])}${a.src === 'iv' ? ', Intervals.icu' : ''}</span><span class="rt">${esc(a.n || SPN[g])}</span><span class="rm">${esc(realFigs(a).map((x) => x[1]).join(', '))}</span>${z ? `<span class="zb sm">${z.map((m, i) => (m > 0 ? `<i style="--c:${ZC[i]};flex-grow:${m.toFixed(2)}"></i>` : '')).join('')}</span>` : ''}</span></li>`; }).join('')}</ul></section>`;
+    const list = `<section class="sb"><h3>Dernières activités</h3><ul class="al">${last.map((a) => { const g = GT(String(a.t || '')), z = zoneMin(a); return `<li><span class="dt"><span class="a">${esc(fWd(aDay(a)))}</span><span class="n">${+aDay(a).slice(8)}</span><span class="a">${esc(fMon(aDay(a)))}</span></span><span class="rb"><span class="rc">${esc(SPN[g])}${a.src === 'iv' || a.src === 'sv' ? ', ' + srcName(a) : ''}</span><span class="rt">${esc(a.n || SPN[g])}</span><span class="rm">${esc(realFigs(a).map((x) => x[1]).join(', '))}</span>${z ? `<span class="zb sm">${z.map((m, i) => (m > 0 ? `<i style="--c:${ZC[i]};flex-grow:${m.toFixed(2)}"></i>` : '')).join('')}</span>` : ''}</span></li>`; }).join('')}</ul></section>`;
 
     main.innerHTML = `<div class="in">${kpis}<div class="sgrid">${heat}${monthly}${zones}${sports}</div>${recs}${list}</div>`;
 
@@ -3255,7 +3381,8 @@ var IV = (function(){
     const bike = sportA(a) === 'bike', road = back === 'tri' && !bike; // en triathlon, la course à pied se fait sur route
     const T = trOf(a), C = T ? trCalc(T) : null, d = String(a.s).slice(0, 10), mins = (a.mov || a.dur || 0) / 60;
     if (!T && a.src === 'iv') ivTrack(a);
-    hd.innerHTML = `<div class="in"><div class="tback"><button class="tpill" data-v="${back}">${BACK}${back === 'tri' ? 'Triathlon' : 'Trail'}</button><span class="tpill2">${a.src === 'iv' ? 'Intervals.icu' : a.src ? 'Importée' : 'Garmin'}</span></div><h1 style="margin-top:16px">${esc(a.n || 'Sortie trail')}</h1><p class="tsub">${esc(fLong(d))}${/\d\d:\d\d/.test(String(a.s).slice(11, 16)) ? ' · départ ' + esc(String(a.s).slice(11, 16).replace(':', ' h ')) : ''}</p></div>`;
+    if (!T && a.src === 'sv') svTrack(a);
+    hd.innerHTML = `<div class="in"><div class="tback"><button class="tpill" data-v="${back}">${BACK}${back === 'tri' ? 'Triathlon' : 'Trail'}</button><span class="tpill2">${a.src === 'iv' || a.src === 'sv' ? srcName(a) : a.src ? 'Importée' : 'Garmin'}</span></div><h1 style="margin-top:16px">${esc(a.n || 'Sortie trail')}</h1><p class="tsub">${esc(fLong(d))}${/\d\d:\d\d/.test(String(a.s).slice(11, 16)) ? ' · départ ' + esc(String(a.s).slice(11, 16).replace(':', ' h ')) : ''}</p></div>`;
     const up = a.up || (C && C.hasE ? Math.round(C.up) : 0), dn = a.down || (C && C.hasE ? Math.round(C.dn) : 0), km = a.dist ? a.dist / 1000 : C ? C.D : 0;
     const kk = ke(km, up), sec = a.mov || (C && C.mov) || a.dur || 0;
     const hero = `<div class="tcard" style="--g:#FF7A45;margin-top:14px"><div class="tfig"><div><span class="tnum" style="font-size:40px">${nf(km, 1)}</span><div class="tcap" style="margin-top:6px">km</div></div>${road ? `<div><span class="tnum" style="font-size:40px">${km && sec ? paceS(sec / km) : '–'}</span><div class="tcap" style="margin-top:6px">par km</div></div>` : `<div><span class="tnum" style="font-size:40px">${nf(up)}</span><div class="tcap" style="margin-top:6px">m D+</div></div>`}<div><span class="tnum" style="font-size:40px">${a.dur ? fDurC(a.dur / 60) : '–'}</span><div class="tcap" style="margin-top:6px">temps total</div></div></div>
@@ -3843,6 +3970,16 @@ var IV = (function(){
     if (t.id === 'gsync') { gSync(true); return; }
     if (t.id === 'ivsend') { t.disabled = true; t.textContent = 'Envoi…'; ivSend().finally(() => { if (t.isConnected) { t.disabled = false; } }); return; }
     if (t.id === 'ivpull') { ivPull(true); return; }
+    if (t.id === 'svpull') { svPull(true, true); return; }
+    if (t.id === 'svforget') {
+      if (t.dataset.armed) {
+        const tk = SVK && SVK.at;
+        if (tk) fetch(SVA + '/oauth/deauthorize', { method: 'POST', body: new URLSearchParams({ access_token: tk }) }).catch(() => {});
+        SVK = SVK ? { id: SVK.id, sec: SVK.sec } : null; SVD = null; LS.set('mp.svk', SVK); try { localStorage.removeItem('mp.svdata'); } catch (x) {}
+        gMatch(); render(); toast('Strava déconnecté : données effacées de cet appareil.');
+      } else { t.dataset.armed = '1'; t.textContent = 'Confirmer la déconnexion'; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Déconnecter Strava'; } }, 4000); }
+      return;
+    }
     if (t.id === 'fsync') {
       if (!IVK.pull) { IVK.pull = true; LS.set('mp.ivk', IVK); }
       t.disabled = true; t.textContent = 'Synchronisation…';
@@ -3868,6 +4005,20 @@ var IV = (function(){
     }
   });
   document.addEventListener('submit', (e) => {
+    if (e.target.id === 'svform' || e.target.id === 'svcform') {
+      e.preventDefault();
+      const id = ($('#svid') ? $('#svid').value : '').trim(), sec = ($('#svsec') ? $('#svsec').value : '').trim();
+      if (!/^\d+$/.test(id) || !sec) { toast('Saisissez le Client ID (un nombre) et le Client Secret de votre application Strava.', 1); return; }
+      SVK = Object.assign({}, SVK || {}, { id, sec }); svSave();
+      if (e.target.id === 'svform') { svAuthorize(); return; }
+      const raw = $('#svcode').value.trim(), m = raw.match(/[?&]code=([^&#\s]+)/), sc = raw.match(/[?&]scope=([^&#\s]+)/), b = $('#svcsub');
+      const code = m ? decodeURIComponent(m[1]) : raw;
+      if (!code) return;
+      b.disabled = true; b.textContent = 'Vérification…';
+      svCode(code, sc ? decodeURIComponent(sc[1]) : null).then(() => { render(); toast('Strava connecté' + (SVK.ath ? ' : ' + SVK.ath : '') + '.'); svPull(true, true); })
+        .catch((err) => { b.disabled = false; b.textContent = 'Valider le code'; toast(err.message, 1); });
+      return;
+    }
     if (e.target.id === 'ivform') {
       e.preventDefault();
       const k = $('#ivkey').value, b = $('#ivsub');
@@ -3904,6 +4055,12 @@ var IV = (function(){
     if (t.id === 'cysw') { CY = t.checked; LS.set('mp.cy', CY); if (CY && TR) { TR = TRAILM = TRIM = false; LS.set('mp.trail', false); LS.set('mp.tri', false); } LASTV = null; render(); toast(CY ? 'Mode cyberpunk activé.' : 'Affichage standard rétabli.'); return; }
     if (t.id === 'cybgsw') { CYBG = t.checked; LS.set('mp.cybg', CYBG); render(); return; }
     if (t.id === 'formsw') { FORM_ON = t.checked; LS.set('mp.form', FORM_ON); render(); toast(FORM_ON ? 'Onglet Santé ajouté.' : 'Onglet Santé retiré.'); return; }
+    if (t.id === 'svpullsw') {
+      SVK.pull = t.checked; svSave();
+      if (t.checked) { render(); svPull(true, true); }
+      else { SVD = null; try { localStorage.removeItem('mp.svdata'); } catch (x) {} gMatch(); render(); toast('Remontée Strava désactivée : données effacées de cet appareil.'); }
+      return;
+    }
     if (t.id === 'ivpullsw') {
       IVK.pull = t.checked; LS.set('mp.ivk', IVK);
       if (t.checked) { render(); ivPull(true); }
@@ -3945,14 +4102,17 @@ var IV = (function(){
     if (document.hidden) return;
     if (gDue()) gSync(false);
     if (ivDue()) ivPull(false);
+    if (svDue()) svPull(false);
     const t = localYmd();
     if (t !== TODAY) { if (sel === TODAY) sel = t; TODAY = t; if (plan.src === 'demo') plan = demoPlan(); resolve(); render(); }
   });
 
+  svBoot();
   resolve();
   render();
   if (gDue()) gSync(false);
   if (ivDue()) ivPull(false);
+  if (svDue()) svPull(false);
   setTimeout(() => { loadX().catch(() => {}); }, 2000);
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

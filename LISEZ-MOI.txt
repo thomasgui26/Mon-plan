@@ -65,6 +65,21 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    doublon. Le désactiver efface ces données du téléphone. Intervals.icu peut masquer les activités
    venues de Garmin ou de Strava (règles de ces services) : la synchro Garmin reste alors la source fiable.
 
+6 bis. Strava (option, directement depuis l'app)
+   L'app lit vos activités Strava depuis le téléphone, sans passer par GitHub : course, vélo, et tout
+   ce que Strava reçoit d'autres apps (MyWhoosh, Zwift...). Les séances se cochent toutes seules.
+   a. Sur strava.com/settings/api, créez une application (nom « Mon plan », site : l'adresse de l'app).
+      Dans « Authorization Callback Domain », mettez le nom du site, par exemple VOTRE-NOM.github.io.
+   b. App > Fichier > Strava : collez le Client ID et le Client Secret, puis « Se connecter à Strava ».
+      Acceptez en laissant cochée la lecture des activités. Vous revenez dans l'app, connecté.
+   c. L'interrupteur « Récupérer mes activités Strava » active ou coupe la remontée (le couper efface
+      ces données du téléphone). « Déconnecter Strava » retire l'accès.
+   Si la page Strava s'ouvre dans Safari au lieu de l'app, Safari affiche un code : copiez-le, puis
+   dans l'app, Fichier > Strava > « Coller un code ».
+   Sans doublon avec Garmin et Intervals.icu (même sport, départ à 5 minutes près : Garmin passe en premier).
+   Identifiants et connexion restent sur le téléphone. Une application Strava neuve n'accepte qu'un
+   seul compte : une deuxième personne crée sa propre application.
+
 7. Onglet Santé (option)
    Fichier > Santé : l'interrupteur ajoute un 5e onglet « Santé » et un encadré sous la séance du jour.
    L'onglet s'affiche en mode nuit : un nuage de points animé prend la couleur de votre forme du jour
