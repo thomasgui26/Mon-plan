@@ -8,7 +8,7 @@ import path from 'node:path';
 
 const BASE = (process.env.GARMIN_BASE || 'https://personal.connectapi.garmin.com').replace(/\/$/, '');
 const KEY = (process.env.GARMIN_API_KEY || '').trim();
-const PASS = process.env.SYNC_PASSWORD || '';
+const PASS = (process.env.SYNC_PASSWORD || '').trim(); // espaces ou retour à la ligne collés avec le secret ignorés
 const PREV = process.env.PREV_FILE || 'prev/garmin.enc';
 const OUT = process.env.OUT_FILE || 'out/garmin.enc';
 const SINCE = (process.env.SYNC_SINCE || '').trim();
