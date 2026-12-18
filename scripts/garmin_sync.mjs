@@ -96,6 +96,30 @@ function pick(a) {
   for (const k of Object.keys(o)) if (o[k] === undefined || o[k] === '') delete o[k];
   return o;
 }
+// tracé des sorties trail (latitude, longitude, altitude, distance, temps, FC), réduit à 300 points, pour l'onglet Trail de l'app
+const TRAIL_UP = 150;
+const isTrail = (o) => /trail|hik|mountaineer|ultra/.test(o.t || '') || (/run|walk|jog/.test(o.t || '') && (o.up || 0) >= TRAIL_UP);
+async function track(id) {
+  const j = await api(`/activity-service/activity/${id}/details`, { maxChartSize: 2000, maxPolylineSize: 0 });
+  const ix = {};
+  ((j && j.metricDescriptors) || []).forEach((m) => { if (m && m.key != null) ix[m.key] = m.metricsIndex; });
+  const get = (r, k) => (ix[k] != null && Array.isArray(r.metrics) ? r.metrics[ix[k]] : null);
+  const rows = ((j && j.activityDetailMetrics) || []).map((r) => ({
+    d: get(r, 'sumDistance'), e: get(r, 'directElevation'), la: get(r, 'directLatitude'), lo: get(r, 'directLongitude'),
+    t: get(r, 'sumDuration') ?? get(r, 'sumElapsedDuration'), ts: get(r, 'directTimestamp'), hr: get(r, 'directHeartRate'),
+  })).filter((r) => typeof r.d === 'number' && isFinite(r.d));
+  if (rows.length < 10) return null;
+  const ts0 = rows.find((r) => typeof r.ts === 'number');
+  rows.forEach((r) => { if (typeof r.t !== 'number' && typeof r.ts === 'number' && ts0) r.t = (r.ts - ts0.ts) / 1000; });
+  const tot = rows[rows.length - 1].d, keep = [0];
+  let k = 0;
+  for (let i = 1; i < 299; i++) { const goal = (tot * i) / 299; while (k < rows.length - 1 && rows[k].d < goal) k++; if (k !== keep[keep.length - 1]) keep.push(k); }
+  if (keep[keep.length - 1] !== rows.length - 1) keep.push(rows.length - 1);
+  const P = keep.map((i) => rows[i]), r = (v, n) => (typeof v === 'number' && isFinite(v) ? Math.round(v * 10 ** n) / 10 ** n : null);
+  const o = { d: P.map((x) => Math.round(x.d)), e: P.map((x) => r(x.e, 1)), la: P.map((x) => r(x.la, 5)), lo: P.map((x) => r(x.lo, 5)), t: P.map((x) => r(x.t, 0)), hr: P.map((x) => r(x.hr, 0)) };
+  ['e', 'la', 'lo', 't', 'hr'].forEach((key) => { if (!o[key].some((v) => v != null)) delete o[key]; });
+  return o;
+}
 const pos = (v) => (typeof v === 'number' && isFinite(v) && v > 0 ? Math.round(v) : undefined); // Garmin renvoie -1 / -2 quand la mesure manque
 const DAYS_WIN = 60;
 
@@ -127,11 +151,30 @@ async function main() {
   for (;;) {
     const page = await api('/activitylist-service/activities/search/activities', { start, limit: 99, sortOrder: 'asc', startDate: since, endDate: TODAY });
     const arr = Array.isArray(page) ? page : (page && (page.activityList || page.activities || page.items)) || [];
-    for (const a of arr) if (a && a.activityId != null) acts.set(String(a.activityId), pick(a));
+    for (const a of arr) {
+      if (!a || a.activityId == null) continue;
+      const id = String(a.activityId), old = acts.get(id), o = pick(a);
+      if (old && old.tr) o.tr = old.tr;
+      if (old && old.noTr) o.noTr = old.noTr;
+      acts.set(id, o);
+    }
     got += arr.length;
     if (arr.length < 99 || start > 3000) break;
     start += 99;
   }
+
+  // tracés des sorties trail : 25 au plus par passage, sur 180 jours ; les plus vieux d'un an sont retirés
+  const T180 = addDays(TODAY, -180), T365 = addDays(TODAY, -365);
+  let nTr = 0;
+  try {
+    for (const a of [...acts.values()].reverse()) {
+      if (a.tr && a.s.slice(0, 10) < T365) delete a.tr;
+      if (nTr >= 25 || a.tr || a.noTr || a.s.slice(0, 10) < T180 || !isTrail(a)) continue;
+      nTr++;
+      try { const tr = await track(a.id); if (tr) a.tr = tr; else a.noTr = 1; }
+      catch (e) { if (/HTTP 40[134]/.test(e.message)) throw e; a.noTr = 1; }
+    }
+  } catch (e) { warn.push('Tracés des sorties trail : ' + e.message); }
 
   // forme : FC de repos, sommeil, VFC sur 60 jours (les 4 derniers jours sont toujours relus ;
   // les jours plus anciens une seule fois). Une erreur ici n'arrête pas la synchro.
