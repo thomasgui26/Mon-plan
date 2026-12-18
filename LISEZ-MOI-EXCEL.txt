@@ -176,3 +176,17 @@ Ne sont pas envoyés : renfo, repos, compétitions.
 ------------------------
 Modifiez l'Excel, puis réimportez-le (Fichier > « Importer une nouvelle version »).
 Les séances déjà cochées restent cochées. Pensez à renvoyer les séances vers la montre ensuite.
+
+
+7. Pour le mode Trail (facultatif)
+----------------------------------
+- Mettez « Trail » dans Type (ou dans le titre) pour les sorties trail.
+- Pour la course objectif : Type « Compétition » (ou « dossard » dans le titre ou les notes).
+- Colonnes reconnues en plus : « D+ » ou « Dénivelé » (en mètres), « Départ » (heure : 8h30),
+  « Lieu », « Ravitos » (kilomètres : 11 ; 22).
+  N'appelez pas la colonne de l'heure de départ « Heure » seule : elle serait lue comme une durée.
+- Sans ces colonnes, écrivez-le dans le texte : « Trail des Crêtes 32 km 1 270 m D+ »,
+  « départ 8h30 », « ravitos km 11, 22 ».
+
+  Date       | Type        | Séance           | Distance | D+   | Départ | Ravitos | Notes
+  24/01/2027 | Compétition | Trail des Crêtes | 32       | 1270 | 8h30   | 11 ; 22 | Dossard 412

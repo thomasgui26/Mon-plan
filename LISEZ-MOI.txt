@@ -111,5 +111,33 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    - Santé : courbes sur 60 jours (FC de repos, VFC, sommeil, Body Battery, stress) et lien sommeil / forme.
    Désactivez l'interrupteur pour retrouver l'affichage standard, inchangé.
 
+10. Mode Trail (option)
+   Fichier > Affichage > « Mode Trail » : l'app passe en look noir et sobre inspiré d'iOS (cartes à halo
+   coloré, gros chiffres fins, barre d'onglets flottante) avec des pictos dessinés à la main, et un onglet
+   « Trail ». Il remplace le mode cyberpunk tant qu'il est actif ; le couper rétablit l'affichage standard.
+   Onglets : Aujourd'hui, Plan, Trail, Santé (si activé), Fichier.
+   - Aujourd'hui : séance du jour, prochain trail (compte à rebours), semaine, FC de repos en électrocardio
+     animé, sommeil et VFC, séances suivantes.
+   - Plan : bocal des séances faites, progression jour par jour, régularité (une case par jour), volume.
+   - Trail : prochaine course, D+, distance, temps et km-effort du mois, D+ par semaine, records, sorties
+     faites et à venir. Une sortie faite ouvre son détail : tracé coloré selon la pente, profil avec les
+     prises conseillées (à cocher), dénivelé km par km, répartition des pentes, toutes les stats, zones
+     cardiaques et tableau km par km.
+   - Course à venir : temps estimé (km-effort à votre allure récente), profil avec gels, eau et ravitos,
+     avant / pendant / après, sac, « prêt pour la course ? ». « Ajuster le plan » permet de déplacer,
+     changer, ajouter ou supprimer chaque prise, et de régler cadence, glucides et eau visés, heure de
+     départ, temps visé et ravitos. Ces réglages restent sur le téléphone.
+   Où l'app trouve la course : une ligne du plan qui parle de trail (Type ou titre avec « trail », ou D+
+   au-dessus du seuil réglable dans Fichier, 300 m par défaut) et qui est une compétition (Type
+   « Compétition », ou « dossard », « course officielle », « objectif » dans le titre ou les notes).
+   Colonnes facultatives : « D+ » (ou « Dénivelé »), « Départ » (heure), « Lieu », « Ravitos » (km séparés
+   par des virgules ou des points-virgules). Sinon l'app lit « 1 270 m D+ », « départ 8h30 » ou
+   « ravitos km 11, 22 » dans le texte. Depuis le détail d'une sortie trail prévue, « C'est ma course »
+   la transforme en course. Le GPX du parcours (Fichier > Trail ou page de la course) apporte le profil,
+   le D+ et les ravitos (points du GPX nommés « Ravito »).
+   Tracés des sorties faites : la synchro Garmin récupère désormais le tracé GPS et l'altitude des sorties
+   trail (25 par passage, sur 180 jours). Sinon : import du GPX de la sortie, ou lecture depuis
+   Intervals.icu pour les activités qui en viennent.
+
 Confidentialité : ce dépôt ne contient que le code de l'app. Votre plan reste sur le téléphone,
 vos données Garmin sont chiffrées (branche garmin-data) et les journaux GitHub ne contiennent aucune donnée.
