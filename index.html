@@ -597,6 +597,21 @@ body.tr .trw{display:block}
 .rbf label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);flex:1;min-width:0}
 .tfig>div{flex:none}
 .tchips{display:flex;gap:8px;overflow-x:auto;margin:16px -4px 0;padding:2px 4px 4px;scrollbar-width:none}
+.tcar{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin:18px calc(-1 * var(--g)) 0;padding:0 var(--g);scroll-padding:0 var(--g)}
+@media(min-width:900px){.tcar{margin:18px 0 0;padding:0;scroll-padding:0}}
+.tcar::-webkit-scrollbar{display:none}
+.tcs{flex:0 0 calc(100% - 28px);min-width:0;display:flex;scroll-snap-align:center}
+.tcs>.tcard{flex:1;min-width:0;display:flex;flex-direction:column}
+.tsp{flex:1}
+.tdots{display:flex;justify-content:center;gap:0;margin-top:6px}
+.tdot{all:unset;box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tdot::before{content:"";width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.3);transition:width .2s,background .2s}
+.tdot.on::before{width:18px;background:#fff}
+.tdot:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:10px}
+.tin-l{animation:tinl .28s ease-out}.tin-r{animation:tinr .28s ease-out}
+@keyframes tinl{from{transform:translateX(32px);opacity:.3}}
+@keyframes tinr{from{transform:translateX(-32px);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.tin-l,.tin-r{animation:none}.tdot::before{transition:none}}
 .tchips::-webkit-scrollbar{display:none}
 .tchips .tpill{flex:none}
 body.tr .week{margin-top:4px}
@@ -3044,11 +3059,35 @@ var IV = (function(){
   const upRaces = () => S.filter((s) => s.d >= TODAY && isRaceS(s));
   let TRSEL = LS.get('mp.trsel') || null; // course choisie dans l'onglet Trail
   const selRace = () => { const L = upRaces(); return L.find((s) => rk(s) === TRSEL) || L[0] || null; };
-  // sélecteur de course quand il y en a plusieurs à venir
-  function raceChips(cur, nav) {
-    const L = upRaces();
-    if (L.length < 2) return '';
-    return `<div class="tchips" role="group" aria-label="Choisir la course">${L.map((s) => { const k = rk(s), on = cur && rk(cur) === k; return `<button class="tpill${on ? ' on' : ''}" aria-pressed="${on}" data-tr="${nav ? 'go' : 'sel'}:${esc(k)}">${esc(s.title.length > 26 ? s.title.slice(0, 25) + '…' : s.title)} · ${esc(fShort(s.d))}</button>`; }).join('')}</div>`;
+  // cartes des courses : on les fait glisser de gauche à droite ; les points indiquent la course affichée
+  let SWD = ''; // sens du dernier glissement sur la page d'une course (animation)
+  const tDots = (n, i, at) => `<div class="tdots" role="group" aria-label="Courses">${[...Array(n)].map((_, k) => `<button class="tdot${k === i ? ' on' : ''}" ${at(k)} aria-label="Course ${k + 1} sur ${n}"${k === i ? ' aria-current="true"' : ''}></button>`).join('')}</div>`;
+  function raceCar(scope, L, card, cur, lab) {
+    const i0 = Math.max(0, L.indexOf(cur));
+    if (L.length < 2) return `<div style="margin-top:18px">${card(cur)}</div>`;
+    return `<div class="tcar" data-car="${scope}" data-i0="${i0}" role="region" aria-roledescription="carrousel" aria-label="${esc(lab)}">${L.map((x, i) => `<div class="tcs" data-k="${esc(rk(x))}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${L.length}">${card(x)}</div>`).join('')}</div>${tDots(L.length, i0, (k) => `data-dot="${k}"`)}`;
+  }
+  // page d'une course : glisser sur le cadre pour passer à la course précédente ou suivante
+  function raceNav(L, key, base) {
+    const i = L.findIndex((x) => rk(x) === key);
+    if (i < 0 || L.length < 2) return { at: '', dots: '' };
+    return { at: `${i > 0 ? ` data-sp="${esc(base + rk(L[i - 1]))}"` : ''}${i < L.length - 1 ? ` data-sn="${esc(base + rk(L[i + 1]))}"` : ''}`, dots: tDots(L.length, i, (k) => `data-v="${esc(base + rk(L[k]))}"`) };
+  }
+  const carCenter = (c, ch) => ch.offsetLeft + ch.offsetWidth / 2 - c.clientWidth / 2;
+  function carInit() { document.querySelectorAll('.tcar').forEach((c) => { const ch = c.children[+c.dataset.i0 || 0]; if (ch) c.scrollLeft = carCenter(c, ch); }); }
+  let carT = 0;
+  function carScroll(c) {
+    const mid = c.scrollLeft + c.clientWidth / 2;
+    let best = 0, bd = Infinity;
+    [...c.children].forEach((ch, i) => { const d = Math.abs(ch.offsetLeft + ch.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    if (+c.dataset.i0 === best) return;
+    c.dataset.i0 = best;
+    const dots = c.nextElementSibling;
+    if (dots && dots.classList.contains('tdots')) [...dots.children].forEach((b, i) => { b.classList.toggle('on', i === best); if (i === best) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    const k = c.children[best].dataset.k, tri = c.dataset.car === 'tri';
+    if (tri) TRISEL = k; else TRSEL = k;
+    clearTimeout(carT);
+    carT = setTimeout(() => LS.set(tri ? 'mp.trisel' : 'mp.trsel', k), 250);
   }
   const nextTrail = () => upRaces()[0] || S.find((s) => s.d >= TODAY && isTrailS(s)) || null;
   const daysTo = (d) => Math.round((P.toU(d) - P.toU(TODAY)) / 864e5);
@@ -3157,15 +3196,17 @@ var IV = (function(){
     const AM = A.filter((a) => inM(a, mon)), kmM = AM.reduce((x, a) => x + (a.dist || 0), 0) / 1000, tM = AM.reduce((x, a) => x + (a.dur || a.mov || 0), 0) / 60, keM = AM.reduce((x, a) => x + ke((a.dist || 0) / 1000, a.up), 0);
     const mName = DF({ month: 'long' }).format(toD(TODAY));
     // prochaine course
-    const nr = selRace() || nextTrail();
-    let hero;
-    if (nr) {
+    const nr = selRace() || nextTrail(), RL = upRaces().length ? upRaces() : nr ? [nr] : [];
+    const rcard = (nr) => {
       const ri = raceInfo(nr), dd = daysTo(nr.d);
-      hero = `<a class="tcard" style="--g:#7D5BFF;margin-top:18px" href="#trail/c/${encodeURIComponent(ri.key)}" data-v="trail/c/${esc(ri.key)}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><p class="tsub" style="color:#d1d1d6">${isRaceS(nr) ? (upRaces()[0] === nr ? 'Prochain trail' : 'Course à venir') : 'Prochaine sortie trail'} · ${esc(fShort(nr.d))}</p><p style="margin:6px 0 0;font-size:26px;letter-spacing:-.3px">${esc(nr.title)}</p></div>${pic('montagne', 52)}</div>
+      return `<a class="tcard" style="--g:#7D5BFF" href="#trail/c/${encodeURIComponent(ri.key)}" data-v="trail/c/${esc(ri.key)}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><p class="tsub" style="color:#d1d1d6">${isRaceS(nr) ? (upRaces()[0] === nr ? 'Prochain trail' : 'Course à venir') : 'Prochaine sortie trail'} · ${esc(fShort(nr.d))}</p><p style="margin:6px 0 0;font-size:26px;letter-spacing:-.3px">${esc(nr.title)}</p></div>${pic('montagne', 52)}</div>
         <div style="display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px 18px;margin-top:12px"><div style="flex:none"><span class="tnum" style="font-size:72px">${dd || 'J'}</span><span class="tsub" style="display:inline;margin-left:6px">${dd ? plural(dd, 'jour').replace(/^\d+ /, '') : 'aujourd’hui'}</span></div><div style="display:flex;flex-direction:column;gap:2px;padding-bottom:8px"><span style="font-size:15px">${[ri.km ? fKm(ri.km) : '', ri.up ? nf(ri.up) + ' m D+' : ''].filter(Boolean).join(' · ') || 'Distance à préciser'}</span><span class="tcap">≈ ${fDur(ri.est)}${ri.kp.n ? ' selon ta forme actuelle' : ''}</span></div></div>
         ${ri.G && ri.C.hasE ? `<div style="margin-top:12px">${svgProfile(ri.G, ri.C, { col: '#D9A6FF', id: 'hp', ravs: ri.rav, label: 'Profil de la course' })}</div>` : ''}
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)"><span style="font-size:16px">Plan de course et nutrition</span>${CHEV}</div></a>`;
-    } else hero = `<div class="tflat" style="margin-top:18px"><div style="display:flex;gap:14px;align-items:center">${pic('drapeau', 46)}<div><p class="tlab">Aucune course trail à venir</p><p class="tcap" style="margin:4px 0 0">Dans ton Excel, mets « Compétition » dans la colonne Type (ou « dossard » dans le titre) et le D+ dans une colonne « D+ ». Tu peux aussi marquer une sortie trail comme course depuis son détail.</p></div></div></div>`;
+        <i class="tsp"></i><div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)"><span style="font-size:16px">Plan de course et nutrition</span>${CHEV}</div></a>`;
+    };
+    let hero;
+    if (nr) hero = raceCar('trail', RL, rcard, nr, 'Courses trail à venir');
+    else hero = `<div class="tflat" style="margin-top:18px"><div style="display:flex;gap:14px;align-items:center">${pic('drapeau', 46)}<div><p class="tlab">Aucune course trail à venir</p><p class="tcap" style="margin:4px 0 0">Dans ton Excel, mets « Compétition » dans la colonne Type (ou « dossard » dans le titre) et le D+ dans une colonne « D+ ». Tu peux aussi marquer une sortie trail comme course depuis son détail.</p></div></div></div>`;
     // D+ par semaine (12 semaines, toutes sorties à pied)
     const m0 = P.monday(TODAY), wkv = [], wkl = [];
     for (let i = 11; i >= 0; i--) { const a = P.addD(m0, -7 * i), b = P.addD(a, 6); wkv.push(foot.filter((x) => { const d = String(x.s).slice(0, 10); return d >= a && d <= b; }).reduce((s, x) => s + (x.up || 0), 0)); wkl.push(i % 3 === 0 ? fShort(a).replace('.', '') : ''); }
@@ -3185,7 +3226,7 @@ var IV = (function(){
     // sorties faites / à venir
     const upc = S.filter((s) => s.d >= TODAY && isTrailS(s));
     const done = A.slice(0, 30).map((a) => { const T = trOf(a); return `<li><a class="trow" href="#trail/a/${encodeURIComponent(a.id)}" data-v="trail/a/${esc(a.id)}"><span class="dt2"><span class="tcap">${esc(fWd(String(a.s).slice(0, 10)))}</span><b>${+String(a.s).slice(8, 10)}</b></span><span class="tb2"><span style="display:block">${esc(a.n || 'Sortie trail')}</span><span class="tcap">${[a.dist ? fKm(a.dist / 1000) : '', a.up ? nf(a.up) + ' m D+' : '', a.dur ? fDur(a.dur / 60) : ''].filter(Boolean).join(' · ')}</span></span>${T ? svgMini(trCalc(T), '#FF7A45') : ''}</a></li>`; }).join('');
-    main.innerHTML = `<div class="in"><div class="trgrid"><div>${raceChips(nr, false)}${hero}
+    main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}
       <div class="tg2"><div class="tcard" style="--g:#FF7A45;min-height:170px;display:flex;flex-direction:column"><p class="tlab">D+ en ${esc(mName)}</p><p class="tcap" style="margin:2px 0 0">${plural(AM.length, 'sortie')} trail</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(upM)}</span><span class="tsub" style="display:inline"> m</span></div></div>
       <div class="tcard" style="--g:#C04B7A;min-height:170px;display:flex;flex-direction:column"><p class="tlab">Distance trail</p><p class="tcap" style="margin:2px 0 0">${esc(mName)}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(kmM, kmM < 10 ? 1 : 0)}</span><span class="tsub" style="display:inline"> km</span></div></div>
       <div class="tcard" style="--g:#8E8E93;min-height:170px;display:flex;flex-direction:column"><p class="tlab">Temps sur les sentiers</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${fDurC(tM)}</span></div></div>
@@ -3259,8 +3300,10 @@ var IV = (function(){
   function vTrRace(s) {
     const ri = raceInfo(s), dd = daysTo(s.d), C = ri.C, G = ri.G;
     if (isRaceS(s) && TRSEL !== ri.key) { TRSEL = ri.key; LS.set('mp.trsel', TRSEL); }
-    hd.innerHTML = `<div class="in"><div class="tback"><button class="tpill" data-v="trail">${BACK}Trail</button><span class="tpill2" style="color:#CFC2FF;background:rgba(125,91,255,.2)">${G ? 'Parcours GPX importé' : 'Sans parcours GPX'}</span></div>${isRaceS(s) ? raceChips(s, true) : ''}<h1 style="margin-top:16px">${esc(s.title)}</h1><p class="tsub">${esc(fLong(s.d))} ${s.d.slice(0, 4)} · départ ${esc(hClock(ri.start, 0))}${ri.lieu ? ' · ' + esc(ri.lieu) : ''}</p></div>`;
-    const hero = `<div class="tcard" style="--g:#7D5BFF;margin-top:14px"><button class="tbtn" data-tr="estedit" aria-expanded="${TREST}"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${ri.km ? nf(ri.km, ri.km < 10 ? 1 : 0) : '–'}</span><div class="tcap" style="margin-top:6px">km${ri.up ? ' · ' + nf(ri.up) + ' m D+' : ''}</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">${ri.R.est ? 'temps prévu' : 'temps estimé'} ✎</div></div></div></button>
+    hd.innerHTML = `<div class="in"><div class="tback"><button class="tpill" data-v="trail">${BACK}Trail</button><span class="tpill2" style="color:#CFC2FF;background:rgba(125,91,255,.2)">${G ? 'Parcours GPX importé' : 'Sans parcours GPX'}</span></div><h1 style="margin-top:16px">${esc(s.title)}</h1><p class="tsub">${esc(fLong(s.d))} ${s.d.slice(0, 4)} · départ ${esc(hClock(ri.start, 0))}${ri.lieu ? ' · ' + esc(ri.lieu) : ''}</p></div>`;
+    const rn = raceNav(upRaces(), ri.key, 'trail/c/'), tin = SWD ? ' tin-' + SWD : '';
+    SWD = '';
+    const hero = `<div class="tcard${tin}" style="--g:#7D5BFF;margin-top:14px"${rn.at}><button class="tbtn" data-tr="estedit" aria-expanded="${TREST}"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${ri.km ? nf(ri.km, ri.km < 10 ? 1 : 0) : '–'}</span><div class="tcap" style="margin-top:6px">km${ri.up ? ' · ' + nf(ri.up) + ' m D+' : ''}</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">${ri.R.est ? 'temps prévu' : 'temps estimé'} ✎</div></div></div></button>
       ${TREST ? `<div class="trf" style="margin-top:10px;border-bottom:0"><label for="rq-est2">Temps prévu (h:mm)</label><input id="rq-est2" data-rf="est" class="wide" type="text" inputmode="numeric" value="${hm(ri.est)}"></div><div class="bf" style="margin-top:4px"><button class="btn pri" data-tr="estedit">OK</button>${ri.R.est ? '<button class="btn" data-tr="estreset">Revenir à l’estimation</button>' : ''}</div>` : ''}
       <p style="margin:14px 0 0;font-size:15px;color:#d1d1d6;line-height:1.45">${ri.R.est ? `Temps prévu saisi par toi (touche le cadre pour le changer). Estimation de l’app : ${fDur(ri.estAuto)}.` : ri.kk ? `Touche le cadre pour saisir ton temps prévu. Estimation : ${nf(ri.kk, 1)} km-effort à ${ri.kp.n ? `ton allure récente (${paceS(ri.kp.p)} par km-effort, ${plural(ri.kp.n, 'sortie')} trail des 8 dernières semaines)` : 'une allure par défaut de 6’15 par km-effort : synchronise tes sorties pour l’affiner'}.` : 'Ajoute la distance (colonne Distance de l’Excel ou GPX) pour estimer ton temps.'}</p></div>`;
     const it = ri.items.slice().sort((a, b) => a.m - b.m), food = it.filter((x) => TY[x.type][1] > 0), total = it.reduce((x, y) => x + TY[y.type][1], 0), per = Math.round(total / (ri.est / 60));
@@ -3296,7 +3339,7 @@ var IV = (function(){
     const tested = A.filter((a) => String(a.s).slice(0, 10) >= P.addD(TODAY, -60) && ATE[a.id] && Object.values(ATE[a.id]).some(Boolean)).length, longs = A.filter((a) => String(a.s).slice(0, 10) >= P.addD(TODAY, -60) && (a.dur || 0) >= 75 * 60).length;
     const bar = (lab, v, goal, u, col) => { const ok = goal && v >= goal, p = goal ? Math.min(100, (v / goal) * 100) : 0; return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px"><span style="font-size:16px">${lab}</span><span class="tcap" style="${ok ? 'color:#30D158' : ''}">${nf(v, u === 'km' ? 1 : 0)} / ${nf(goal, u === 'km' ? 1 : 0)} ${u}${ok ? ' ✓' : ''}</span></div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:8px"><i style="display:block;width:${p.toFixed(0)}%;height:100%;border-radius:3px;background:${ok ? '#30D158' : col}"></i></div></div>`; };
     const rbSec = `<div class="trh"><h3>Ravitos et passages</h3><button class="tpill${TRRB ? ' on' : ''}" data-tr="rbedit">${TRRB ? 'Terminé' : '✎ Modifier'}</button></div>${rbView(ri.rbAll, { scope: 'trail', edit: TRRB, start: ri.start, rows: ri.R.rb || ri.rbDef, pic: 'flasque' })}`;
-    main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}<h3>Le parcours et tes prises</h3>${prof}${tiles}${rbSec}
+    main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}${rn.dots}<h3>Le parcours et tes prises</h3>${prof}${tiles}${rbSec}
       <h3>Avant</h3>${lst(before)}</div><div>
       <div class="trh"><h3>Pendant</h3><button class="tpill${TREDIT ? ' on' : ''}" data-tr="edit">${TREDIT ? 'Terminé' : '✎ Ajuster le plan'}</button></div>${during}
       <h3>Après</h3>${lst([['recup', 'Dans les 30 min', 'Boisson de récupération', 'Ou un lait chocolaté et une banane.'], ['pates', 'Dans les 2 h', 'Un vrai repas', 'Glucides et protéines. Continue à boire.']])}
@@ -3460,11 +3503,6 @@ var IV = (function(){
     const items = (R.items || triPlan(B, every)).map((x) => Object.assign({}, x, { seg: segAt(x.m) }));
     return { s, key, R, f, F, sw, bk, rn, upB, rbRDef, rbAllR, rbAllB, GB, CB, GR, CR, pf, tm, B, est: acc, start, aid, every, gphB, gphR, mlh, items, lieu: xcol(s, /^lieu|^ville|^place|^endroit/) };
   }
-  function triChips(cur, nav) {
-    const L = upTri();
-    if (L.length < 2) return '';
-    return `<div class="tchips" role="group" aria-label="Choisir la course">${L.map((s) => { const k = rk(s), on = cur && rk(cur) === k; return `<button class="tpill${on ? ' on' : ''}" aria-pressed="${on}" data-tri="${nav ? 'go' : 'sel'}:${esc(k)}">${esc(s.title.length > 26 ? s.title.slice(0, 25) + '…' : s.title)} · ${esc(fShort(s.d))}</button>`; }).join('')}</div>`;
-  }
   // barres empilées : heures par discipline et par semaine
   function svgStack(W3) {
     const W = 330, H = 150, bl = 6, bt = 16, bb = 22, n = W3.length, mx = Math.max(1, ...W3.map((w) => w.swim + w.bike + w.run)) * 1.15, bw = (W - 2 * bl) / n;
@@ -3483,15 +3521,17 @@ var IV = (function(){
     const A = allActs().filter((a) => ['swim', 'bike', 'run', 'tri'].includes(sportA(a))).sort((a, b) => (a.s < b.s ? 1 : -1));
     const mon = TODAY.slice(0, 7), AM = A.filter((a) => String(a.s).slice(0, 7) === mon), mName = DF({ month: 'long' }).format(toD(TODAY));
     const km = (sp) => AM.filter((a) => sportA(a) === sp).reduce((x, a) => x + (a.dist || 0), 0) / 1000, hrs = (L) => L.reduce((x, a) => x + (a.dur || a.mov || 0), 0) / 3600;
-    const nr = selTri();
-    let hero;
-    if (nr) {
+    const nr = selTri(), RL = upTri();
+    const rcard = (nr) => {
       const ri = triInfo(nr), dd = daysTo(nr.d);
-      hero = `<a class="tcard" style="--g:#0A84FF;margin-top:18px" href="#tri/c/${encodeURIComponent(ri.key)}" data-v="tri/c/${esc(ri.key)}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><p class="tsub" style="color:#d1d1d6">${upTri()[0] === nr ? 'Prochain triathlon' : 'Course à venir'} · ${esc(fShort(nr.d))}</p><p style="margin:6px 0 0;font-size:26px;letter-spacing:-.3px">${esc(nr.title)}</p></div>${pic('nage', 52)}</div>
+      return `<a class="tcard" style="--g:#0A84FF" href="#tri/c/${encodeURIComponent(ri.key)}" data-v="tri/c/${esc(ri.key)}"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><p class="tsub" style="color:#d1d1d6">${upTri()[0] === nr ? 'Prochain triathlon' : 'Course à venir'} · ${esc(fShort(nr.d))}</p><p style="margin:6px 0 0;font-size:26px;letter-spacing:-.3px">${esc(nr.title)}</p></div>${pic('nage', 52)}</div>
         <div style="display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px 18px;margin-top:12px"><div style="flex:none"><span class="tnum" style="font-size:72px">${dd || 'J'}</span><span class="tsub" style="display:inline;margin-left:6px">${dd ? (dd > 1 ? 'jours' : 'jour') : 'aujourd’hui'}</span></div><div style="display:flex;flex-direction:column;gap:2px;padding-bottom:8px"><span style="font-size:15px">${ri.f ? 'Format ' + esc(FMT[ri.f][0]) + ' · ' : ''}${nf(ri.sw)} m · ${nf(ri.bk, 1)} km · ${nf(ri.rn, 1)} km</span><span class="tcap">≈ ${fDur(ri.est)} selon ta forme actuelle</span></div></div>
         <div class="tbar" style="margin-top:14px;height:10px">${['swim', 't1', 'bike', 't2', 'run'].map((k) => `<i style="flex-grow:${ri.tm[k]};background:${SEGC[k]}"></i>`).join('')}</div>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)"><span style="font-size:16px">Plan de course, transitions et nutrition</span>${CHEV}</div></a>`;
-    } else hero = `<div class="tflat" style="margin-top:18px"><div style="display:flex;gap:14px;align-items:center">${pic('drapeau', 46)}<div><p class="tlab">Aucun triathlon à venir</p><p class="tcap" style="margin:4px 0 0">Dans ton Excel, écris « Triathlon M », « 70.3 » ou « Ironman » dans le titre, avec « Compétition » dans la colonne Type. Colonnes facultatives : Natation (m), Vélo (km), Course (km), Départ.</p></div></div></div>`;
+        <i class="tsp"></i><div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)"><span style="font-size:16px">Plan de course, transitions et nutrition</span>${CHEV}</div></a>`;
+    };
+    let hero;
+    if (nr) hero = raceCar('tri', RL, rcard, nr, 'Triathlons à venir');
+    else hero = `<div class="tflat" style="margin-top:18px"><div style="display:flex;gap:14px;align-items:center">${pic('drapeau', 46)}<div><p class="tlab">Aucun triathlon à venir</p><p class="tcap" style="margin:4px 0 0">Dans ton Excel, écris « Triathlon M », « 70.3 » ou « Ironman » dans le titre, avec « Compétition » dans la colonne Type. Colonnes facultatives : Natation (m), Vélo (km), Course (km), Départ.</p></div></div></div>`;
     // 12 semaines : heures par discipline
     const m0 = P.monday(TODAY), W3 = [];
     for (let i = 11; i >= 0; i--) { const a = P.addD(m0, -7 * i), b = P.addD(a, 6), L = A.filter((x) => { const d = String(x.s).slice(0, 10); return d >= a && d <= b; }); W3.push({ swim: hrs(L.filter((x) => sportA(x) === 'swim')), bike: hrs(L.filter((x) => sportA(x) === 'bike')), run: hrs(L.filter((x) => sportA(x) === 'run')), l: i % 3 === 0 ? fShort(a).replace('.', '') : '' }); }
@@ -3511,11 +3551,11 @@ var IV = (function(){
     let ins = '';
     const swp = sw8.filter((a) => a.dist > 400 && (a.mov || a.dur)).map((a) => ((a.mov || a.dur) / a.dist) * 100);
     if (swp.length >= 3) { const dv = Math.round(swp[0] - avg(swp.slice(1))); if (Math.abs(dv) >= 2) ins = dv < 0 ? `Tu nages plus vite : ${p100(swp[0])} /100 m à ta dernière séance, ${Math.abs(dv)} s de mieux que ta moyenne des 8 semaines.` : `Dernière séance de natation plus lente : ${p100(swp[0])} /100 m, ${dv} s de plus que ta moyenne.`; }
-    if (!ins && nr) { const need = triInfo(nr); if (lbk && lbk.dist / 1000 < need.bk * 0.75) ins = `Ta plus longue sortie vélo (${nf(lbk.dist / 1000)} km) reste loin des ${nf(need.bk)} km de la course : prévois une sortie longue.`; else if (!bricks) ins = 'Aucun enchaînement vélo + course depuis 8 semaines : place-en un pour habituer tes jambes.'; }
+    if (!ins && RL[0]) { const need = triInfo(RL[0]); if (lbk && lbk.dist / 1000 < need.bk * 0.75) ins = `Ta plus longue sortie vélo (${nf(lbk.dist / 1000)} km) reste loin des ${nf(need.bk)} km de la course : prévois une sortie longue.`; else if (!bricks) ins = 'Aucun enchaînement vélo + course depuis 8 semaines : place-en un pour habituer tes jambes.'; }
     if (!ins && bricks) ins = `${plural(bricks, 'enchaînement')} vélo + course sur les 8 dernières semaines.`;
     const upc = S.filter((s) => s.d >= TODAY && ['swim', 'bike', 'run', 'brick', 'tri'].includes(sportS(s))).slice(0, 25);
     const done = A.slice(0, 30).map((a) => { const sp = sportA(a), T = trOf(a); return `<li><a class="trow" href="#tri/a/${encodeURIComponent(a.id)}" data-v="tri/a/${esc(a.id)}"><span class="dt2"><span class="tcap">${esc(fWd(String(a.s).slice(0, 10)))}</span><b>${+String(a.s).slice(8, 10)}</b></span>${pic(SPC[sp][2], 34)}<span class="tb2"><span style="display:block">${esc(a.n || SPC[sp][0])}</span><span class="tcap">${triFigs(a).join(' · ')}</span></span>${T && sp === 'bike' ? svgMini(trCalc(T), SPC[sp][1]) : ''}</a></li>`; }).join('');
-    main.innerHTML = `<div class="in"><div class="trgrid"><div>${triChips(nr, false)}${hero}
+    main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}
       <div class="tg2"><div class="tcard" style="--g:#64D2FF;min-height:150px;display:flex;flex-direction:column"><p class="tlab">Natation</p><p class="tcap" style="margin:2px 0 0">${esc(mName)}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(km('swim'), 1)}</span><span class="tsub" style="display:inline"> km</span></div></div>
       <div class="tcard" style="--g:#FFB340;min-height:150px;display:flex;flex-direction:column"><p class="tlab">Vélo</p><p class="tcap" style="margin:2px 0 0">${esc(mName)}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(km('bike'))}</span><span class="tsub" style="display:inline"> km</span></div></div>
       <div class="tcard" style="--g:#FF6B57;min-height:150px;display:flex;flex-direction:column"><p class="tlab">Course à pied</p><p class="tcap" style="margin:2px 0 0">${esc(mName)}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(km('run'))}</span><span class="tsub" style="display:inline"> km</span></div></div>
@@ -3559,9 +3599,11 @@ var IV = (function(){
   function vTriRace(s) {
     const ri = triInfo(s), dd = daysTo(s.d), key = ri.key, R = ri.R, chk = R.chk || {};
     if (isTriRace(s) && TRISEL !== key) { TRISEL = key; LS.set('mp.trisel', key); }
-    hd.innerHTML = `<div class="in"><div class="tback"><button class="tpill" data-v="tri">${BACK}Triathlon</button><span class="tpill2" style="color:#64D2FF;background:rgba(100,210,255,.14)">${ri.f ? 'Format ' + esc(FMT[ri.f][0]) : 'Format à préciser'}</span></div>${isTriRace(s) ? triChips(s, true) : ''}<h1 style="margin-top:16px">${esc(s.title)}</h1><p class="tsub">${esc(fLong(s.d))} ${s.d.slice(0, 4)} · départ ${esc(hClock(ri.start, 0))}${ri.lieu ? ' · ' + esc(ri.lieu) : ''}</p></div>`;
+    hd.innerHTML = `<div class="in"><div class="tback"><button class="tpill" data-v="tri">${BACK}Triathlon</button><span class="tpill2" style="color:#64D2FF;background:rgba(100,210,255,.14)">${ri.f ? 'Format ' + esc(FMT[ri.f][0]) : 'Format à préciser'}</span></div><h1 style="margin-top:16px">${esc(s.title)}</h1><p class="tsub">${esc(fLong(s.d))} ${s.d.slice(0, 4)} · départ ${esc(hClock(ri.start, 0))}${ri.lieu ? ' · ' + esc(ri.lieu) : ''}</p></div>`;
     const man = ['tsw', 't1', 'tbk', 't2', 'trn'].some((k) => R[k] != null);
-    const hero = `<div class="tcard" style="--g:#0A84FF;margin-top:14px"><button class="tbtn" data-tri="estedit" aria-expanded="${TRIEST}"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">${man ? 'temps prévu' : 'temps estimé'} ✎</div></div><div><span class="tnum" style="font-size:34px">${hClock(ri.start, ri.est).replace(' h ', 'h')}</span><div class="tcap" style="margin-top:6px">arrivée vers</div></div></div>
+    const rn = raceNav(upTri(), ri.key, 'tri/c/'), tin = SWD ? ' tin-' + SWD : '';
+    SWD = '';
+    const hero = `<div class="tcard${tin}" style="--g:#0A84FF;margin-top:14px"${rn.at}><button class="tbtn" data-tri="estedit" aria-expanded="${TRIEST}"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">${man ? 'temps prévu' : 'temps estimé'} ✎</div></div><div><span class="tnum" style="font-size:34px">${hClock(ri.start, ri.est).replace(' h ', 'h')}</span><div class="tcap" style="margin-top:6px">arrivée vers</div></div></div>
       <div class="tbar" style="margin-top:14px;height:10px">${['swim', 't1', 'bike', 't2', 'run'].map((k) => `<i style="flex-grow:${ri.tm[k]};background:${SEGC[k]}"></i>`).join('')}</div>
       <div class="tg3" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px">${['swim', 't1', 'bike', 't2', 'run'].map((k) => `<div><div style="font-size:15px;font-variant-numeric:tabular-nums">${hm(ri.tm[k])}</div><div class="tcap">${{ swim: 'natation', t1: 'T1', bike: 'vélo', t2: 'T2', run: 'course' }[k]}</div></div>`).join('')}</div></button>
       ${TRIEST ? `<div style="margin-top:10px">${[['tsw', 'Natation', ri.tm.swim], ['t1', 'Transition 1', ri.tm.t1], ['tbk', 'Vélo', ri.tm.bike], ['t2', 'Transition 2', ri.tm.t2], ['trn', 'Course à pied', ri.tm.run]].map((x) => `<div class="trf"><label for="tq2-${x[0]}">${x[1]} (h:mm)</label><input id="tq2-${x[0]}" data-tf="${x[0]}" type="text" inputmode="numeric" value="${hm(x[2])}"></div>`).join('')}</div><div class="bf" style="margin-top:8px"><button class="btn pri" data-tri="estedit">OK</button>${man ? '<button class="btn" data-tri="estreset">Revenir à l’estimation</button>' : ''}</div>` : ''}
@@ -3603,7 +3645,7 @@ var IV = (function(){
     const cnt = {}; it.forEach((x) => { cnt[x.type] = (cnt[x.type] || 0) + 1; });
     const bag = [['gel', (cnt.gel || 0) + (cnt.gelc || 0), 'gel', 'gels'], ['bidon', Math.max(1, Math.ceil((cnt.bidon || 0) / 3)), 'bidon', 'bidon'], ['barre', cnt.barre ? Math.ceil(cnt.barre / 2) : 0, 'barre', 'barre'], ['pate', cnt.pate || 0, 'pate', 'pâte de fruits'], ['sel', Math.max(1, Math.round(ri.est / 60)), 'sel', 'pastille']].filter((x) => x[1] > 0);
     const rbSec = `<div class="trh"><h3>Ravitos</h3><button class="tpill${TRIRB ? ' on' : ''}" data-tri="rbedit">${TRIRB ? 'Terminé' : '✎ Modifier'}</button></div><p class="tcap" style="margin:-4px 4px 8px">Vélo</p>${rbView(ri.rbAllB, { scope: 'trib', edit: TRIRB, start: ri.start, off: ri.B.bike[0], rows: ri.R.rbB || [], noUp: !ri.rbAllB.some((p) => p.up > 0), pic: 'bidon', from: 'début du vélo', empty: 'Aucun ravito vélo saisi : touche « Modifier » pour les ajouter (km, D+ cumulé, temps prévu).' })}<p class="tcap" style="margin:14px 4px 8px">Course à pied</p>${rbView(ri.rbAllR, { scope: 'trir', edit: TRIRB, start: ri.start, off: ri.B.run[0], rows: ri.R.rbR || ri.rbRDef, noUp: !ri.rbAllR.some((p) => p.up > 0), pic: 'goutte', from: 'début de la course à pied' })}`;
-    main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}<h3>Ta course, segment par segment</h3>${segs}${rbSec}${prof}${tiles}<h3>Avant</h3>${lst(before)}
+    main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}${rn.dots}<h3>Ta course, segment par segment</h3>${segs}${rbSec}${prof}${tiles}<h3>Avant</h3>${lst(before)}
       <h3>Transition 1</h3><div class="tflat" style="padding:4px 18px">${chkL(T1, 'a')}</div><h3>Transition 2</h3><div class="tflat" style="padding:4px 18px">${chkL(T2, 'b')}</div></div><div>
       <div class="trh"><h3>Pendant</h3><button class="tpill${TRIEDIT ? ' on' : ''}" data-tri="edit">${TRIEDIT ? 'Terminé' : '✎ Ajuster le plan'}</button></div>${during}
       <h3>Après</h3>${lst([['recup', 'Dans les 30 min', 'Boisson de récupération', 'Ou un lait chocolaté et une banane.'], ['pates', 'Dans les 2 h', 'Un vrai repas', 'Glucides et protéines. Continue à boire.']])}
@@ -3688,6 +3730,7 @@ var IV = (function(){
     if (THEME) THEME.content = TR ? '#000000' : CY || v === 'sante' ? '#0b1118' : '#c8432e';
     main.classList.toggle('anim', v !== LASTV);
     ({ aujourdhui: TR ? vTodayTr : vToday, 'a-venir': vNext, plan: TR ? vPlanTr : vPlan, sante: vSante, historique: vHist, fichier: vFile, trail: vTrail, tri: vTri })[v]();
+    carInit();
     if (CY && v !== LASTV) countUp();
     LASTV = v;
     bgSync();
@@ -3757,6 +3800,7 @@ var IV = (function(){
     if (ds.tr) { if (ds.tr.startsWith('mkrace')) closeSheet(); trAction(ds.tr); return; }
     if (ds.tri) { if (ds.tri.startsWith('mkrace')) closeSheet(); triAction(ds.tri); return; }
     if (ds.gpx) { GPXT = ds.gpx; const g = $('#gpxfi'); g.value = ''; g.click(); return; }
+    if (ds.dot != null) { const c = t.parentElement.previousElementSibling, ch = c && c.children[+ds.dot]; if (ch) c.scrollTo({ left: carCenter(c, ch), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
     if (ds.rbadd) { const g = rbGet(ds.rbadd); if (g) { const last = g.rows.reduce((x, r) => Math.max(x, +r.km || 0), 0), tot = g.tot || last + 10; g.rows.push({ n: 'Ravito ' + (g.rows.length + 1), km: Math.round(((last + tot) / 2) * 10) / 10, up: null, t: null }); g.save(g.rows); render(); } return; }
     if (ds.rbdel) { const [sc, i] = ds.rbdel.split('|'), g = rbGet(sc); if (g) { g.rows.splice(+i, 1); g.save(g.rows); render(); } return; }
     if (ds.gpxdel) { delete GPX[ds.gpxdel]; saveGpx(); render(); toast('GPX retiré.'); return; }
@@ -3862,6 +3906,18 @@ var IV = (function(){
     if (!ov.hidden || view() !== 'aujourdhui' || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { sel = P.addD(sel, e.key === 'ArrowLeft' ? -1 : 1); render(); }
   });
+  document.addEventListener('scroll', (e) => { const c = e.target; if (c && c.classList && c.classList.contains('tcar')) carScroll(c); }, true);
+  // page d'une course : glisser le cadre vers la gauche ou la droite
+  let sw0 = null;
+  document.addEventListener('touchstart', (e) => { const h = e.touches.length === 1 && e.target.closest && !e.target.closest('input,textarea,select') && e.target.closest('[data-sp],[data-sn]'); sw0 = h ? [e.touches[0].clientX, e.touches[0].clientY, h] : null; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!sw0) return;
+    const [x, y, h] = sw0, dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+    sw0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+    const v = dx < 0 ? h.dataset.sn : h.dataset.sp;
+    if (v) { SWD = dx < 0 ? 'l' : 'r'; TREST = false; TRIEST = false; TREDIT = false; TRIEDIT = false; go(v); }
+  }, { passive: true });
   let tx = null;
   main.addEventListener('touchstart', (e) => { if (view() === 'aujourdhui' && e.touches.length === 1) tx = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
   hd.addEventListener('touchstart', (e) => { if (view() === 'aujourdhui' && e.touches.length === 1) tx = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });

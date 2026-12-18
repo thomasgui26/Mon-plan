@@ -123,7 +123,8 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    - Aujourd'hui : séance du jour, prochain trail (compte à rebours), semaine, FC de repos en électrocardio
      animé, sommeil et VFC, séances suivantes.
    - Plan : bocal des séances faites, progression jour par jour, régularité (une case par jour), volume.
-   - Trail : prochaine course, D+, distance, temps et km-effort du mois, D+ par semaine, records, sorties
+   - Trail : courses à venir (faites glisser la carte vers la gauche ou la droite ; sur la page d'une
+     course, glissez le cadre violet pour passer à la suivante), D+, distance, temps et km-effort du mois, D+ par semaine, records, sorties
      faites et à venir. Une sortie faite ouvre son détail : tracé coloré selon la pente, profil avec les
      prises conseillées (à cocher), dénivelé km par km, répartition des pentes, toutes les stats, zones
      cardiaques et tableau km par km.
@@ -151,7 +152,7 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
 11. Mode Triathlon (option)
    Fichier > Affichage > « Mode Triathlon » : le même look sobre que le mode Trail, avec un onglet
    « Triathlon » à la place de l'onglet Trail. Un seul mode à la fois : cyberpunk, Trail ou Triathlon.
-   - Onglet Triathlon : prochain triathlon (choix entre plusieurs courses), kilomètres du mois en natation,
+   - Onglet Triathlon : triathlons à venir (faites glisser la carte vers la gauche ou la droite pour passer de l'un à l'autre), kilomètres du mois en natation,
      vélo et course, temps total, heures par discipline sur 12 semaines, spécifique par discipline sur
      8 semaines (allure /100 m, vitesse et puissance vélo, allure course, enchaînements vélo + course),
      séances faites et à venir. Une séance faite ouvre son détail : natation (allure /100 m), vélo
