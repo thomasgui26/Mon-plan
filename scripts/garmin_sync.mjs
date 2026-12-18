@@ -65,19 +65,19 @@ async function getToken() {
   console.log(`::add-mask::${t}`);
   return t;
 }
-async function api(p, params = {}) {
+async function apiText(p, params = {}) {
   const u = new URL(BASE + p);
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') u.searchParams.set(k, String(v));
   for (let a = 0; a < 4; a++) {
     const r = await fetch(u, { headers: { Authorization: `Bearer ${TOKEN}` } });
     if (r.status === 429 || r.status >= 500) { await sleep(3000 * (a + 1)); continue; }
-    if (r.status === 204) return null;
-    if (!r.ok) throw new Error(`${p} : HTTP ${r.status} ${(await r.text()).slice(0, 120).replace(/\s+/g, ' ')}`);
-    const t = await r.text();
-    return t ? JSON.parse(t) : null;
+    if (r.status === 204) return '';
+    if (!r.ok) { const e = new Error(`${p} : HTTP ${r.status} ${(await r.text()).slice(0, 120).replace(/\s+/g, ' ')}`); e.status = r.status; throw e; }
+    return r.text();
   }
   throw new Error(`${p} : Garmin ne répond pas (trop de requêtes ?)`);
 }
+async function api(p, params = {}) { const t = await apiText(p, params); return t ? JSON.parse(t) : null; }
 
 // temps passé dans chaque zone de FC (secondes), utilisé par le calcul de forme
 function zones(a) {
@@ -105,18 +105,58 @@ const TRAIL_UP = 150;
 const isTrail = (o) => /trail|hik|mountaineer|ultra/.test(o.t || '') || (/run|walk|jog/.test(o.t || '') && (o.up || 0) >= TRAIL_UP);
 // vélo en extérieur (10 km et plus) et natation en eau libre : tracé pour l'onglet Triathlon
 const isRoute = (o) => isTrail(o) || (/cycl|bik|ride|gravel/.test(o.t || '') && !/indoor|virtual|trainer|spin/.test(o.t || '') && (o.dist || 0) >= 10000) || /open_water/.test(o.t || '');
-async function track(id) {
-  const j = await api(`/activity-service/activity/${id}/details`, { maxChartSize: 2000, maxPolylineSize: 0 });
-  const ix = {};
-  ((j && j.metricDescriptors) || []).forEach((m) => { if (m && m.key != null) ix[m.key] = m.metricsIndex; });
-  const get = (r, k) => (ix[k] != null && Array.isArray(r.metrics) ? r.metrics[ix[k]] : null);
-  const rows = ((j && j.activityDetailMetrics) || []).map((r) => ({
-    d: get(r, 'sumDistance'), e: get(r, 'directElevation'), la: get(r, 'directLatitude'), lo: get(r, 'directLongitude'),
-    t: get(r, 'sumDuration') ?? get(r, 'sumElapsedDuration'), ts: get(r, 'directTimestamp'), hr: get(r, 'directHeartRate'),
-  })).filter((r) => typeof r.d === 'number' && isFinite(r.d));
+const hav = (a, b) => { const R = 6371e3, r = Math.PI / 180, dLa = (b.la - a.la) * r, dLo = (b.lo - a.lo) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.la * r) * Math.cos(b.la * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const tag = (x, n) => { const m = x.match(new RegExp(`<(?:\\w+:)?${n}[^>]*>([^<]*)<`)); return m ? m[1].trim() : null; };
+const nmb = (v) => (v == null || v === '' || !isFinite(+v) ? null : +v);
+// points GPX ou TCX -> lignes {d, e, la, lo, t, hr}
+function xmlRows(xml) {
+  const rows = [];
+  if (/<(\w+:)?Trackpoint\b/.test(xml)) {
+    for (const m of xml.matchAll(/<(?:\w+:)?Trackpoint\b[^>]*>([\s\S]*?)<\/(?:\w+:)?Trackpoint>/g)) {
+      const x = m[1];
+      rows.push({ d: nmb(tag(x, 'DistanceMeters')), e: nmb(tag(x, 'AltitudeMeters')), la: nmb(tag(x, 'LatitudeDegrees')), lo: nmb(tag(x, 'LongitudeDegrees')), ts: Date.parse(tag(x, 'Time') || '') || null, hr: nmb((x.match(/<(?:\w+:)?HeartRateBpm[^>]*>[\s\S]*?<(?:\w+:)?Value>([^<]*)</) || [])[1]) });
+    }
+  } else {
+    for (const m of xml.matchAll(/<(?:\w+:)?trkpt\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?trkpt>)/g)) {
+      const at = m[1], x = m[2] || '';
+      rows.push({ d: null, e: nmb(tag(x, 'ele')), la: nmb((at.match(/lat="([^"]+)"/) || [])[1]), lo: nmb((at.match(/lon="([^"]+)"/) || [])[1]), ts: Date.parse(tag(x, 'time') || '') || null, hr: nmb(tag(x, 'hr')) });
+    }
+  }
+  // distance cumulée calculée quand le fichier ne la donne pas
+  let acc = 0, last = null;
+  for (const r of rows) {
+    if (r.la != null && r.lo != null) { if (last) acc += hav(last, r); last = r; }
+    if (r.d == null) r.d = acc;
+  }
+  const t0 = (rows.find((r) => r.ts) || {}).ts;
+  rows.forEach((r) => { r.t = r.ts && t0 ? (r.ts - t0) / 1000 : null; });
+  return rows;
+}
+// adresses essayées dans l'ordre ; la première qui répond est gardée pour les passages suivants
+const TR_EP = [
+  { p: (id) => `/activity-service/activity/${id}/details`, q: { maxChartSize: 2000, maxPolylineSize: 0 }, json: true },
+  { p: (id) => `/download-service/export/gpx/activity/${id}` },
+  { p: (id) => `/download-service/export/tcx/activity/${id}` },
+];
+async function trackFrom(ep, id) {
+  const E = TR_EP[ep];
+  let rows;
+  if (E.json) {
+    const j = await api(E.p(id), E.q);
+    const ix = {};
+    ((j && j.metricDescriptors) || []).forEach((m) => { if (m && m.key != null) ix[m.key] = m.metricsIndex; });
+    const get = (r, k) => (ix[k] != null && Array.isArray(r.metrics) ? r.metrics[ix[k]] : null);
+    rows = ((j && j.activityDetailMetrics) || []).map((r) => ({
+      d: get(r, 'sumDistance'), e: get(r, 'directElevation'), la: get(r, 'directLatitude'), lo: get(r, 'directLongitude'),
+      t: get(r, 'sumDuration') ?? get(r, 'sumElapsedDuration'), ts: get(r, 'directTimestamp'), hr: get(r, 'directHeartRate'),
+    }));
+    const ts0 = rows.find((r) => typeof r.ts === 'number');
+    rows.forEach((r) => { if (typeof r.t !== 'number' && typeof r.ts === 'number' && ts0) r.t = (r.ts - ts0.ts) / 1000; });
+  } else rows = xmlRows(await apiText(E.p(id), E.q || {}));
+  return reduceTrack(rows.filter((r) => typeof r.d === 'number' && isFinite(r.d)));
+}
+function reduceTrack(rows) {
   if (rows.length < 10) return null;
-  const ts0 = rows.find((r) => typeof r.ts === 'number');
-  rows.forEach((r) => { if (typeof r.t !== 'number' && typeof r.ts === 'number' && ts0) r.t = (r.ts - ts0.ts) / 1000; });
   const tot = rows[rows.length - 1].d, keep = [0];
   let k = 0;
   for (let i = 1; i < 299; i++) { const goal = (tot * i) / 299; while (k < rows.length - 1 && rows[k].d < goal) k++; if (k !== keep[keep.length - 1]) keep.push(k); }
@@ -170,17 +210,32 @@ async function main() {
   }
 
   // tracés des sorties trail, vélo et eau libre : 25 au plus par passage, sur 180 jours ; les plus vieux d'un an sont retirés
+  // l'adresse qui marche est retenue (trApi.ep) ; si aucune ne répond, nouvel essai une semaine plus tard, sans alerte
   const T180 = addDays(TODAY, -180), T365 = addDays(TODAY, -365);
-  let nTr = 0;
-  try {
-    for (const a of [...acts.values()].reverse()) {
-      if (a.tr && a.s.slice(0, 10) < T365) delete a.tr;
-      if (nTr >= 25 || a.tr || a.noTr || a.s.slice(0, 10) < T180 || !isRoute(a)) continue;
-      nTr++;
-      try { const tr = await track(a.id); if (tr) a.tr = tr; else a.noTr = 1; }
-      catch (e) { if (/HTTP 40[134]/.test(e.message)) throw e; a.noTr = 1; }
+  let trApi = (prev && prev.trApi) || {};
+  const gone = (e) => [400, 401, 403, 404, 405, 410, 501].includes(e.status);
+  let nTr = 0, probes = 0, anyHard = false;
+  const off = trApi.ep === -1 && trApi.at && trApi.at > addDays(TODAY, -7);
+  for (const a of [...acts.values()].reverse()) {
+    if (a.tr && a.s.slice(0, 10) < T365) delete a.tr;
+    if (off || nTr >= 25 || a.tr || a.noTr || a.s.slice(0, 10) < T180 || !isRoute(a)) continue;
+    nTr++;
+    if (Number.isInteger(trApi.ep) && trApi.ep >= 0) {
+      try { const tr = await trackFrom(trApi.ep, a.id); if (tr) a.tr = tr; else a.noTr = 1; }
+      catch (e) { if (gone(e)) a.noTr = 1; else { nTr = 25; } } // panne passagère : on reprendra au prochain passage
+      continue;
     }
-  } catch (e) { warn.push('Tracés des sorties : ' + e.message); }
+    // recherche de l'adresse qui marche (3 sorties au plus)
+    let found = -1, hard = false;
+    for (let ep = 0; ep < TR_EP.length; ep++) {
+      try { const tr = await trackFrom(ep, a.id); found = ep; if (tr) a.tr = tr; else a.noTr = 1; break; }
+      catch (e) { if (!gone(e)) { hard = true; break; } }
+    }
+    if (found >= 0) { trApi = { ep: found, at: TODAY }; continue; }
+    if (hard) { anyHard = true; nTr = 25; continue; }
+    if (++probes >= 3) break;
+  }
+  if (probes && !anyHard && !(trApi.ep >= 0)) { trApi = { ep: -1, at: TODAY }; console.log(WHO + 'Tracés GPS non fournis par l\u2019API Garmin : nouvel essai dans une semaine.'); }
 
   // forme : FC de repos, sommeil, VFC sur 60 jours (les 4 derniers jours sont toujours relus ;
   // les jours plus anciens une seule fois). Une erreur ici n'arrête pas la synchro.
@@ -225,7 +280,7 @@ async function main() {
   }
 
   const list = [...acts.values()].sort((a, b) => (a.s < b.s ? -1 : 1));
-  const payload = { v: 1, updated: new Date().toISOString(), since, acts: list, days, warn };
+  const payload = { v: 1, updated: new Date().toISOString(), since, acts: list, days, warn, trApi };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(await encryptObj(payload, PASS, salt)));
   // journaux publics : aucun chiffre, aucune date, aucun contenu
