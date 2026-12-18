@@ -46,6 +46,10 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    Les séances se cochent toutes seules quand une activité du même jour leur correspond.
    Clé expirée : créez-en une nouvelle et remplacez le secret GARMIN_API_KEY.
    Option : variable SYNC_SINCE (AAAA-MM-JJ) pour fixer la date de départ du premier passage.
+   Deuxième compte Garmin (une autre personne, un autre téléphone) : ajoutez les secrets
+   GARMIN_API_KEY2 (sa clé Garmin) et SYNC_PASSWORD2 (un autre mot de passe). La même tâche produit un
+   second fichier chiffré, garmin2.enc. Dans l'app, cette personne saisit SYNC_PASSWORD2 : le mot de passe
+   choisit le compte. Si un compte échoue, l'autre est quand même mis à jour. Option : SYNC_SINCE2.
 
 6. Séances sur la montre (Intervals.icu, gratuit)
    L'app envoie les séances de course et de vélo des 14 prochains jours vers Intervals.icu,

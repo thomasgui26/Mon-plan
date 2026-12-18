@@ -1190,8 +1190,8 @@ var IV = (function(){
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
     return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64u(salt), iterations: iter || 310000 }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
   }
-  async function gFetch() {
-    const u = gUrl();
+  async function gFetch(url) {
+    const u = url || gUrl();
     if (!u) throw new Error('Adresse du fichier Garmin inconnue : indiquez-la dans Fichier.');
     let r;
     try { r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' }); } catch (e) { throw new Error('Pas de connexion : données Garmin non actualisées.'); }
@@ -1205,14 +1205,24 @@ var IV = (function(){
     if (!LS.set('mp.garmin', G)) toast('Stockage plein : données Garmin gardées pour cette session seulement.', 1);
     gMatch();
   }
+  // deux comptes possibles : garmin.enc (SYNC_PASSWORD) et garmin2.enc (SYNC_PASSWORD2) ; le mot de passe choisit le fichier
   async function gConnect(pass) {
-    const file = await gFetch();
-    const key = await gDerive(pass, file.salt, file.iter);
-    let data;
-    try { data = await gOpen(file, key); } catch (e) { throw new Error('Mot de passe incorrect.'); }
-    GK = { salt: file.salt, iter: file.iter, key: u8b64(await crypto.subtle.exportKey('raw', key)), url: gUrl() };
-    LS.set('mp.gkey', GK);
-    gStore(data);
+    const u0 = gUrl(), urls = [u0];
+    if (/\/garmin\.enc$/.test(u0)) urls.push(u0.replace(/garmin\.enc$/, 'garmin2.enc'));
+    let err = null, seen = false;
+    for (const u of urls) {
+      let file;
+      try { file = await gFetch(u); } catch (e) { if (!err) err = e; continue; }
+      seen = true;
+      const key = await gDerive(pass, file.salt, file.iter);
+      let data;
+      try { data = await gOpen(file, key); } catch (e) { continue; }
+      GK = { salt: file.salt, iter: file.iter, key: u8b64(await crypto.subtle.exportKey('raw', key)), url: u, acc: u === u0 ? 1 : 2 };
+      LS.set('mp.gkey', GK);
+      gStore(data);
+      return;
+    }
+    throw seen ? new Error('Mot de passe incorrect.') : err;
   }
   async function gSync(manual) {
     if (!GK || GK.stale || gBusy) return;
@@ -2650,10 +2660,10 @@ var IV = (function(){
 
   function gPanel() {
     const fmt = (t) => { try { return DF({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t)); } catch (e) { return ''; } };
-    if (GK && !GK.stale && G) return `<p>${plural(G.acts.length, 'activité')} sur ce téléphone. Dernière synchro GitHub : ${esc(fmt(G.updated))}.</p>${(G.warn || []).map((w) => `<p class="small warn">${esc(w)}</p>`).join('')}
+    if (GK && !GK.stale && G) return `<p>${GK.acc === 2 ? 'Compte Garmin 2 · ' : ''}${plural(G.acts.length, 'activité')} sur ce téléphone. Dernière synchro GitHub : ${esc(fmt(G.updated))}.</p>${(G.warn || []).map((w) => `<p class="small warn">${esc(w)}</p>`).join('')}
       <div class="bf"><button class="btn red" id="gsync">Actualiser</button><button class="btn" id="gforget">Déconnecter</button></div>
       <p class="small">Une séance se coche toute seule quand une activité Garmin du même jour lui correspond. Les données déchiffrées restent sur cet appareil.</p>`;
-    return `<p>${GK && GK.stale ? 'Le mot de passe de synchronisation a changé : ressaisissez-le.' : 'Entrez le mot de passe de synchronisation, celui du secret SYNC_PASSWORD de votre dépôt GitHub. Il est demandé une seule fois.'}</p>
+    return `<p>${GK && GK.stale ? 'Le mot de passe de synchronisation a changé : ressaisissez-le.' : 'Entrez le mot de passe de synchronisation : celui du secret SYNC_PASSWORD de votre dépôt GitHub, ou SYNC_PASSWORD2 pour le deuxième compte Garmin. Le mot de passe choisit le compte. Il est demandé une seule fois.'}</p>
       <form id="gform" class="fld"><label for="gpw">Mot de passe</label><input type="password" id="gpw" autocomplete="current-password" required><button class="btn red" type="submit" id="gsub">Se connecter</button></form>
       <details class="gadv"><summary>Adresse du fichier chiffré</summary><div class="fld" style="max-width:none"><input id="gurl" type="url" inputmode="url" value="${esc(gUrl())}" placeholder="https://raw.githubusercontent.com/…/garmin.enc"></div></details>`;
   }
