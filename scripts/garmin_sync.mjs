@@ -96,9 +96,11 @@ function pick(a) {
   for (const k of Object.keys(o)) if (o[k] === undefined || o[k] === '') delete o[k];
   return o;
 }
-// tracé des sorties trail (latitude, longitude, altitude, distance, temps, FC), réduit à 300 points, pour l'onglet Trail de l'app
+// tracé des sorties trail, vélo et eau libre (latitude, longitude, altitude, distance, temps, FC), réduit à 300 points, pour l'onglet Trail de l'app
 const TRAIL_UP = 150;
 const isTrail = (o) => /trail|hik|mountaineer|ultra/.test(o.t || '') || (/run|walk|jog/.test(o.t || '') && (o.up || 0) >= TRAIL_UP);
+// vélo en extérieur (10 km et plus) et natation en eau libre : tracé pour l'onglet Triathlon
+const isRoute = (o) => isTrail(o) || (/cycl|bik|ride|gravel/.test(o.t || '') && !/indoor|virtual|trainer|spin/.test(o.t || '') && (o.dist || 0) >= 10000) || /open_water/.test(o.t || '');
 async function track(id) {
   const j = await api(`/activity-service/activity/${id}/details`, { maxChartSize: 2000, maxPolylineSize: 0 });
   const ix = {};
@@ -163,18 +165,18 @@ async function main() {
     start += 99;
   }
 
-  // tracés des sorties trail : 25 au plus par passage, sur 180 jours ; les plus vieux d'un an sont retirés
+  // tracés des sorties trail, vélo et eau libre : 25 au plus par passage, sur 180 jours ; les plus vieux d'un an sont retirés
   const T180 = addDays(TODAY, -180), T365 = addDays(TODAY, -365);
   let nTr = 0;
   try {
     for (const a of [...acts.values()].reverse()) {
       if (a.tr && a.s.slice(0, 10) < T365) delete a.tr;
-      if (nTr >= 25 || a.tr || a.noTr || a.s.slice(0, 10) < T180 || !isTrail(a)) continue;
+      if (nTr >= 25 || a.tr || a.noTr || a.s.slice(0, 10) < T180 || !isRoute(a)) continue;
       nTr++;
       try { const tr = await track(a.id); if (tr) a.tr = tr; else a.noTr = 1; }
       catch (e) { if (/HTTP 40[134]/.test(e.message)) throw e; a.noTr = 1; }
     }
-  } catch (e) { warn.push('Tracés des sorties trail : ' + e.message); }
+  } catch (e) { warn.push('Tracés des sorties : ' + e.message); }
 
   // forme : FC de repos, sommeil, VFC sur 60 jours (les 4 derniers jours sont toujours relus ;
   // les jours plus anciens une seule fois). Une erreur ici n'arrête pas la synchro.
