@@ -182,6 +182,19 @@ ol.steps li{margin:6px 0}
 .czb{display:inline-flex;align-items:center;gap:2px;margin-left:auto;background:none;border:0;padding:8px 0;min-height:44px;color:inherit;opacity:.72;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 body.tr .czok{color:#30d158}
 .zm{position:fixed;inset:0;z-index:35}
+.spl{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.spl.dk{background:#000;color:#f5f5f7}
+.spl[hidden]{display:none}
+.splw{width:min(90vw,600px);height:auto;overflow:visible}
+.splw path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.spls{font-size:15px;letter-spacing:.02em;color:var(--mute);opacity:0;transform:translateY(6px);transition:opacity .6s ease,transform .6s ease}
+.spls.on{opacity:1;transform:none}
+.spl.dk .spls{color:#a1a1a6}
+.spl.out{transform:translateX(-100%);transition:transform .6s cubic-bezier(.7,0,.3,1)}
+.spl.fade{opacity:0;transition:opacity .4s}
+.splin .hd,.splin main{animation:splin .62s cubic-bezier(.25,.8,.25,1)}
+@keyframes splin{from{transform:translateX(26%);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.spls{transition:none}.splin .hd,.splin main{animation:none}}
 .bib[data-sw]{touch-action:pan-y}
 .swz{position:relative;will-change:transform}
 .swz .bib{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -734,6 +747,8 @@ body.tr .rlk{background:#fff}
 </style>
 </head>
 <body>
+<div class="spl" id="spl" aria-hidden="true"></div>
+<script>try{var m=function(k){return localStorage.getItem(k)==='true'};if(m('mp.trail')||m('mp.tri'))document.getElementById('spl').classList.add('dk')}catch(e){}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="tdh" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter><filter id="tdhb" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs></svg>
 <header class="hd" id="hd"><div class="in"><div class="bar"><span class="app">Mon plan</span></div><h1>Chargement…</h1></div></header>
 <main id="main"><noscript><div class="in"><p>Cette application a besoin de JavaScript.</p></div></noscript></main>
@@ -4489,6 +4504,85 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
   document.addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) importFile(f); });
   window.addEventListener('hashchange', render);
+
+  // ---------- écran d'accueil : « Bonjour … » écrit à la main, puis l'écran glisse vers l'app ----------
+  // au lancement, ou au retour dans l'app après plus de 5 minutes sans l'utiliser
+  const SPL_GAP = 5 * 60e3;
+  let splT = null;
+  const splSeen = () => { try { localStorage.setItem('mp.seen', String(Date.now())); } catch (e) {} };
+  // écriture « à la main » : chaque lettre est un tracé d'un seul trait. Tracés : EMS Tech (Sheldon B. Michaels, conversion
+  // SVG Windell H. Oskay), dérivée d'Architects Daughter (Kimberly Geswein) ; SIL Open Font License 1.1.
+  // dessiné trait après trait, lettre après lettre, à la vitesse d'un stylo, avec un léger tremblé d'enfant
+  const HW = {"A":[674,"M107 3L227 318L302 526L356 671L372 668L432 570L520 391L583 233L639 94L687 9","M195 243L312 268L447 309L561 331L668 356"],"B":[756,"M135 655L139 369L151 192L173 6L334 19L504 57L639 110L734 170L750 230L728 293L639 343L545 356L438 369L315 359L180 346L372 397L495 450L580 501L608 551L602 605L570 630L491 665L378 684L265 687L94 677"],"C":[747,"M580 646L542 680L447 693L328 655L220 580L154 485L120 403L104 312L101 217L151 129L214 63L290 28L391 16L513 35L611 85L696 151L756 202"],"D":[684,"M123 674L126 0L217 13L328 47L444 107L539 173L614 249L674 337L693 410L684 491L617 570L507 630L400 658L290 665L208 655L126 636"],"E":[621,"M539 668L129 655L126 309L548 356L129 309L142 22L627 54"],"F":[734,"M759 662L542 649L394 624L258 611L154 589L135 680L167 529L195 372L195 284L132 255L252 302L482 340L693 375L249 302L195 277L192 9"],"G":[747,"M548 680L457 671L359 624L287 561L230 501L170 394L129 280L123 176L142 101L189 47L280 9L375 25L488 79L561 132L617 186L630 211L636 403L331 350L743 419L639 400L639 -44"],"H":[602,"M154 677L142 343L142 189L164 0L145 328L91 309L220 334L365 350L548 359L548 674L545 280L558 129L573 50L592 13"],"I":[107,"M129 671L126 410L123 277L126 164L126 22"],"J":[548,"M532 671L539 309L532 173L510 88L479 44L416 19L340 22L268 35L183 63L126 107L88 145L82 173"],"K":[605,"M142 655L126 422L123 268L123 9","M595 665L428 536L315 450L198 387L145 346L126 265L239 220L387 154L498 101L586 44L627 19"],"L":[617,"M148 671L148 665L151 391L151 227L142 85L139 28L340 28L627 22"],"M":[841,"M113 28L145 346L170 573L192 662L211 668L255 636L331 482L410 331L479 189L523 252L639 469L743 671L765 655L788 564L810 410L835 246L860 13"],"N":[655,"M120 28L129 243L132 428L132 627L148 658L255 542L381 378L545 167L633 47L636 164L636 391L633 677"],"O":[693,"M403 677L321 662L233 605L164 520L110 410L104 280L148 145L217 79L293 38L400 28L532 41L639 113L706 230L709 350L693 466L630 564L592 617L532 652L460 677L403 677"],"P":[677,"M145 28L145 205L154 450L161 551L189 621L277 665L413 687L548 684L665 639L699 602L696 526L655 463L564 406L450 372L343 356L151 350"],"Q":[762,"M633 107L677 158L712 265L724 403L702 523L627 611L510 668L403 665L306 624L239 558L173 463L139 353L113 246L145 117L217 50L302 6L403 -9L488 3L561 32L643 98L747 32L586 142L441 274L422 277"],"R":[693,"M123 665L132 353L139 22L148 422L129 605L230 665L350 684L447 671L523 668L580 655L614 621L624 580L573 539L482 504L397 466L302 435L145 387L139 362L255 299L346 236L485 154L699 13L721 9"],"S":[674,"M630 665L501 643L369 608L249 573L198 532L173 501L164 472L189 428L321 384L444 340L570 290L639 252L680 217L677 183L624 120L501 57L356 9L249 3L173 13L129 35L113 66"],"T":[652,"M76 671L268 662L438 652L605 652L684 671","M331 652L309 337L299 170L299 28"],"U":[580,"M148 655L110 441L91 277L91 173L129 85L176 32L290 22L400 72L488 154L542 306L567 438L561 662L561 25"],"V":[633,"M85 662L365 44L403 38L526 350L668 671"],"W":[1017,"M110 671L372 32L450 211L598 551L639 510L709 400L819 176L895 35L945 176L989 369L1040 662"],"X":[639,"M104 668L284 422L510 186L665 44","M649 684L419 391L261 202L132 35L123 32"],"Y":[536,"M110 671L180 608L274 501L416 346L536 671L567 699L539 671L403 299L315 19"],"Z":[658,"M123 668L684 671L602 545L384 284L192 57L173 35L274 9L384 6L709 25"],"a":[532,"M536 277L479 151L387 66L321 28L258 6L170 16L123 47L110 145L158 243L220 337L321 406L397 441L454 441L523 428L536 381L548 3"],"b":[589,"M145 671L151 41L198 22L280 38L403 88L554 208L614 312L636 394L617 438L570 457L460 447L362 381L255 306L158 167"],"c":[602,"M536 416L504 444L410 454L309 416L224 353L132 233L104 107L164 35L287 -3L419 3L513 25L614 79"],"d":[558,"M554 652L539 387L532 217L539 79L542 19L536 183L444 85L296 19L192 13L120 54L98 161L151 265L280 353L397 372L485 359L542 299"],"e":[532,"M139 296L265 299L410 302L504 318L520 353L507 387L425 460L321 460L227 425L161 365L113 243L98 170L94 120L148 50L236 6L337 13L444 38L520 76L548 110"],"f":[602,"M611 542L523 636L419 684L350 690L268 636L230 551L230 460L246 375L280 183L293 25L268 255L82 227L435 274L598 296"],"g":[551,"M554 261L488 148L369 54L239 6L148 6L120 54L158 173L252 315L359 403L428 438L498 428L554 384L570 -63L558 -214L523 -309L479 -372L438 -406L384 -416L343 -419L230 -416"],"h":[517,"M139 668L129 356L139 6L164 271L243 372L334 428L416 425L472 378L529 271L539 167L542 28"],"i":[252,"M180 636L198 636","M205 447L214 44L233 25"],"j":[167,"M72 633L88 655","M94 491L94 312L107 104L117 -195L107 -312L76 -359L38 -372L9 -372L-72 -353L-123 -312"],"k":[501,"M91 674L110 293L110 13L117 246L205 321L432 472L126 258L246 170L517 22"],"l":[202,"M167 690L176 249L183 41"],"m":[847,"M123 463L129 3L167 318L230 413L340 460L406 463L450 435L485 350L472 3L507 324L583 410L690 460L781 460L838 435L850 356L854 208L860 13"],"n":[485,"M91 450L94 19L91 324L208 400L321 454L394 460L447 454L482 416L507 306L504 9"],"o":[554,"M346 469L220 413L154 318L110 224L132 98L173 28L306 6L416 35L529 107L592 224L570 369L520 425L463 460L346 469"],"p":[517,"M107 441L113 -378L110 378L224 441L353 469L498 447L545 378L536 271L491 198L400 120L306 72L117 25"],"q":[517,"M526 406L498 454L428 463L302 413L211 328L148 227L117 135L126 50L208 3L299 9L406 57L463 113L501 180L529 353L545 -406"],"r":[523,"M129 469L117 16L148 271L224 369L321 425L400 457L435 460L539 450L551 441"],"s":[466,"M501 428L469 460L375 460L268 438L170 387L129 321L129 249L170 217L261 217L359 236L422 233L472 214L504 186L495 139L397 63L271 28L198 0L167 3"],"t":[419,"M277 671L293 6L284 378L91 378L450 381"],"u":[501,"M135 460L110 315L101 148L139 50L217 9L350 19L425 66L466 85L507 142L536 202L513 472L545 13"],"v":[539,"M123 466L337 57L362 16L425 167L561 450"],"w":[775,"M110 460L180 236L249 98L296 25L315 38L403 312L419 372L460 343L621 47L662 22L806 457"],"x":[485,"M104 447L321 214L523 13L315 214L485 447L321 211L195 69L126 3"],"y":[589,"M113 425L438 -38L617 435L290 -425"],"z":[504,"M120 454L132 454L520 450L539 435L438 321L255 158L145 50L135 19L239 19L532 19L558 9"],"é":[532,"M139 296L265 299L410 302L504 318L520 353L507 387L425 460L321 460L227 425L161 365L113 243L98 170L94 120L148 50L236 6L337 13L444 38L520 76L548 110","M456 826L362 630"],"è":[532,"M139 296L265 299L410 302L504 318L520 353L507 387L425 460L321 460L227 425L161 365L113 243L98 170L94 120L148 50L236 6L337 13L444 38L520 76L548 110","M244 888L260 838L345 709"],"ê":[532,"M139 296L265 299L410 302L504 318L520 353L507 387L425 460L321 460L227 425L161 365L113 243L98 170L94 120L148 50L236 6L337 13L444 38L520 76L548 110","M231 570L250 608L317 655L359 629L409 575"],"ë":[532,"M139 296L265 299L410 302L504 318L520 353L507 387L425 460L321 460L227 425L161 365L113 243L98 170L94 120L148 50L236 6L337 13L444 38L520 76L548 110","M253 649L268 652","M515 626L530 629"],"à":[532,"M536 277L479 151L387 66L321 28L258 6L170 16L123 47L110 145L158 243L220 337L321 406L397 441L454 441L523 428L536 381L548 3","M268 858L283 808L369 678"],"â":[532,"M536 277L479 151L387 66L321 28L258 6L170 16L123 47L110 145L158 243L220 337L321 406L397 441L454 441L523 428L536 381L548 3","M244 612L265 653L337 705L384 677L438 617"],"ä":[532,"M536 277L479 151L387 66L321 28L258 6L170 16L123 47L110 145L158 243L220 337L321 406L397 441L454 441L523 428L536 381L548 3","M249 617L265 620","M501 653L517 656"],"î":[252,"M205 447L214 44L233 25","M146 612L167 654L240 706L287 677L342 617"],"ï":[252,"M205 447L214 44L233 25","M64 635L80 638","M363 644L379 647"],"ô":[554,"M346 469L220 413L154 318L110 224L132 98L173 28L306 6L416 35L529 107L592 224L570 369L520 425L463 460L346 469","M270 625L292 667L366 721L414 691L471 630"],"ö":[554,"M346 469L220 413L154 318L110 224L132 98L173 28L306 6L416 35L529 107L592 224L570 369L520 425L463 460L346 469","M236 640L251 643","M526 627L542 630"],"ù":[501,"M135 460L110 315L101 148L139 50L217 9L350 19L425 66L466 85L507 142L536 202L513 472L545 13","M249 876L265 825L350 696"],"û":[501,"M135 460L110 315L101 148L139 50L217 9L350 19L425 66L466 85L507 142L536 202L513 472L545 13","M246 617L266 659L339 710L385 682L440 622"],"ü":[501,"M135 460L110 315L101 148L139 50L217 9L350 19L425 66L466 85L507 142L536 202L513 472L545 13","M229 636L245 639","M506 634L522 638"],"ç":[602,"M377 1C370 -73 442 -152 298 -138","M536 416L504 444L410 454L309 416L224 353L132 233L104 107L164 35L287 -3L419 3L513 25L614 79"],"É":[621,"M539 668L129 655L126 309L548 356L129 309L142 22L627 54","M473 1058L378 862"],"È":[621,"M539 668L129 655L126 309L548 356L129 309L142 22L627 54","M158 1126L174 1076L259 946"],"Ê":[621,"M539 668L129 655L126 309L548 356L129 309L142 22L627 54","M226 769L245 808L313 856L357 829L407 774"],"À":[674,"M107 3L227 318L302 526L356 671L372 668L432 570L520 391L583 233L639 94L687 9","M195 243L312 268L447 309L561 331L668 356","M190 1124L206 1074L291 945"],"Â":[674,"M107 3L227 318L302 526L356 671L372 668L432 570L520 391L583 233L639 94L687 9","M195 243L312 268L447 309L561 331L668 356","M258 817L278 858L349 908L395 881L448 822"],"Î":[107,"M129 671L126 410L123 277L126 164L126 22","M37 811L57 851L128 901L173 874L226 816"],"Ô":[693,"M403 677L321 662L233 605L164 520L110 410L104 280L148 145L217 79L293 38L400 28L532 41L639 113L706 230L709 350L693 466L630 564L592 617L532 652L460 677L403 677","M250 805L270 846L342 897L387 869L441 810"],"Ù":[580,"M148 655L110 441L91 277L91 173L129 85L176 32L290 22L400 72L488 154L542 306L567 438L561 662L561 25","M166 1122L181 1072L266 943"],"Û":[580,"M148 655L110 441L91 277L91 173L129 85L176 32L290 22L400 72L488 154L542 306L567 438L561 662L561 25","M205 768L224 806L291 854L335 828L385 773"],"Ç":[747,"M391 16C384 -58 456 -138 312 -123","M580 646L542 680L447 693L328 655L220 580L154 485L120 403L104 312L101 217L151 129L214 63L290 28L391 16L513 35L611 85L696 151L756 202"],"'":[142,"M148 611L107 479"]," ":[378],"-":[318,"M110 233L227 252L309 261"],".":[110,"M98 9L113 13"],"!":[88,"M122 684L118 202","M137 25L115 9"]};
+  function hwSvg(txt) {
+    let x = 0, seed = [...txt].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const gs = [...txt].map((ch) => {
+      const g = HW[ch] || HW[ch.normalize('NFD').replace(/[\u0300-\u036f]/g, '')];
+      if (!g || ch === ' ') { x += g ? g[0] : 300; return ''; }
+      const w = g[0], r = (rnd() - 0.5) * 5, dy = (rnd() - 0.5) * 28, sc = 0.97 + rnd() * 0.06, k = x;
+      x += w * (0.97 + rnd() * 0.05);
+      return `<g transform="translate(${Math.round(k)} ${Math.round(dy)}) rotate(${r.toFixed(1)} ${Math.round(w / 2)} 350) scale(${sc.toFixed(3)})">${g.slice(1).map((d) => `<path d="${d}"/>`).join('')}</g>`;
+    }).join('');
+    const W = Math.max(400, Math.round(x));
+    return `<svg class="splw" viewBox="-60 -880 ${W + 120} 1180" role="img" aria-label="${esc(txt)}"><defs><filter id="hwf" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="11"/></filter></defs><g filter="url(#hwf)" stroke-width="36"><g transform="scale(1 -1)">${gs}</g></g></svg>`;
+  }
+  function hwPlay(svg, still) {
+    const ps = svg ? [...svg.querySelectorAll('path')] : [];
+    if (!ps.length) return 0;
+    const L = ps.map((p) => { try { return p.getTotalLength(); } catch (e) { return 300; } });
+    ps.forEach((p, i) => { p.style.strokeDasharray = `${L[i] + 2} ${L[i] + 2}`; p.style.strokeDashoffset = still ? '0' : String(L[i] + 2); });
+    if (still || !ps[0].animate) { ps.forEach((p) => { p.style.strokeDashoffset = '0'; }); return 0; }
+    const letters = new Set(ps.map((p) => p.parentNode)).size, tot = L.reduce((a, b) => a + b, 0);
+    const pauses = (ps.length - letters) * 70 + (letters - 1) * 120, D = Math.min(3400, Math.max(2000, 900 + letters * 170));
+    const v = tot / Math.max(800, D - pauses);
+    let t = 380, prev = null;
+    ps.forEach((p, i) => {
+      if (prev) t += p.parentNode === prev ? 70 : 120;
+      const dur = Math.max(70, L[i] / v);
+      p.animate([{ strokeDashoffset: L[i] + 2 }, { strokeDashoffset: 0 }], { duration: dur, delay: t, easing: 'cubic-bezier(.4,.1,.45,1)', fill: 'forwards' });
+      t += dur; prev = p.parentNode;
+    });
+    return t;
+  }
+  function splHide(fast) {
+    const el = $('#spl');
+    if (!el || el.hidden || el.classList.contains('out')) return;
+    clearTimeout(splT);
+    const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.classList.add(rm || fast === 'fade' ? 'fade' : 'out');
+    if (!rm) { document.body.classList.add('splin'); setTimeout(() => document.body.classList.remove('splin'), 700); }
+    setTimeout(() => { el.hidden = true; el.classList.remove('out', 'fade'); el.innerHTML = ''; }, rm ? 420 : 640);
+  }
+  function splShow() {
+    const el = $('#spl');
+    if (!el) return;
+    el.classList.toggle('dk', !!TR);
+    el.classList.remove('out', 'fade');
+    el.hidden = false;
+    const who = (TRS && TRS.name ? String(TRS.name).trim().split(/\s+/)[0] : '').slice(0, 18), txt = 'Bonjour' + (who ? ' ' + who : '');
+    const day = cap(DF({ weekday: 'long', day: 'numeric', month: 'long' }).format(toD(localYmd())));
+    el.innerHTML = `${hwSvg(txt)}<p class="spls">${esc(day)}</p>`;
+    clearTimeout(splT);
+    const rm = matchMedia('(prefers-reduced-motion: reduce)').matches, tEnd = hwPlay(el.querySelector('svg'), rm);
+    setTimeout(() => { const d = el.querySelector('.spls'); if (d) d.classList.add('on'); }, rm ? 0 : Math.max(0, tEnd - 250));
+    splT = setTimeout(() => splHide(), rm ? 1400 : tEnd + 1000);
+  }
+  $('#spl').addEventListener('click', () => splHide());
+  {
+    let upd = false;
+    try { upd = sessionStorage.getItem('mp.upd') === '1'; sessionStorage.removeItem('mp.upd'); } catch (e) {}
+    const last = +(localStorage.getItem('mp.seen') || 0);
+    // un rechargement dû à une mise à jour ne relance l'écran que si l'app dormait depuis plus de 5 minutes
+    if (!upd || Date.now() - last > SPL_GAP) splShow(); else { $('#spl').hidden = true; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { splSeen(); return; }
+    const last = +(localStorage.getItem('mp.seen') || 0);
+    if (last && Date.now() - last > SPL_GAP) splShow();
+  });
+  window.addEventListener('pagehide', splSeen);
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     if (gDue()) gSync(false);
@@ -4511,10 +4605,10 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!hadSW) { hadSW = true; return; } // première installation : rien à recharger
       if (reloading) return;
-      reloading = true; location.reload();
+      reloading = true; try { sessionStorage.setItem('mp.upd', '1'); } catch (e) {} location.reload();
     });
     navigator.serviceWorker.register('sw.js').then((reg) => {
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && reg && reg.update) reg.update().catch(() => {}); });
     }).catch(() => {});
   }
 }
