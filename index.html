@@ -173,6 +173,20 @@ ol.steps li{margin:6px 0}
 .tabs [aria-current=page]{color:var(--acc);font-weight:600}
 @media(min-width:900px){.tabs{left:50%;right:auto;bottom:16px;width:500px;transform:translateX(-50%);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px -12px rgba(0,0,0,.3);padding-bottom:0;overflow:hidden}}
 .ov{position:fixed;inset:0;z-index:30;background:rgba(25,10,5,.5);display:flex;align-items:flex-end;justify-content:center}
+.bib.cz{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease}
+.bib.cz:active{transform:scale(.985)}
+.czf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.czok{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--ok)}
+.czok svg{width:16px;height:16px;flex:none}
+.czb{display:inline-flex;align-items:center;gap:2px;margin-left:auto;background:none;border:0;padding:8px 0;min-height:44px;color:inherit;opacity:.72;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+body.tr .czok{color:#30d158}
+.zm{position:fixed;inset:0;z-index:35}
+.zm[hidden]{display:none}
+.zmbg{position:absolute;inset:0;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+.zms{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 60px) 12px calc(env(safe-area-inset-bottom) + 32px)}
+.zmc{max-width:640px;margin:0 auto}
+.zmc .bib{animation:none;margin:0;transform-origin:0 0;will-change:transform}
+.zmx{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:rgba(120,120,128,.36);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);cursor:pointer}
 .ov[hidden]{display:none}
 .sh{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:12px var(--g) calc(22px + var(--sb));-webkit-overflow-scrolling:touch}
 .sh .shx{display:flex;justify-content:flex-end;margin-bottom:10px}
@@ -705,6 +719,7 @@ body.tr .rlk{background:#fff}
 <div class="ov" id="ov" hidden><div class="sh" role="dialog" aria-modal="true" aria-label="Détail de la séance"><div class="shx"><button class="btn" id="shx">Fermer</button></div><div id="shb"></div></div></div>
 <input type="file" id="gpxfi" class="vh">
 <input type="file" id="fi" class="vh" accept=".xlsx,.xlsm,.xls,.ods,.csv,.numbers,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv">
+<div class="zm" id="zm" hidden><div class="zmbg"></div><div class="zms" id="zms" role="dialog" aria-modal="true" aria-label="Détail de la séance"><div class="zmc" id="zmc"></div></div><button class="zmx" id="zmx" aria-label="Fermer le détail"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script id="demo" type="application/json">[[1,1,"Endurance","Footing + lignes droites",45,8,"EF (70-75 % FCmax)","35 min en endurance fondamentale, puis 6 lignes droites de 80 m. Retour en marchant entre chaque.","","Fondation"],[1,3,"Fractionné","Fartlek 8 × 1 min",50,9,"Allure 10 km","Échauffement 20 min en EF.\n8 × (1 min vite / 1 min lent).\nRetour au calme 10 min.","Sur terrain plat si possible.","Fondation"],[1,5,"Renforcement","Renfo course à pied",30,null,"Modérée","3 tours : 30 s gainage face, 2 × 20 s gainage latéral, 15 squats, 10 fentes par jambe, 15 montées sur pointes.","","Fondation"],[1,6,"Sortie longue","Sortie longue",70,12,"EF","70 min en endurance fondamentale, terrain vallonné possible.","Tester la boisson d'effort.","Fondation"],[2,1,"Endurance","Footing",45,8,"EF","45 min en aisance respiratoire, vous devez pouvoir parler.","","Fondation"],[2,3,"Fractionné","VMA courte 2 × 10 × 30/30",50,9,"VMA 100 %","Échauffement 20 min + gammes.\n2 séries de 10 × (30 s vite / 30 s trot), 3 min entre les séries.\nRetour au calme 10 min.","","Fondation"],[2,5,"Vélo","Vélo ou home trainer",60,null,"Facile","Pédalage souple, cadence 85 à 95 tr/min.","Remplaçable par 45 min de natation.","Fondation"],[2,6,"Sortie longue","Sortie longue",75,13,"EF","75 min en endurance fondamentale.","","Fondation"],[3,1,"Endurance","Footing + gammes",50,9,"EF","40 min en EF, puis 10 min de gammes : talons-fesses, montées de genoux, foulées bondissantes.","","Fondation"],[3,3,"Fractionné","VMA 8 × 400 m",55,10,"VMA 95-100 %","Échauffement 20 min.\n8 × 400 m, récupération 1 min 30 en trottinant.\nRetour au calme 10 min.","","Fondation"],[3,5,"Renforcement","Renfo + mobilité",35,null,"Modérée","Circuit renfo (gainage, squats, fentes), puis 10 min de mobilité hanches et chevilles.","","Fondation"],[3,6,"Sortie longue","Sortie longue progressive",85,15,"EF puis allure marathon","65 min en EF, puis 20 min à allure marathon.","","Fondation"],[4,1,"Endurance","Footing",40,7,"EF","Footing tranquille.","Semaine allégée.","Développement"],[4,3,"Seuil","Seuil 3 × 8 min",60,11,"Seuil (85-88 % FCmax)","Échauffement 20 min.\n3 × 8 min à allure seuil, récupération 2 min en trottinant.\nRetour au calme 10 min.","","Développement"],[4,5,"Repos","Repos",null,null,"","Récupération : marche ou étirements doux si l'envie vous prend.","Semaine de Noël.","Développement"],[4,6,"Sortie longue","Sortie longue",80,14,"EF","80 min en endurance fondamentale.","","Développement"],[5,1,"Endurance","Footing + lignes droites",45,8,"EF","35 min en EF, puis 6 lignes droites de 100 m.","","Développement"],[5,3,"Fractionné","VMA longue 5 × 1000 m",65,12,"VMA 90-95 %","Échauffement 20 min.\n5 × 1000 m, récupération 2 min en trottinant.\nRetour au calme 10 min.","","Développement"],[5,5,"Renforcement","Renfo course à pied",35,null,"Modérée","4 tours : gainage, squats, fentes, montées sur pointes, pont fessier.","","Développement"],[5,6,"Sortie longue","Sortie longue",90,16,"EF + allure semi","90 min, dont les 15 dernières à allure semi.","","Développement"],[6,1,"Endurance","Footing",50,9,"EF","50 min en endurance fondamentale.","","Développement"],[6,3,"Seuil","Allure semi 2 × 15 min",65,12,"Allure semi","Échauffement 20 min.\n2 × 15 min à allure semi, récupération 3 min.\nRetour au calme 10 min.","","Développement"],[6,5,"Vélo","Vélo ou home trainer",60,null,"Facile","Pédalage souple.","","Développement"],[6,6,"Sortie longue","Sortie longue avec blocs",95,17,"EF + allure semi","60 min en EF, puis 3 × 8 min à allure semi (récupération 2 min), puis 5 min au calme.","","Développement"],[7,1,"Endurance","Footing + gammes",50,9,"EF","40 min en EF + 10 min de gammes.","","Développement"],[7,3,"Fractionné","6 × 1000 m",70,13,"Allure 10 km","Échauffement 20 min.\n6 × 1000 m à allure 10 km, récupération 1 min 30.\nRetour au calme 10 min.","","Développement"],[7,5,"Renforcement","Renfo + mobilité",35,null,"Modérée","Circuit renfo, puis mobilité.","","Développement"],[7,6,"Sortie longue","Sortie longue",100,18,"EF","100 min en EF, boire toutes les 20 à 30 min.","Tester les chaussures de course.","Développement"],[8,1,"Endurance","Footing",45,8,"EF","45 min en endurance fondamentale.","","Spécifique"],[8,3,"Seuil","Allure semi 3 × 3 km",70,14,"Allure semi","Échauffement 20 min.\n3 × 3 km à allure semi, récupération 3 min en trottinant.\nRetour au calme 10 min.","","Spécifique"],[8,5,"Vélo","Vélo ou home trainer",50,null,"Facile","Pédalage souple.","","Spécifique"],[8,6,"Sortie longue","Sortie longue spécifique",95,18,"EF + allure semi","45 min en EF, puis 2 × 4 km à allure semi, puis 10 min au calme.","","Spécifique"],[9,1,"Endurance","Footing + lignes droites",45,8,"EF","35 min en EF + 6 lignes droites.","","Spécifique"],[9,3,"Seuil","Allure semi 2 × 5 km",70,14,"Allure semi","Échauffement 20 min.\n2 × 5 km à allure semi, récupération 3 min.\nRetour au calme 10 min.","","Spécifique"],[9,5,"Renforcement","Renfo léger",25,null,"Faible","2 tours de gainage et de mobilité, sans charge.","","Spécifique"],[9,6,"Sortie longue","Sortie longue",80,15,"EF","80 min en endurance fondamentale.","Dernière sortie longue.","Spécifique"],[10,1,"Fractionné","Rappel 6 × 400 m",45,8,"Allure 10 km","Échauffement 20 min.\n6 × 400 m à allure 10 km, récupération 1 min.\nRetour au calme 10 min.","","Affûtage"],[10,3,"Endurance","Footing court",30,5,"EF","30 min très facile.","","Affûtage"],[10,5,"Endurance","Activation",20,4,"EF","15 min très facile + 3 lignes droites.","Retirer le dossard.","Affûtage"],[10,6,"Compétition","Semi-marathon",110,21.1,"Allure semi","Échauffement 10 min. Partir prudemment sur les 3 premiers km, puis tenir l'allure cible.","Petit-déjeuner 3 h avant le départ.","Affûtage"]]</script>
 <script>
@@ -1570,7 +1585,7 @@ var IV = (function(){
   const chip = (s) => `<span class="chip">${dotS(s.cat)}${esc(s.type || CAT[s.cat][0])}</span>`;
 
   // ---------- éléments ----------
-  function bib(s, label) {
+  function bib(s, label, cz) {
     const f = [];
     if (s.dur != null) f.push(['Durée', fDur(s.dur)]); else if (s.durT) f.push(['Durée', s.durT, 1]);
     if (s.dist != null) f.push(['Distance', fKm(s.dist)]); else if (s.distT) f.push(['Distance', s.distT, 1]);
@@ -1579,11 +1594,17 @@ var IV = (function(){
     const ga = actBy[s.id], isD = isDone(s);
     const trB = TRIM && s.d >= TODAY ? (isTriRace(s) ? `<button class="btn red" data-v="tri/c/${esc(rk(s))}">Plan de course triathlon</button>` : INSHEET && (s.cat === 'race' || sportS(s) === 'tri') ? `<button class="btn" data-tri="mkrace:${esc(rk(s))}">C’est mon triathlon : préparer le jour J</button>` : '') : TRAILM && isTrailS(s) && s.d >= TODAY ? (isRaceS(s) ? `<button class="btn red" data-v="trail/c/${esc(rk(s))}">Plan de course et nutrition</button>` : INSHEET ? `<button class="btn" data-tr="mkrace:${esc(rk(s))}">C’est ma course : préparer le jour J</button>` : '') : '';
     const ex = s.ex && s.ex.length ? `<div class="ex"><table><thead><tr><th>Exercice</th><th>Séries</th><th>Rép.</th><th>Charge</th>${s.ex.some((e) => e.rs) ? '<th>Récup</th>' : ''}</tr></thead><tbody>${s.ex.map((e) => `<tr><td>${esc(e.n)}${e.no ? `<span class="nb">${esc(e.no)}</span>` : ''}</td><td class="n">${esc(e.s)}</td><td class="n">${esc(e.r)}</td><td class="n">${esc(e.l)}</td>${s.ex.some((x) => x.rs) ? `<td class="n">${esc(e.rs)}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '';
-    return `<article class="bib" style="--g:var(${TR ? catV(s) : CAT[s.cat][1]})">${PINS}
-      <div class="bt"><span>${esc(label)}</span>${chip(s)}</div>
+    const head = `<div class="bt"><span>${esc(label)}</span>${chip(s)}</div>
       <h2>${esc(s.title)}</h2>
       ${s.od ? `<p class="mv">${SWI}Déplacée du ${esc(fLongL(s.od))}<button class="lnk2" data-unswap="${swOf(s.d)}">Annuler l'inversion</button></p>` : ''}
-      ${f.length ? `<div class="figs">${f.map((x) => `<div class="fig${x[2] ? ' txt' : ''}"><div class="l">${x[0]}</div><div class="v">${esc(x[1])}</div></div>`).join('')}</div>` : ''}
+      ${f.length ? `<div class="figs">${f.map((x) => `<div class="fig${x[2] ? ' txt' : ''}"><div class="l">${x[0]}</div><div class="v">${esc(x[1])}</div></div>`).join('')}</div>` : ''}`;
+    // carte compacte (Aujourd'hui) : l'essentiel, le reste s'ouvre en grand d'une touche
+    if (cz && ask !== s.id) return `<article class="bib cz" data-zoom="${esc(s.id)}" data-lbl="${esc(label)}" style="--g:var(${TR ? catV(s) : CAT[s.cat][1]})">${PINS}
+      ${head}${recoBlock(s)}
+      <div class="czf">${ga || isD ? `<span class="czok">${CHECK}${ga ? 'Faite, ' + srcName(ga) : 'Faite'}</span>` : '<span></span>'}<button class="czb" data-zopen="1">Voir le détail${CHEV}</button></div>
+    </article>`;
+    return `<article class="bib" style="--g:var(${TR ? catV(s) : CAT[s.cat][1]})">${PINS}
+      ${head}
       ${ga ? realBlock(s, ga) : ''}${recoBlock(s)}
       ${s.det ? `<p class="det">${esc(s.det)}</p>` : ''}${ex}
       ${s.notes ? `<div class="note"><b>Note</b>${esc(s.notes)}</div>` : ''}
@@ -1663,7 +1684,7 @@ var IV = (function(){
       }).join('')}</div></div>`;
     const l = byD[sel] || [];
     const lbl = sel === TODAY ? 'Séance du jour' : sel === P.addD(TODAY, 1) ? 'Demain' : sel < TODAY ? 'Séance passée' : 'Séance prévue';
-    const bibs = l.length ? l.map((s, i) => bib(s, lbl + (l.length > 1 ? ` (${i + 1} sur ${l.length})` : ''))).join('') : restBib(sel);
+    const bibs = l.length ? l.map((s, i) => bib(s, lbl + (l.length > 1 ? ` (${i + 1} sur ${l.length})` : ''), true)).join('') : restBib(sel);
     const next = S.filter((s) => s.d > sel).slice(0, 5);
     const ws = inP ? work(weeks[wi].s) : [];
     const wm = sum(ws, 'dur'), wk = sum(ws, 'dist'), wd = ws.filter(isDone).length;
@@ -3275,7 +3296,7 @@ var IV = (function(){
       <div class="week" role="group" aria-label="Jours de la semaine">${days.map((d) => { const l = byD[d] || []; return `<button class="day${d === sel ? ' on' : ''}${d === TODAY ? ' today' : ''}" data-day="${d}" aria-pressed="${d === sel}" aria-label="${esc(fLong(d))}${l.length ? ', ' + esc(l.map((s) => s.title).join(', ')) : ', repos'}"><span class="wd">${esc(cap(fWd(d).replace('.', '')).slice(0, 2))}</span><span class="dn">${+d.slice(8)}</span><span class="mk">${l.slice(0, 3).map((s) => `<i style="--c:var(${catV(s)})"></i>`).join('')}</span></button>`; }).join('')}</div></div>`;
     const l = byD[sel] || [];
     const lbl = sel === TODAY ? 'Séance du jour' : sel === P.addD(TODAY, 1) ? 'Demain' : sel < TODAY ? 'Séance passée' : 'Séance prévue';
-    const bibs = l.length ? l.map((s, i) => bib(s, lbl + (l.length > 1 ? ` (${i + 1} sur ${l.length})` : ''))).join('') : restBib(sel);
+    const bibs = l.length ? l.map((s, i) => bib(s, lbl + (l.length > 1 ? ` (${i + 1} sur ${l.length})` : ''), true)).join('') : restBib(sel);
     const sg = SUG.filter((x) => sel === TODAY || sel === x.d || sel === x.n).map(sugCard).join('');
     const xs = extraBy[sel] || [];
     // tuiles : prochain trail, semaine
@@ -3908,8 +3929,54 @@ var IV = (function(){
     LASTV = v;
     bgSync();
     if (openId) openSheet(openId);
+    if (ZID) zoomFill();
   }
   const go = (v) => { if (location.hash !== '#' + v) location.hash = v; else render(); };
+
+  // ---------- carte du jour : s'ouvre en grand avec un effet zoom (FLIP), se referme vers la carte ----------
+  let ZID = null, ZLBL = '', zBusy = false;
+  const zm = $('#zm'), zmc = $('#zmc'), zms = $('#zms'), zmx = $('#zmx');
+  const zRM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const zSrc = () => (ZID ? [...main.querySelectorAll('.bib[data-zoom]')].find((c) => c.dataset.zoom === ZID) || null : null);
+  function zFrom(c, r0) { // position et découpe qui superposent la grande carte à la petite
+    const r1 = c.getBoundingClientRect(), sc = r0.width / r1.width, rad = parseFloat(getComputedStyle(c).borderTopLeftRadius) || 0;
+    return { transform: `translate(${r0.left - r1.left}px, ${r0.top - r1.top}px) scale(${sc})`, clipPath: `inset(0 0 ${Math.max(0, r1.height - r0.height / sc)}px 0 round ${rad / sc}px)`, rad };
+  }
+  function zoomFill() {
+    const s = S.find((x) => x.id === ZID);
+    if (!s || view() !== 'aujourdhui') { closeZoom(true); return false; }
+    zmc.innerHTML = bib(s, ZLBL);
+    const src = zSrc(); if (src) src.style.visibility = 'hidden';
+    return true;
+  }
+  function openZoom(card) {
+    if (zBusy || !card) return;
+    ZID = card.dataset.zoom; ZLBL = card.dataset.lbl || '';
+    zm.hidden = false; document.body.classList.add('lock'); zms.scrollTop = 0;
+    if (!zoomFill()) return;
+    const c = zmc.firstElementChild, r0 = card.getBoundingClientRect();
+    zmx.focus({ preventScroll: true });
+    if (zRM() || !c.animate) return;
+    const f = zFrom(c, r0);
+    zBusy = true;
+    const a = c.animate([{ transform: f.transform, clipPath: f.clipPath }, { transform: 'none', clipPath: `inset(0 0 0 0 round ${f.rad}px)` }], { duration: 480, easing: 'cubic-bezier(.2,.9,.22,1)' });
+    zm.querySelector('.zmbg').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+    zmx.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: 200, easing: 'ease-out', fill: 'backwards' });
+    a.onfinish = a.oncancel = () => { zBusy = false; };
+  }
+  function closeZoom(now) {
+    if (!ZID) return;
+    if (zBusy && !now) return;
+    const c = zmc.firstElementChild, src = zSrc();
+    const end = () => { zm.hidden = true; zmc.innerHTML = ''; if (src) src.style.visibility = ''; ZID = null; zBusy = false; if (ov.hidden) document.body.classList.remove('lock'); };
+    if (now || zRM() || !c || !src || !c.animate) { end(); return; }
+    const f = zFrom(c, src.getBoundingClientRect());
+    zBusy = true;
+    const a = c.animate([{ transform: 'none', clipPath: `inset(0 0 0 0 round ${f.rad}px)` }, { transform: f.transform, clipPath: f.clipPath }], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    zm.querySelector('.zmbg').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-in', fill: 'forwards' });
+    zmx.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
+    a.onfinish = a.oncancel = end;
+  }
 
   function openSheet(id) {
     const s = S.find((x) => x.id === id);
@@ -3965,6 +4032,9 @@ var IV = (function(){
 
   // ---------- événements ----------
   document.addEventListener('click', (e) => {
+    if (!zm.hidden && (e.target === zms || e.target === zmc || e.target.classList.contains('zmbg') || e.target.closest('#zmx'))) { closeZoom(); return; }
+    const zc = e.target.closest('.bib[data-zoom]');
+    if (zc && (e.target.closest('[data-zopen]') || !e.target.closest('button,a,input,select,textarea,label,summary,[data-v],[data-go]'))) { openZoom(zc); return; }
     const t = e.target.closest('button,[data-v]');
     if (e.target === ov) { closeSheet(); return; }
     if (!t) return;
@@ -4107,6 +4177,7 @@ var IV = (function(){
     if (t.id === 'start') { plan.start = t.value || null; LS.set('mp.plan', plan); resolve(); render(); if (plan.start) toast('Plan calé à partir du ' + fLongL(plan.start) + '.'); }
   });
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !zm.hidden) { closeZoom(); return; }
     if (e.key === 'Escape' && !ov.hidden) { closeSheet(); return; }
     if (!ov.hidden || view() !== 'aujourdhui' || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { sel = P.addD(sel, e.key === 'ArrowLeft' ? -1 : 1); render(); }
