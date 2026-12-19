@@ -4175,7 +4175,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   }
 
   // ---------- glisser les cartes du jour : la carte du jour voisin arrive avec le doigt, comme un carrousel ----------
-  let SWP = null, swOff = 0;
+  let SWP = null, swOff = 0, swDone = 0; // swDone : fin du dernier changement de jour (pause avant le suivant)
   const SWGAP = 18;
   function swNeighbor(g, dir) { // dir 1 : lendemain (à droite), -1 : veille (à gauche)
     if (g.dir === dir) return;
@@ -4190,12 +4190,14 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   main.addEventListener('pointerdown', (e) => {
     const c = e.target.closest('.bib[data-sw]'), box = c && c.closest('.swz');
     if (!box || (e.pointerType === 'mouse' && e.button) || !zm.hidden || e.target.closest('input,select,textarea')) return;
-    if (box.getAnimations && box.getAnimations().length) return;
+    // pendant le glissement précédent : le geste ne change pas de jour, et n'ouvre pas non plus la carte
+    if ((box.getAnimations && box.getAnimations().length) || Date.now() - swDone < 250) { SWP = { x: e.clientX, y: e.clientY, id: e.pointerId, blocked: true }; return; }
     SWP = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, dx: 0, box, el: c, hist: [] };
   });
   main.addEventListener('pointermove', (e) => {
     if (!SWP || e.pointerId !== SWP.id) return;
     const dx = e.clientX - SWP.x, dy = e.clientY - SWP.y;
+    if (SWP.blocked) { if (Math.abs(dx) > 8 || Math.abs(dy) > 8) SWP.moved = true; return; }
     if (!SWP.on) {
       if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { SWP = null; return; }
       if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
@@ -4211,15 +4213,17 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   function swEnd(e, cancel) {
     if (!SWP || (e && e.pointerId !== SWP.id)) return;
     const g = SWP; SWP = null;
+    if (g.blocked) { if (g.moved) swOff = Date.now(); return; }
     if (!g.on) return;
     swOff = Date.now();
     const h = g.hist, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(16, h[h.length - 1][0] - h[0][0]) : 0;
     const w = g.box.offsetWidth + SWGAP, dir = g.dir || (g.dx < 0 ? 1 : -1);
-    const ok = !cancel && g.nb && (Math.abs(g.dx) > w * 0.3 || (Math.abs(v) > 0.35 && Math.sign(v) === Math.sign(g.dx)));
+    // un seul jour par geste, petit ou grand, lent ou rapide
+    const ok = !cancel && g.nb && (Math.abs(g.dx) > w * 0.25 || (Math.abs(g.dx) > 18 && Math.abs(v) > 0.2 && Math.sign(v) === Math.sign(g.dx)));
     const to = ok ? -dir * w : 0, from = g.dx;
     const fin = () => {
       g.box.style.transform = '';
-      if (ok) { sel = P.addD(sel, dir); main.classList.add('nopin'); render(); requestAnimationFrame(() => main.classList.remove('nopin')); }
+      if (ok) { sel = P.addD(sel, dir); swDone = Date.now(); main.classList.add('nopin'); render(); requestAnimationFrame(() => main.classList.remove('nopin')); }
       else if (g.nb) g.nb.remove();
     };
     if (zRM() || !g.box.animate) { fin(); return; }
@@ -4493,10 +4497,11 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (v) { SWD = dx < 0 ? 'l' : 'r'; TREST = false; TRIEST = false; TREDIT = false; TRIEDIT = false; go(v); }
   }, { passive: true });
   let tx = null;
-  main.addEventListener('touchstart', (e) => { if (view() === 'aujourdhui' && e.touches.length === 1) tx = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+  // les cartes du jour ont leur propre carrousel (un jour par glissement) : l'ancien glissement de page ne doit pas s'y ajouter
+  main.addEventListener('touchstart', (e) => { tx = view() === 'aujourdhui' && e.touches.length === 1 && !e.target.closest('.swz') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
   hd.addEventListener('touchstart', (e) => { if (view() === 'aujourdhui' && e.touches.length === 1) tx = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
   document.addEventListener('touchend', (e) => {
-    if (!tx || !ov.hidden) { tx = null; return; }
+    if (!tx || !ov.hidden || !zm.hidden || Date.now() - swOff < 600 || SWP) { tx = null; return; }
     const dx = e.changedTouches[0].clientX - tx[0], dy = e.changedTouches[0].clientY - tx[1]; tx = null;
     if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy) && !e.target.closest('.chart,.ex,.sc,.orb,.hx')) { sel = P.addD(sel, dx < 0 ? 1 : -1); render(); }
   }, { passive: true });
