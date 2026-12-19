@@ -48,7 +48,8 @@ h1{font:700 clamp(38px,9.5vw,54px)/1.05 "Barlow Condensed","Arial Narrow",sans-s
 .day .wd{font-size:13px;opacity:.9}
 .day .dn{font:700 25px/1 "Barlow Condensed","Arial Narrow",sans-serif}
 .day .mk{display:flex;gap:4px;height:11px;align-items:center}
-.day .mk i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #fff}
+.day .mk i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #fff;opacity:.38;transition:opacity .3s,box-shadow .3s}
+.day .mk i.on{opacity:1}
 .day.today .dn{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 .day.on{background:#fff;color:var(--bibink)}
 .day.on .wd{opacity:1;color:var(--bibmute)}
@@ -654,7 +655,8 @@ body.tr .day .dn{font-size:18px;font-weight:400;color:#d1d1d6;width:36px;height:
 body.tr .day.today .dn{text-decoration:none;color:#ff9f6e}
 body.tr .day.on{background:none;color:var(--ink)}
 body.tr .day.on .dn{background:#f5f5f7;color:#000;font-weight:500}
-body.tr .day .mk i{box-shadow:none;width:7px;height:7px}
+body.tr .day .mk i{box-shadow:none;width:7px;height:7px;opacity:.3}
+body.tr .day .mk i.on{opacity:1;box-shadow:0 0 6px 1px var(--c)}
 .tdash{display:flex;gap:6px;margin-top:auto}
 .tdash i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
 .tdash i.on{background:#f5f5f7}
@@ -1832,7 +1834,7 @@ var IV = (function(){
       <span class="nav2"><button class="ib" data-wk="-7" aria-label="Semaine précédente">${ARR('M15 5l-7 7 7 7')}</button><button class="ib" data-wk="7" aria-label="Semaine suivante">${ARR('M9 5l7 7-7 7')}</button></span></div>
       <div class="week" role="group" aria-label="Jours de la semaine">${days.map((d) => {
         const l = byD[d] || [];
-        return `<button class="day${d === sel ? ' on' : ''}${d === TODAY ? ' today' : ''}" data-day="${d}" aria-pressed="${d === sel}" aria-label="${esc(fLong(d))}${l.length ? ', ' + esc(l.map((s) => s.title).join(', ')) : ', repos'}"><span class="wd">${esc(fWd(d).replace('.', ''))}</span><span class="dn">${+d.slice(8)}</span><span class="mk">${l.slice(0, 3).map((s) => `<i style="--c:var(${CAT[s.cat][1]})"></i>`).join('')}</span></button>`;
+        return `<button class="day${d === sel ? ' on' : ''}${d === TODAY ? ' today' : ''}" data-day="${d}" aria-pressed="${d === sel}" aria-label="${esc(fLong(d))}${l.length ? ', ' + esc(l.map((s) => s.title + (s.cat !== 'rest' && isDone(s) ? ' (faite)' : '')).join(', ')) : ', repos'}"><span class="wd">${esc(fWd(d).replace('.', ''))}</span><span class="dn">${+d.slice(8)}</span><span class="mk">${l.slice(0, 3).map((s) => `<i class="${s.cat !== 'rest' && isDone(s) ? 'on' : ''}" style="--c:var(${CAT[s.cat][1]})"></i>`).join('')}</span></button>`;
       }).join('')}</div></div>`;
     const l = byD[sel] || [];
     const lbl = sel === TODAY ? 'Séance du jour' : sel === P.addD(TODAY, 1) ? 'Demain' : sel < TODAY ? 'Séance passée' : 'Séance prévue';
@@ -3445,7 +3447,7 @@ var IV = (function(){
     hd.innerHTML = `<div class="in"><div class="tgreet"><span>Bonjour${TRS.name ? ' ' + esc(TRS.name) : ''}</span>${GK && !GK.stale ? `<button id="gsync" aria-label="Synchroniser Garmin"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.4M4 4v4h4M4 13a8 8 0 0 0 14.6 4.4M20 20v-4h-4"/></svg></button>` : ''}</div>
       <div class="tmon"><b>${esc(cap(mo))} <span>${sel.slice(0, 4)}</span></b><span class="nav2"><button class="ib" data-wk="-7" aria-label="Semaine précédente">${ARR('M15 5l-7 7 7 7')}</button><button class="ib" data-wk="7" aria-label="Semaine suivante">${ARR('M9 5l7 7-7 7')}</button></span></div>
       <p class="tmon2">${sel === TODAY ? 'Aujourd’hui' : `<button class="lnk" data-go="${TODAY}">Revenir à aujourd’hui</button>`}${inP ? ` · semaine ${wi + 1} sur ${weeks.length}${weeks[wi].ph ? ' · ' + esc(weeks[wi].ph) : ''}` : ''}</p>
-      <div class="week" role="group" aria-label="Jours de la semaine">${days.map((d) => { const l = byD[d] || []; return `<button class="day${d === sel ? ' on' : ''}${d === TODAY ? ' today' : ''}" data-day="${d}" aria-pressed="${d === sel}" aria-label="${esc(fLong(d))}${l.length ? ', ' + esc(l.map((s) => s.title).join(', ')) : ', repos'}"><span class="wd">${esc(cap(fWd(d).replace('.', '')).slice(0, 2))}</span><span class="dn">${+d.slice(8)}</span><span class="mk">${l.slice(0, 3).map((s) => `<i style="--c:var(${catV(s)})"></i>`).join('')}</span></button>`; }).join('')}</div></div>`;
+      <div class="week" role="group" aria-label="Jours de la semaine">${days.map((d) => { const l = byD[d] || []; return `<button class="day${d === sel ? ' on' : ''}${d === TODAY ? ' today' : ''}" data-day="${d}" aria-pressed="${d === sel}" aria-label="${esc(fLong(d))}${l.length ? ', ' + esc(l.map((s) => s.title + (s.cat !== 'rest' && isDone(s) ? ' (faite)' : '')).join(', ')) : ', repos'}"><span class="wd">${esc(cap(fWd(d).replace('.', '')).slice(0, 2))}</span><span class="dn">${+d.slice(8)}</span><span class="mk">${l.slice(0, 3).map((s) => `<i class="${s.cat !== 'rest' && isDone(s) ? 'on' : ''}" style="--c:var(${catV(s)})"></i>`).join('')}</span></button>`; }).join('')}</div></div>`;
     const l = byD[sel] || [];
     const lbl = sel === TODAY ? 'Séance du jour' : sel === P.addD(TODAY, 1) ? 'Demain' : sel < TODAY ? 'Séance passée' : 'Séance prévue';
     const bibs = dayBibs(sel);
