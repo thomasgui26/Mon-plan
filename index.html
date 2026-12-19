@@ -608,6 +608,16 @@ body.tr .trw{display:block}
 .tsub{font-size:15px;color:var(--mute);margin:0}
 .tlab{font-size:17px;margin:0}
 .tg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.tfeel{display:flex;flex-direction:column;gap:6px;min-height:220px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,box-shadow .4s}
+.tfeel:not(.open):active{transform:scale(.97)}
+.tfeel.open{cursor:default;animation:tfo .28s cubic-bezier(.2,.9,.25,1.1)}
+@keyframes tfo{from{transform:scale(.96);opacity:.6}}
+.tfo{display:grid;gap:7px;margin-top:8px}
+.tfo button{min-height:40px;border-radius:999px;border:1.5px solid var(--lc);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:4px 10px}
+.tfo button[aria-pressed=true]{background:var(--lc);color:#0a0a0b}
+.tfb{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.tfb button{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;padding:8px 2px;min-height:40px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.tfeel.open{animation:none}}
 .tg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
 .trh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 4px 12px}
 .trh h3{margin:0}
@@ -1370,6 +1380,7 @@ var IV = (function(){
   // ---------- Calcul de forme (tout est calculé sur l'appareil) ----------
   let FORM_ON = !!LS.get('mp.form');
   let FEEL = LS.get('mp.feel') || {};
+let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   const LV = [['Très en forme', '#0f8f6b'], ['En forme', '#4c9a2a'], ['Fatigué', '#e07b06'], ['Crevé', '#d23f2b']];
   // indicateur, libellé, poids, borne « pénalité 0 », borne « pénalité 3 »
   const FIND = [['rhr', 'FC repos', 0.35, 1, 6], ['load', 'Charge', 0.25, 1.1, 1.8], ['ss', 'Score sommeil', 0.20, 80, 55], ['hrv', 'VFC', 0.15, 0.97, 0.80], ['sh', 'Durée de sommeil', 0.05, 7.5, 5.5]];
@@ -2314,7 +2325,7 @@ var IV = (function(){
     const cyh = CY ? cyHealth() : null;
     main.innerHTML = `<div class="in snt-m">
       <div class="stop"><div>${hero}</div><div>${TR ? trHealth() : ''}${rings}${vit ? `<h3>Signes vitaux</h3><div class="vit">${vit}</div>` : `<div class="sb"><h3>Signes vitaux</h3><p class="small">Rien à afficher pour l’instant : connectez Garmin dans Fichier, ou synchronisez Intervals.icu en bas de page.</p></div>`}</div></div>
-      <div class="sgrid">${trend}${nights}${fit}${cyh ? cyh.html : ''}${feel}${ind}${adj}${sync}</div>
+      <div class="sgrid">${trend}${nights}${fit}${cyh ? cyh.html : ''}${TR ? '' : feel}${ind}${adj}${sync}</div>
       <p class="small" style="margin-top:26px">Score = 100 − indice × 33,3 ; indice = 75 % de la moyenne pondérée des pénalités + 25 % de la pire ; seuils 0,5 / 1,1 / 1,8. Charge d’une séance : minutes en Z1 à Z5 pondérées 1, 2, 3, 5, 8 ; hors zone 0,5 ; sans zones, durée × 1,5. Touchez le nuage pour le faire réagir.</p></div>`;
 
     if (cyh) cyh.mount();
@@ -3515,6 +3526,17 @@ var IV = (function(){
     if (cc) ch.scrollLeft = Math.max(0, cc.offsetLeft - ch.clientWidth / 2 + cc.offsetWidth / 2);
   }
 
+  // ---------- tuile « Ton ressenti » : touchée, elle s'ouvre sur le choix du jour, qui ajuste la forme ----------
+  function feelTile(tired) {
+    const fv = FEEL[TODAY], col = fv != null ? LVD[fv] : '#AEAEB2';
+    if (FEELED) return `<div class="tcard tfeel open" style="--g:${col}"><p class="tlab">Comment tu te sens ?</p><p class="tcap" style="margin:2px 0 0">Ajuste ta forme du jour</p>
+      <div class="tfo">${LV.map((l, i) => `<button data-feel="${i}" style="--lc:${LVD[i]}" aria-pressed="${fv === i}">${l[0]}</button>`).join('')}</div>
+      <div class="tfb">${fv != null ? '<button data-feel="x">Effacer</button>' : '<span></span>'}<button data-feelclose="1">Annuler</button></div></div>`;
+    return `<div class="tcard tfeel" data-feelopen="1" role="button" tabindex="0" aria-label="Ton ressenti aujourd’hui : ${fv != null ? LV[fv][0] : 'non indiqué'}. Toucher pour le modifier" style="--g:${col}"><div><p class="tlab">Ton ressenti</p><p class="tcap" style="margin:2px 0 0">Aujourd’hui</p></div>
+      ${fv != null ? `<p style="margin:10px 0 0;font-size:24px;font-weight:300;color:${col}">« ${LV[fv][0]} »</p>` : '<p style="margin:10px 0 0;font-size:17px;color:var(--mute)">Touche pour l’indiquer</p>'}
+      <div style="margin-top:auto"><span class="tnum" style="font-size:52px">${tired}</span><span class="tsub" style="display:inline">×</span><div class="tcap">fatigué ou crevé, 30 jours</div></div></div>`;
+  }
+
   // ---------- Santé, version Trail : tuiles et signes vitaux dessinés ----------
   function trHealth() {
     const n30 = [...Array(30)].map((_, i) => dayVal(P.addD(TODAY, i - 29), 'sleepS'));
@@ -3524,7 +3546,7 @@ var IV = (function(){
     const h0 = DAYS[TODAY] || DAYS[P.addD(TODAY, -1)] || {};
     const ph = ['deep', 'light', 'rem', 'awake'].map((k) => h0[k] || 0), pt = ph.reduce((a, b) => a + b, 0);
     return `<div class="trw"><div class="tg2"><div class="tcard" style="--g:#C04B7A;display:flex;flex-direction:column;gap:10px;min-height:220px"><div><p class="tlab">Nuits courtes</p><p class="tcap" style="margin:2px 0 0">30 dernières nuits</p></div><svg class="tsvg" viewBox="0 0 214 58" role="img" aria-label="Une pastille par nuit, pleine si moins de 6 h 30">${dots}</svg><div style="margin-top:auto"><span class="tnum" style="font-size:52px">${short}</span><span class="tsub" style="display:inline">×</span><div class="tcap">moins de 6 h 30</div></div></div>
-      <div class="tcard" style="--g:#AEAEB2;display:flex;flex-direction:column;gap:6px;min-height:220px"><div><p class="tlab">Ton ressenti</p><p class="tcap" style="margin:2px 0 0">30 derniers jours</p></div><p style="margin:10px 0 0;font-size:24px;font-weight:300">« Fatigué »</p><div style="margin-top:auto"><span class="tnum" style="font-size:52px">${tired}</span><span class="tsub" style="display:inline">×</span><div class="tcap">fatigué ou crevé</div></div></div></div>
+      ${feelTile(tired)}</div>
       ${h0.rhr || h0.sleepS || h0.hrv ? `<div class="tflat" style="margin-top:12px;padding:4px 18px">${h0.rhr ? `<div class="vrow"><div style="flex:none"><div class="tcap">FC de repos</div><span class="tnum" style="font-size:48px">${Math.round(h0.rhr)}</span><span class="tcap"> bpm</span></div><div style="flex:1">${ecgSvg(h0.rhr, '#FF6482')}</div></div>` : ''}
       ${h0.sleepS ? `<div class="vrow" style="flex-wrap:wrap">${pic('lune', 54)}<div><div class="tcap">Sommeil${h0.sleepScore ? ' · score ' + Math.round(h0.sleepScore) : ''}</div><span class="tnum" style="font-size:44px">${fDurC(h0.sleepS / 60)}</span></div>${pt ? `<div class="tbar" style="flex:1 1 100%;height:10px">${ph.map((v, i) => (v ? `<i style="flex-grow:${v};background:${[SLC.deep, SLC.light, SLC.rem, SLC.awake][i]}"></i>` : '')).join('')}</div>` : ''}</div>` : ''}
       ${h0.hrv ? `<div class="vrow">${pic('vfc', 54)}<div><div class="tcap">VFC nocturne</div><span class="tnum" style="font-size:44px">${Math.round(h0.hrv)}</span><span class="tcap"> ms</span></div>${h0.hrvWeek ? `<span class="tcap" style="margin-left:auto;color:${h0.hrv >= h0.hrvWeek ? '#30D158' : '#FF9F0A'}">${h0.hrv - h0.hrvWeek >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.hrv - h0.hrvWeek))} ms vs 7 j</span>` : ''}</div>` : ''}</div>` : ''}</div>`;
@@ -4084,6 +4106,7 @@ var IV = (function(){
     bgSync();
     if (openId) openSheet(openId);
     if (ZID) zoomFill();
+    if (FEELED && view() !== 'sante') FEELED = false;
   }
   const go = (v) => { if (location.hash !== '#' + v) location.hash = v; else render(); };
 
@@ -4288,6 +4311,7 @@ var IV = (function(){
     if (Date.now() - swOff < 350 && e.target.closest('.bib[data-sw]')) { e.preventDefault(); return; }
     if (Date.now() - zOff < 350 && e.target.closest('#zm')) { e.preventDefault(); return; }
     if (!zm.hidden && (e.target === zms || e.target === zmc || e.target.classList.contains('zmbg') || e.target.closest('#zmx'))) { closeZoom(); return; }
+    if (e.target.closest('[data-feelopen]')) { FEELED = true; render(); const b = main.querySelector('.tfo button'); if (b) b.focus({ preventScroll: true }); return; }
     const zc = e.target.closest('.bib[data-zoom]');
     if (zc && (e.target.closest('[data-zopen]') || !e.target.closest('button,a,input,select,textarea,label,summary,[data-v],[data-go]'))) { openZoom(zc); return; }
     const t = e.target.closest('button,[data-v]');
@@ -4350,7 +4374,8 @@ var IV = (function(){
     }
     if (t.id === 'ivday') { t.disabled = true; t.textContent = 'Envoi…'; ivSend(true).finally(() => { if (t.isConnected) t.disabled = false; }); return; }
     if (ds.hm) { HM = ds.hm; render(); return; }
-    if (ds.feel != null) { if (ds.feel === 'x') delete FEEL[TODAY]; else FEEL[TODAY] = +ds.feel; LS.set('mp.feel', FEEL); render(); return; }
+    if (ds.feel != null) { if (ds.feel === 'x') delete FEEL[TODAY]; else FEEL[TODAY] = +ds.feel; LS.set('mp.feel', FEEL); FEELED = false; render(); return; }
+    if (ds.feelclose) { FEELED = false; render(); return; }
     if (t.id === 'ivforget') {
       if (t.dataset.armed) { IVK = null; IVD = null; try { localStorage.removeItem('mp.ivk'); localStorage.removeItem('mp.ivdata'); } catch (x) {} gMatch(); render(); toast('Clé Intervals.icu effacée de cet appareil.'); }
       else { t.dataset.armed = '1'; t.textContent = 'Confirmer'; setTimeout(() => { if (t.isConnected) { delete t.dataset.armed; t.textContent = 'Oublier la clé'; } }, 4000); }
@@ -4433,6 +4458,8 @@ var IV = (function(){
     if (t.id === 'start') { plan.start = t.value || null; LS.set('mp.plan', plan); resolve(); render(); if (plan.start) toast('Plan calé à partir du ' + fLongL(plan.start) + '.'); }
   });
   document.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-feelopen]')) { e.preventDefault(); e.target.click(); return; }
+    if (e.key === 'Escape' && FEELED) { FEELED = false; render(); return; }
     if (e.key === 'Escape' && !zm.hidden) { closeZoom(); return; }
     if (e.key === 'Escape' && !ov.hidden) { closeSheet(); return; }
     if (!ov.hidden || view() !== 'aujourdhui' || /INPUT|SELECT|TEXTAREA/.test((e.target.tagName || ''))) return;
