@@ -4091,6 +4091,7 @@ var IV = (function(){
   let ZID = null, ZLBL = '', zBusy = false;
   const zm = $('#zm'), zmc = $('#zmc'), zms = $('#zms'), zmx = $('#zmx');
   const zRM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const zClear = () => [zm.querySelector('.zmbg'), zmx].forEach((el) => { if (el.getAnimations) el.getAnimations().forEach((a) => a.cancel()); el.style.opacity = ''; el.style.transition = ''; });
   const zSrc = () => (ZID ? [...main.querySelectorAll('.bib[data-zoom]')].find((c) => c.dataset.zoom === ZID) || null : null);
   function zFrom(c, r0) { // position et découpe qui superposent la grande carte à la petite
     const r1 = c.getBoundingClientRect(), sc = r0.width / r1.width, rad = parseFloat(getComputedStyle(c).borderTopLeftRadius) || 0;
@@ -4106,6 +4107,7 @@ var IV = (function(){
   function openZoom(card) {
     if (zBusy || !card) return;
     ZID = card.dataset.zoom; ZLBL = card.dataset.lbl || '';
+    zClear();
     zm.hidden = false; document.body.classList.add('lock'); zms.scrollTop = 0;
     if (!zoomFill()) return;
     const c = zmc.firstElementChild, r0 = card.getBoundingClientRect();
@@ -4122,7 +4124,7 @@ var IV = (function(){
     if (!ZID) return;
     if (zBusy && !now) return;
     const c = zmc.firstElementChild, src = zSrc(), bg = zm.querySelector('.zmbg');
-    const end = () => { zm.hidden = true; zmc.innerHTML = ''; if (src) src.style.visibility = ''; ZID = null; zBusy = false; bg.style.opacity = zmx.style.opacity = ''; if (ov.hidden) document.body.classList.remove('lock'); };
+    const end = () => { zm.hidden = true; zmc.innerHTML = ''; if (src) src.style.visibility = ''; ZID = null; zBusy = false; zClear(); if (ov.hidden) document.body.classList.remove('lock'); };
     if (now || zRM() || !c || !src || !c.animate) { end(); return; }
     const o0 = parseFloat(getComputedStyle(bg).opacity), x0 = parseFloat(getComputedStyle(zmx).opacity);
     c.style.transform = ''; // mesure sans le déplacement du doigt
