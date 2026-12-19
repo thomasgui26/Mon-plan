@@ -1640,53 +1640,76 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   const paceIn = (t) => { const m = String(t || '').match(/(\d)['’](\d\d)(?:\s*[–-]\s*(\d)['’](\d\d))?\s*(?:\/\s*km|min\/km)/); return m ? { a: +m[1] * 60 + +m[2], b: m[3] ? +m[3] * 60 + +m[4] : null } : null; };
   // lit le texte de la séance : échauffement, répétitions, récupérations, blocs à allure, retour au calme
   function wkFromText(s) {
-    const det = String(s.det || ''), it = String(s.int || ''), ctx = `${s.title || ''} ${it}`, out = [];
-    const T = (n, u) => (/^(s|''|"|sec)/i.test(u || '') ? n : n * 60);
-    const lvOf = (t) => (/vma|vite|sprint|c[ôo]tes?\b|30 ?\/ ?30|lignes? droites|fartlek/i.test(t) ? 5 : /seuil|10 ?km/i.test(t) ? 4 : /semi|marathon|tempo|allure|progressi/i.test(t) ? 3 : 2);
-    const labOf = (t) => { const m = t.match(/allure\s+([a-zéèàû0-9 ]+?)(?=\s*[,.(:;]|\s+r[ée]cup|\s+en\s|$)/i); return m ? 'allure ' + m[1].trim() : /seuil/i.test(t) ? 'seuil' : ''; };
-    const recOf = (t) => { const m = t.match(/r[ée]cup[a-zé]*\s*(?:de\s*)?(\d+)\s*(min|'|s\b|sec)?\s*(\d+)?/i); return m ? (/^s/.test(m[2] || '') ? +m[1] : +m[1] * 60 + (+m[3] || 0)) : 0; };
+    // notations du plan : 20' = 20 min, 30'' = 30 s, 1'30 = 1 min 30, ≈ entre parenthèses = simple rappel
+    const clean = (t) => String(t || '').replace(/[’′‘`´]/g, "'").replace(/[″“”]/g, '"').replace(/''/g, '"');
+    const det = clean(s.det).replace(/\(\s*[≈~][^)]*\)/g, ' '), it = clean(s.int), ctx = `${s.title || ''} ${it}`, out = [];
+    const D = `(\\d+(?:[.,]\\d+)?)\\s*(h|min|'|"|sec|s\\b|km|m\\b)\\s*(\\d{1,2}(?!\\d))?(?![\\d'"]|\\s*\\/\\s*km)`;
+    const RD = new RegExp(D, 'i');
+    const tm = (m) => { if (!m) return null; const n = parseFloat(m[1].replace(',', '.')), u = m[2].toLowerCase(), x = +(m[3] || 0);
+      return u === 'h' ? { sec: n * 3600 + x * 60 } : u === 'min' || u === "'" ? { sec: n * 60 + x } : u === 'km' ? { km: n } : u === 'm' ? { km: n / 1000 } : { sec: n }; };
+    const lvOf = (t) => (/vma|vite|sprint|c[ôo]tes?\b|30 ?\/ ?30|lignes? droites|fartlek|max/i.test(t) ? 5 : /seuil|10 ?km|5 ?km|soutenu/i.test(t) ? 4 : /semi|marathon|tempo|allure|progressi|sv1|actif/i.test(t) ? 3 : 2);
+    const labOf = (t) => { const m = t.match(/allure\s+([a-zéèàû0-9 ]+?)(?=\s*[,.(:;/]|\s+r[ée]cup|\s+r\b|\s+en\s|$)/i); return m ? 'allure ' + m[1].trim() : /seuil/i.test(t) ? 'seuil' : ''; };
+    const recOf = (t) => { const m = t.match(new RegExp(`(?:r[ée]cup[a-zé]*|\\br)\\s*[=:]?\\s*(?:de\\s*|en\\s+\\S+\\s+)?${D}`, 'i')); const v = tm(m); return v && v.sec ? v.sec : 0; };
     const pace = paceIn(it) || paceIn(det), kmPace = (lv) => (pace ? pace.a : { 5: 230, 4: 255, 3: 285 }[lv] || 330);
-    const dont = det.match(/(\d+)\s*min[^.]*?dont les (\d+) derni[eè]res?[^.]*?(allure [a-zéèàû0-9 ]+|seuil|tempo)/i);
+    const trotM = it.match(/(?:trot|r[ée]cup)\D{0,8}(\d)'(\d\d)/i), trotP = trotM ? +trotM[1] * 60 + +trotM[2] : null;
+    const kindOf = (p) => (/[ée]chauff/i.test(p) ? 'wu' : /calme|\brac\b/i.test(p) ? 'cd' : /gammes|[ée]ducatifs/i.test(p) ? 'gam' : /mobilit/i.test(p) ? 'mob' : /^\W*\d+\s*(?:min|')?\s*(?:de\s+)?marche/i.test(p) ? 'walk' : '');
+    const dont = det.match(/(\d+)\s*(?:min|')[^.]*?dont les (\d+) derni[eè]res?[^.]*?(allure [a-zéèàû0-9 ]+|seuil|tempo)/i);
     if (dont) return [{ n: 1, st: [{ sec: (+dont[1] - +dont[2]) * 60, lv: 2 }] }, { n: 1, st: [{ sec: +dont[2] * 60, lv: lvOf(dont[3]), lab: labOf(dont[3]) }] }];
+    // une répétition : « 8 × (30" vite / 30" trot) », « 10 × 1'/1' », « 6 × 1000 m à 3'55/km r 1'30 », « 2 séries de 8 × … avec 4' entre les séries »
+    const rep = (p) => {
+      const m = p.match(/(?:(\d+)\s*s[ée]ries?\s*de\s*)?(\d+)\s*[×x]\s*(.*)$/i);
+      if (!m) return null;
+      const rest = m[3], ser = m[1] ? +m[1] : 0;
+      let w = null, r = 0, wtxt = rest;
+      const pair = rest.match(/^\(?\s*([^()\/]*?)\s*\/\s*([^()]*?)\)?(?:\s|$)/);
+      if (pair && /\d/.test(pair[1]) && /^\s*\d/.test(pair[2])) {
+        const a = tm(pair[1].match(RD)), bm = pair[2].match(RD), bare = pair[2].match(/^\s*(\d+)/);
+        w = a || (/^\d+$/.test(pair[1].trim()) ? { sec: +pair[1].trim() } : null);
+        const b = tm(bm) || (bare ? (a && a.sec && a.sec >= 60 && /'|min/.test(pair[1]) ? { sec: +bare[1] * 60 } : { sec: +bare[1] }) : null);
+        r = b && b.sec ? b.sec : 0; wtxt = pair[1] + ' ' + pair[2];
+      } else { w = tm(rest.match(RD)); r = recOf(rest); }
+      if (!w) return null;
+      // récup sans durée (« récup descente », « retour en trottinant ») : du même ordre que l'effort, un peu plus en côte
+      if (!r && w.sec && w.sec <= 300 && /r[ée]cup|descente|retour|trot/i.test(rest)) r = Math.round(w.sec * (/c[ôo]te|descente/i.test(rest) ? 1.5 : 1));
+      const l0 = lvOf(ctx + ' ' + wtxt), lv = l0 >= 3 ? l0 : 4, lab = labOf(rest) || (/c[ôo]te/i.test(rest) ? 'en côte' : '') || (it.length <= 22 && !/^ef\b/i.test(it) ? it : '');
+      const pp = paceIn(rest) || (lv >= 4 ? pace : null);
+      const st = [{ sec: w.km ? w.km * (pp ? pp.a : kmPace(lv)) : w.sec, km: w.km || null, lv, lab, pa: pp ? pp.a : null, pb: pp ? pp.b : null }];
+      if (r) st.push({ sec: r, lv: 1, pa: trotP });
+      const g = { n: +m[2], st };
+      if (ser > 1) { g.ser = ser; const bt = p.match(new RegExp(`${D}\\s*(?:de\\s+[a-zé]+\\s+)?entre (?:les|chaque) s[ée]ries`, 'i')); g.btw = bt ? (tm(bt).sec || 0) : 0; }
+      return g;
+    };
     const parts = det.replace(/\n+/g, '. ').split(/\.\s+|[,;]\s*(?![^(]*\))|\s+puis\s+|\s\+\s/).map((t) => t.trim()).filter(Boolean);
     for (const p of parts) {
-      let m;
       const last = out[out.length - 1];
-      if (/^r[ée]cup/i.test(p) && last && last.n > 1 && last.st.length === 1) { const r = recOf(p); if (r) last.st.push({ sec: r, lv: 1 }); continue; }
-      if (/entre (les|chaque) s[ée]ries/i.test(p) && last && last.ser) { m = p.match(/(\d+)\s*(min|'|s\b)/i); if (m) last.btw = T(+m[1], m[2]); continue; }
-      if (/toutes les|chaque \d|boire|manger/i.test(p)) continue;
-      // 2 séries de 10 × (30 s vite / 30 s trot)
-      if ((m = p.match(/(\d+)\s*s[ée]ries?\s*de\s*(\d+)\s*[×x]\s*\(?\s*(\d+)\s*(min|'|s|''|")?[^\/()]*\/\s*(\d+)\s*(min|'|s|''|")?/i))) {
-        out.push({ n: +m[2], ser: +m[1], btw: 0, st: [{ sec: T(+m[3], m[4] || m[6]), lv: lvOf(ctx + ' ' + p) }, { sec: T(+m[5], m[6] || m[4]), lv: 1 }] }); continue;
+      if (/^(r[ée]cup|r\s*[=:]?\s*\d)/i.test(p) && last && last.n > 1 && last.st.length === 1) { const r = recOf(p); if (r) last.st.push({ sec: r, lv: 1, pa: trotP }); continue; }
+      if (/entre (les|chaque) s[ée]ries/i.test(p) && last && last.ser && !/[×x]\s*\d|\d\s*[×x]/.test(p)) { const v = tm(p.match(RD)); if (v && v.sec) last.btw = v.sec; continue; }
+      if (/toutes les|chaque \d|boire|manger|plan b/i.test(p)) continue;
+      // « 1h30 EF dont 3 × 10' allure marathon » : le bloc est réparti autour des répétitions
+      const dn = p.match(/^(.*?)\bdont\b(.*)$/i);
+      if (dn && RD.test(dn[1]) && /[×x]/.test(dn[2])) {
+        const T = tm(dn[1].match(RD)), g = rep(dn[2].trim());
+        if (T && T.sec && g) { const inner = g.n * g.st.reduce((a, x) => a + x.sec, 0) * (g.ser || 1) + ((g.ser || 1) - 1) * (g.btw || 0), left = Math.max(0, T.sec - inner);
+          if (left) out.push({ n: 1, st: [{ sec: left / 2, lv: 2 }] }); out.push(g); if (left) out.push({ n: 1, st: [{ sec: left / 2, lv: 2 }] }); continue; }
       }
-      // 10 × 30/30 ou 8 × (1 min vite / 1 min lent)
-      if ((m = p.match(/(\d+)\s*[×x]\s*\(?\s*(\d+)\s*(min|'|s\b|''|")?\s*(?:[a-zé ]*)\/\s*(\d+)\s*(min|'|s\b|''|")?/i))) {
-        const u = m[3] || m[5] || 's';
-        out.push({ n: +m[1], st: [{ sec: T(+m[2], m[3] || u), lv: Math.max(4, lvOf(ctx + ' ' + p)) }, { sec: T(+m[4], m[5] || u), lv: 1 }] }); continue;
-      }
-      // 6 × 1000 m, 3 × 8 min, 2 × 4 km, 2 × 20 s
-      if ((m = p.match(/(\d+)\s*[×x]\s*(\d+(?:[.,]\d+)?)\s*(km|m\b|min|'|s\b|''|")/i))) {
-        const v = parseFloat(m[2].replace(',', '.')), u = m[3], km = /^km$/i.test(u) ? v : /^m$/i.test(u) ? v / 1000 : null;
-        const lv = Math.max(3, lvOf(ctx + ' ' + p)), lab = labOf(p) || (it.length <= 22 && lv >= 3 && !/^ef\b/i.test(it) ? it : '');
-        const st = [{ sec: km ? km * kmPace(lv) : T(v, u), km, lv, lab, pa: km && pace ? pace.a : null, pb: km && pace ? pace.b : null }];
-        const r = recOf(p); if (r) st.push({ sec: r, lv: 1 });
-        out.push({ n: +m[1], st }); continue;
-      }
+      if (/\d\s*[×x]\s*\(?\s*\d/.test(p)) { const g = rep(p); if (g) { out.push(g); continue; } }
+      let m;
       if ((m = p.match(/(\d+)\s*lignes? droites?/i))) { out.push({ n: +m[1], st: [{ sec: 20, lv: 5, lab: 'ligne droite' }, { sec: 45, lv: 1 }] }); continue; }
-      if ((m = p.match(/(\d+)\s*(min|')/i))) {
-        const sec = +m[1] * 60, lab = labOf(p);
-        const kind = /[ée]chauff/i.test(p) ? 'wu' : /calme/i.test(p) ? 'cd' : /gammes/i.test(p) ? 'gam' : /mobilit/i.test(p) ? 'mob' : '';
-        out.push({ n: 1, st: [{ sec, lv: kind || !lab ? 2 : lvOf(p), lab, kind }] });
+      const v = tm(p.match(RD));
+      if (v && v.sec) {
+        const kind = kindOf(p), lab = kind ? '' : labOf(p);
+        out.push({ n: 1, st: [{ sec: v.sec, lv: kind === 'walk' || (kind === 'cd' && /marche/i.test(p)) ? 1.5 : kind || !lab ? 2 : lvOf(p), lab, kind }] });
       }
     }
     return out;
   }
+
   function wkSteps(s) {
     if (!s || ['rest', 'str'].includes(s.cat) || !s.dur) return null;
     const tot = s.dur * 60, bike = sportS(s) === 'bike';
     let G = bike ? [] : wkFromText(s);
     const sum = G.reduce((a, g) => a + gSec(g), 0);
-    if (!(G.length > 1 && sum > tot * 0.75 && sum < tot * 1.3)) G = [{ n: 1, st: [{ sec: tot, lv: s.cat === 'race' ? 4 : 2, lab: s.cat === 'race' ? 'allure course' : '' }] }];
+    if (!(G.length > 1 && sum > tot * 0.6 && sum < tot * 1.35)) G = [{ n: 1, st: [{ sec: tot, lv: s.cat === 'race' ? 4 : 2, lab: s.cat === 'race' ? 'allure course' : '' }] }];
     return G;
   }
   // allure EF lue dans l'intensité ou le détail : « EF 6'45 », « EF (6'30-6'50/km) »
@@ -1698,10 +1721,11 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (x.kind === 'cd') return `Retour au calme ${what}`;
     if (x.kind === 'gam') return `${what} de gammes`;
     if (x.kind === 'mob') return `${what} de mobilité`;
-    if (x.lv === 1) return `${what} de récup`;
+    if (x.kind === 'walk') return `${what} de marche`;
+    if (x.lv <= 1) return `${what} de récup${x.pa ? ` (${fPc(x.pa)}/km)` : ''}`;
     if (x.lab === 'ligne droite') return `${what} vite en ligne droite`;
     const pc = x.pa ? `à ${fPc(Math.min(x.pa, x.pb || x.pa))}${x.pb ? '–' + fPc(Math.max(x.pa, x.pb)) : ''}/km` : '';
-    return `${what} ${pc || (x.lab ? 'à ' + x.lab : bike && x.lv <= 2 ? 'souple' : x.lv === 2 ? 'en EF' : ZN[x.lv])}${efs}`;
+    return `${what} ${pc || (x.lab ? (/^en\s/.test(x.lab) ? x.lab : 'à ' + x.lab) : bike && x.lv <= 2 ? 'souple' : x.lv === 2 ? 'en EF' : ZN[x.lv])}${efs}`;
   }
   function wkFlat(G) {
     const f = [];
@@ -1710,7 +1734,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   }
   function wkSvg(G, seed, mins) {
     const W = 320, H = 92, B = 78, flat = wkFlat(G);
-    const tot = flat.reduce((a, x) => a + x.sec, 0) || 1, hOf = { 1: 0.22, 2: 0.38, 3: 0.58, 4: 0.78, 5: 0.96 }, r = rnd(seed || 7);
+    const tot = flat.reduce((a, x) => a + x.sec, 0) || 1, hOf = { 1: 0.22, 1.5: 0.3, 2: 0.38, 3: 0.58, 4: 0.78, 5: 0.96 }, r = rnd(seed || 7);
     let x = 0, rects = '';
     const top = [];
     flat.forEach((st) => {
