@@ -4478,7 +4478,18 @@ var IV = (function(){
   if (ivDue()) ivPull(false);
   if (svDue()) svPull(false);
   setTimeout(() => { loadX().catch(() => {}); }, 2000);
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // mise à jour automatique : au retour dans l'app, on vérifie s'il y a une nouvelle version ; si oui, elle se charge d'elle-même
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    let hadSW = !!navigator.serviceWorker.controller, reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadSW) { hadSW = true; return; } // première installation : rien à recharger
+      if (reloading) return;
+      reloading = true; location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+  }
 }
 </script>
 <script type="text/plain" id="wtpl">
