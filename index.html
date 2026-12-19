@@ -748,7 +748,7 @@ body.tr .rlk{background:#fff}
 </head>
 <body>
 <div class="spl" id="spl" aria-hidden="true"></div>
-<script>try{var m=function(k){return localStorage.getItem(k)==='true'};if(m('mp.trail')||m('mp.tri'))document.getElementById('spl').classList.add('dk')}catch(e){}</script>
+<script>try{var m=function(k){return localStorage.getItem(k)==='true'},t=localStorage.getItem('mp.trail');if(m('mp.trail')||m('mp.tri')||(t===null&&!m('mp.cy')))document.getElementById('spl').classList.add('dk')}catch(e){}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="tdh" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter><filter id="tdhb" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs></svg>
 <header class="hd" id="hd"><div class="in"><div class="bar"><span class="app">Mon plan</span></div><h1>Chargement…</h1></div></header>
 <main id="main"><noscript><div class="in"><p>Cette application a besoin de JavaScript.</p></div></noscript></main>
@@ -3081,7 +3081,9 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   }
 
   // ---------- Mode Trail : look sobre, onglet Trail, sorties détaillées, course à venir et plan de nutrition ----------
-  let TRAILM = !!LS.get('mp.trail'), TRIM = !!LS.get('mp.tri');
+  // mode Trail par défaut : tant qu'aucun mode n'a été choisi dans Fichier, l'app s'ouvre en mode Trail
+  const TRSET = LS.get('mp.trail');
+  let TRAILM = TRSET == null ? !LS.get('mp.tri') && !LS.get('mp.cy') : !!TRSET, TRIM = !!LS.get('mp.tri');
   if (TRAILM && TRIM) TRIM = false;
   let TR = TRAILM || TRIM; // look sobre : mode Trail ou mode Triathlon
   if (TR && CY) { CY = false; LS.set('mp.cy', false); }
