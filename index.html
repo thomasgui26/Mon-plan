@@ -181,6 +181,25 @@ ol.steps li{margin:6px 0}
 .czb{display:inline-flex;align-items:center;gap:2px;margin-left:auto;background:none;border:0;padding:8px 0;min-height:44px;color:inherit;opacity:.72;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 body.tr .czok{color:#30d158}
 .zm{position:fixed;inset:0;z-index:35}
+.bib[data-sw]{touch-action:pan-y}
+.swz{position:relative;will-change:transform}
+.swz .bib{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nopin .bib,.swn .bib{animation:none!important}
+.zms{touch-action:pan-y}
+.mvsel{position:relative;overflow:hidden}
+.mvsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.wk{margin-top:16px}
+.wkh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;font-size:15px}
+.wkh span{color:var(--bibmute);font-size:14px}
+.wksvg{display:block;width:100%;height:auto;overflow:visible}
+.wkd{stroke-dasharray:1;stroke-dashoffset:1;animation:wkd 1.1s .25s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes wkd{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.wkd{animation:none;stroke-dashoffset:0}}
+.wkl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:16px;line-height:1.35}
+.wkl li{position:relative;padding-left:16px}
+.wkl li::before{content:"";position:absolute;left:0;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--g)}
+.wkl span{color:var(--bibmute)}
+body.tr .wkh span,body.tr .wkl span{color:#aeaeb2}
 .zm[hidden]{display:none}
 .zmbg{position:absolute;inset:0;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
 .zms{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 60px) 12px calc(env(safe-area-inset-bottom) + 32px)}
@@ -1585,6 +1604,139 @@ var IV = (function(){
   const chip = (s) => `<span class="chip">${dotS(s.cat)}${esc(s.type || CAT[s.cat][0])}</span>`;
 
   // ---------- éléments ----------
+  // ---------- déroulé de la séance : étapes, allures et petit graphique dessiné à la main ----------
+  const fPc = (sec) => { sec = Math.round(sec); return `${Math.floor(sec / 60)}'${String(sec % 60).padStart(2, '0')}`; };
+  const fSt = (sec) => { sec = Math.round(sec / 5) * 5; const m = Math.floor(sec / 60), r = sec % 60; return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''}` : m ? `${m} min${r ? ' ' + String(r).padStart(2, '0') : ''}` : `${r} s`; };
+  const ZN = { 1: 'récup', 2: 'EF', 3: 'tempo', 4: 'seuil', 5: 'vite' };
+  const gSec = (g) => (g.ser || 1) * g.n * g.st.reduce((a, x) => a + x.sec, 0) + ((g.ser || 1) - 1) * (g.btw || 0);
+  const paceIn = (t) => { const m = String(t || '').match(/(\d)['’](\d\d)(?:\s*[–-]\s*(\d)['’](\d\d))?\s*(?:\/\s*km|min\/km)/); return m ? { a: +m[1] * 60 + +m[2], b: m[3] ? +m[3] * 60 + +m[4] : null } : null; };
+  // lit le texte de la séance : échauffement, répétitions, récupérations, blocs à allure, retour au calme
+  function wkFromText(s) {
+    const det = String(s.det || ''), it = String(s.int || ''), ctx = `${s.title || ''} ${it}`, out = [];
+    const T = (n, u) => (/^(s|''|"|sec)/i.test(u || '') ? n : n * 60);
+    const lvOf = (t) => (/vma|vite|sprint|c[ôo]tes?\b|30 ?\/ ?30|lignes? droites|fartlek/i.test(t) ? 5 : /seuil|10 ?km/i.test(t) ? 4 : /semi|marathon|tempo|allure|progressi/i.test(t) ? 3 : 2);
+    const labOf = (t) => { const m = t.match(/allure\s+([a-zéèàû0-9 ]+?)(?=\s*[,.(:;]|\s+r[ée]cup|\s+en\s|$)/i); return m ? 'allure ' + m[1].trim() : /seuil/i.test(t) ? 'seuil' : ''; };
+    const recOf = (t) => { const m = t.match(/r[ée]cup[a-zé]*\s*(?:de\s*)?(\d+)\s*(min|'|s\b|sec)?\s*(\d+)?/i); return m ? (/^s/.test(m[2] || '') ? +m[1] : +m[1] * 60 + (+m[3] || 0)) : 0; };
+    const pace = paceIn(it) || paceIn(det), kmPace = (lv) => (pace ? pace.a : { 5: 230, 4: 255, 3: 285 }[lv] || 330);
+    const dont = det.match(/(\d+)\s*min[^.]*?dont les (\d+) derni[eè]res?[^.]*?(allure [a-zéèàû0-9 ]+|seuil|tempo)/i);
+    if (dont) return [{ n: 1, st: [{ sec: (+dont[1] - +dont[2]) * 60, lv: 2 }] }, { n: 1, st: [{ sec: +dont[2] * 60, lv: lvOf(dont[3]), lab: labOf(dont[3]) }] }];
+    const parts = det.replace(/\n+/g, '. ').split(/\.\s+|[,;]\s*(?![^(]*\))|\s+puis\s+|\s\+\s/).map((t) => t.trim()).filter(Boolean);
+    for (const p of parts) {
+      let m;
+      const last = out[out.length - 1];
+      if (/^r[ée]cup/i.test(p) && last && last.n > 1 && last.st.length === 1) { const r = recOf(p); if (r) last.st.push({ sec: r, lv: 1 }); continue; }
+      if (/entre (les|chaque) s[ée]ries/i.test(p) && last && last.ser) { m = p.match(/(\d+)\s*(min|'|s\b)/i); if (m) last.btw = T(+m[1], m[2]); continue; }
+      if (/toutes les|chaque \d|boire|manger/i.test(p)) continue;
+      // 2 séries de 10 × (30 s vite / 30 s trot)
+      if ((m = p.match(/(\d+)\s*s[ée]ries?\s*de\s*(\d+)\s*[×x]\s*\(?\s*(\d+)\s*(min|'|s|''|")?[^\/()]*\/\s*(\d+)\s*(min|'|s|''|")?/i))) {
+        out.push({ n: +m[2], ser: +m[1], btw: 0, st: [{ sec: T(+m[3], m[4] || m[6]), lv: lvOf(ctx + ' ' + p) }, { sec: T(+m[5], m[6] || m[4]), lv: 1 }] }); continue;
+      }
+      // 10 × 30/30 ou 8 × (1 min vite / 1 min lent)
+      if ((m = p.match(/(\d+)\s*[×x]\s*\(?\s*(\d+)\s*(min|'|s\b|''|")?\s*(?:[a-zé ]*)\/\s*(\d+)\s*(min|'|s\b|''|")?/i))) {
+        const u = m[3] || m[5] || 's';
+        out.push({ n: +m[1], st: [{ sec: T(+m[2], m[3] || u), lv: Math.max(4, lvOf(ctx + ' ' + p)) }, { sec: T(+m[4], m[5] || u), lv: 1 }] }); continue;
+      }
+      // 6 × 1000 m, 3 × 8 min, 2 × 4 km, 2 × 20 s
+      if ((m = p.match(/(\d+)\s*[×x]\s*(\d+(?:[.,]\d+)?)\s*(km|m\b|min|'|s\b|''|")/i))) {
+        const v = parseFloat(m[2].replace(',', '.')), u = m[3], km = /^km$/i.test(u) ? v : /^m$/i.test(u) ? v / 1000 : null;
+        const lv = Math.max(3, lvOf(ctx + ' ' + p)), lab = labOf(p) || (it.length <= 22 && lv >= 3 && !/^ef\b/i.test(it) ? it : '');
+        const st = [{ sec: km ? km * kmPace(lv) : T(v, u), km, lv, lab, pa: km && pace ? pace.a : null, pb: km && pace ? pace.b : null }];
+        const r = recOf(p); if (r) st.push({ sec: r, lv: 1 });
+        out.push({ n: +m[1], st }); continue;
+      }
+      if ((m = p.match(/(\d+)\s*lignes? droites?/i))) { out.push({ n: +m[1], st: [{ sec: 20, lv: 5, lab: 'ligne droite' }, { sec: 45, lv: 1 }] }); continue; }
+      if ((m = p.match(/(\d+)\s*(min|')/i))) {
+        const sec = +m[1] * 60, lab = labOf(p);
+        const kind = /[ée]chauff/i.test(p) ? 'wu' : /calme/i.test(p) ? 'cd' : /gammes/i.test(p) ? 'gam' : /mobilit/i.test(p) ? 'mob' : '';
+        out.push({ n: 1, st: [{ sec, lv: kind || !lab ? 2 : lvOf(p), lab, kind }] });
+      }
+    }
+    return out;
+  }
+  function wkSteps(s) {
+    if (!s || ['rest', 'str'].includes(s.cat) || !s.dur) return null;
+    const tot = s.dur * 60, bike = sportS(s) === 'bike';
+    let G = bike ? [] : wkFromText(s);
+    const sum = G.reduce((a, g) => a + gSec(g), 0);
+    if (!(G.length > 1 && sum > tot * 0.75 && sum < tot * 1.3)) G = [{ n: 1, st: [{ sec: tot, lv: s.cat === 'race' ? 4 : 2, lab: s.cat === 'race' ? 'allure course' : '' }] }];
+    return G;
+  }
+  // allure EF lue dans l'intensité ou le détail : « EF 6'45 », « EF (6'30-6'50/km) »
+  const efPace = (s) => { const m = `${s.int || ''} ${s.det || ''}`.match(/\b(?:EF|endurance)\D{0,14}(\d)['’](\d\d)/i); return m ? +m[1] * 60 + +m[2] : null; };
+  function wkLine(x, ef, bike) {
+    const what = x.km ? (x.km < 1 ? Math.round(x.km * 1000) + ' m' : String(Math.round(x.km * 10) / 10).replace('.', ',') + ' km') : fSt(x.sec);
+    const efs = x.lv === 2 && ef && !bike ? ` (${fPc(ef)}/km)` : '';
+    if (x.kind === 'wu') return `Échauffement ${what}${efs}`;
+    if (x.kind === 'cd') return `Retour au calme ${what}`;
+    if (x.kind === 'gam') return `${what} de gammes`;
+    if (x.kind === 'mob') return `${what} de mobilité`;
+    if (x.lv === 1) return `${what} de récup`;
+    if (x.lab === 'ligne droite') return `${what} vite en ligne droite`;
+    const pc = x.pa ? `à ${fPc(Math.min(x.pa, x.pb || x.pa))}${x.pb ? '–' + fPc(Math.max(x.pa, x.pb)) : ''}/km` : '';
+    return `${what} ${pc || (x.lab ? 'à ' + x.lab : bike && x.lv <= 2 ? 'souple' : x.lv === 2 ? 'en EF' : ZN[x.lv])}${efs}`;
+  }
+  function wkFlat(G) {
+    const f = [];
+    G.forEach((g) => { for (let k = 0; k < (g.ser || 1); k++) { for (let i = 0; i < g.n; i++) g.st.forEach((x) => f.push(x)); if (g.btw && k < (g.ser || 1) - 1) f.push({ sec: g.btw, lv: 1 }); } });
+    return f;
+  }
+  function wkSvg(G, seed, mins) {
+    const W = 320, H = 92, B = 78, flat = wkFlat(G);
+    const tot = flat.reduce((a, x) => a + x.sec, 0) || 1, hOf = { 1: 0.22, 2: 0.38, 3: 0.58, 4: 0.78, 5: 0.96 }, r = rnd(seed || 7);
+    let x = 0, rects = '';
+    const top = [];
+    flat.forEach((st) => {
+      const w = (st.sec / tot) * W, h = (hOf[st.lv] || 0.38) * (B - 6), y = B - h;
+      rects += `<rect x="${sF(x + 0.6)}" y="${sF(y)}" width="${sF(Math.max(0.8, w - 1.2))}" height="${sF(h)}" rx="${sF(Math.min(3, w / 3))}" fill="var(--g)" fill-opacity="${st.lv >= 3 ? 0.78 : st.lv === 2 ? 0.34 : 0.18}"/>`;
+      top.push([x, y + (r() - 0.5) * 1.6], [x + w, y + (r() - 0.5) * 1.6]);
+      x += w;
+    });
+    const path = [[0, B], ...top, [W, B]].map((p, i, a) => [p[0] + (i && i < a.length - 1 ? (r() - 0.5) * 0.8 : 0), p[1]]);
+    const d = path.map((p, i) => (i ? 'L' : 'M') + sF(p[0]) + ' ' + sF(p[1])).join(' ');
+    const lab = (v, xx, anc) => `<text x="${xx}" y="${H - 2}" font-size="10.5" fill="currentColor" fill-opacity=".55" text-anchor="${anc}">${v}</text>`;
+    return `<svg class="wksvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil de la séance : intensité au fil du temps"><line x1="0" x2="${W}" y1="${B + 0.5}" y2="${B + 0.5}" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="2 4"/>${rects}<path class="wkd" pathLength="1" d="${d}" fill="none" stroke="var(--g)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#tdh)"/>${lab('0', 1, 'start')}${lab(fDur(mins || tot / 60), W - 1, 'end')}</svg>`;
+  }
+  function wkBlock(s) {
+    const G = wkSteps(s);
+    if (!G) return '';
+    const bike = sportS(s) === 'bike', ef = efPace(s), run = sportS(s) === 'run';
+    const avg = run && s.dist && s.dur ? (s.dur * 60) / s.dist : null;
+    const li = G.map((g) => {
+      const parts = g.st.map((x) => wkLine(x, ef, bike));
+      const head = g.ser ? `${g.ser} séries de ${g.n} ×` : g.n > 1 ? `${g.n} ×` : '';
+      return `<li>${head ? `<b>${head}</b> ` : ''}${esc(parts[0])}${parts.length > 1 ? `<span>, ${esc(parts.slice(1).join(', '))}</span>` : ''}${g.btw ? `<span> (${esc(fSt(g.btw))} entre les séries)</span>` : ''}</li>`;
+    }).join('');
+    const seed = [...String(s.id || s.title)].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
+    return `<div class="wk"><div class="wkh"><b>Déroulé</b>${avg ? `<span>≈ ${fPc(avg)}/km en moyenne</span>` : ''}</div>${wkSvg(G, seed, s.dur)}<ol class="wkl">${li}</ol></div>`;
+  }
+
+  // déplacer une séance : jours restants de sa semaine (à partir d'aujourd'hui), la séance de ce jour-là prend sa place
+  function moveSel(s) {
+    if (!s || s.cat === 'rest' || actBy[s.id]) return '';
+    const wk = P.monday(s.d), from = s.d < TODAY && wk <= TODAY ? TODAY : wk > TODAY ? wk : TODAY, opts = [];
+    for (let d = from; d <= P.addD(wk, 6); d = P.addD(d, 1)) {
+      if (d === s.d) continue;
+      const l = work(byD[d] || []);
+      opts.push(`<option value="${d}">${esc(cap(fLongL(d).replace(/ \d{4}$/, '')))}${d === TODAY ? ' (aujourd’hui)' : ''} · ${l.length ? 'échange avec ' + esc(l.map((x) => x.title).join(' + ')) : 'jour libre'}</option>`);
+    }
+    if (!opts.length) return '';
+    return `<label class="btn mvsel">${SWI}Déplacer<select data-move="${esc(s.id)}" aria-label="Déplacer la séance au jour…"><option value="" selected disabled>Déplacer au…</option>${opts.join('')}</select></label>`;
+  }
+  function moveTo(s, d) {
+    if (!s || !d || d === s.d) return;
+    const a = s.d, k = swKey(a, d), x = k.slice(0, 10), y = k.slice(11), tg = work(byD[d] || []);
+    closeZoom(true); closeSheet(); sel = d;
+    reswap(() => { SW.push({ a: x, b: y }); });
+    if (view() !== 'aujourdhui') go('aujourdhui'); else render();
+    window.scrollTo(0, 0);
+    toast(tg.length ? `Séance déplacée au ${fLongL(d)}, échangée avec « ${tg[0].title} ».` : `Séance déplacée au ${fLongL(d)}.`);
+    ivResync(x, y);
+  }
+  // cartes compactes d'un jour (Aujourd'hui), aussi utilisées pour le jour voisin pendant un glissement
+  function dayBibs(d) {
+    const l = byD[d] || [], lbl = d === TODAY ? 'Séance du jour' : d === P.addD(TODAY, 1) ? 'Demain' : d < TODAY ? 'Séance passée' : 'Séance prévue';
+    return l.length ? l.map((s, i) => bib(s, lbl + (l.length > 1 ? ` (${i + 1} sur ${l.length})` : ''), true)).join('') : restBib(d);
+  }
   function bib(s, label, cz) {
     const f = [];
     if (s.dur != null) f.push(['Durée', fDur(s.dur)]); else if (s.durT) f.push(['Durée', s.durT, 1]);
@@ -1599,18 +1751,18 @@ var IV = (function(){
       ${s.od ? `<p class="mv">${SWI}Déplacée du ${esc(fLongL(s.od))}<button class="lnk2" data-unswap="${swOf(s.d)}">Annuler l'inversion</button></p>` : ''}
       ${f.length ? `<div class="figs">${f.map((x) => `<div class="fig${x[2] ? ' txt' : ''}"><div class="l">${x[0]}</div><div class="v">${esc(x[1])}</div></div>`).join('')}</div>` : ''}`;
     // carte compacte (Aujourd'hui) : l'essentiel, le reste s'ouvre en grand d'une touche
-    if (cz && ask !== s.id) return `<article class="bib cz" data-zoom="${esc(s.id)}" data-lbl="${esc(label)}" style="--g:var(${TR ? catV(s) : CAT[s.cat][1]})">${PINS}
+    if (cz && ask !== s.id) return `<article class="bib cz" data-sw="1" data-zoom="${esc(s.id)}" data-lbl="${esc(label)}" style="--g:var(${TR ? catV(s) : CAT[s.cat][1]})">${PINS}
       ${head}${recoBlock(s)}
       <div class="czf">${ga || isD ? `<span class="czok">${CHECK}${ga ? 'Faite, ' + srcName(ga) : 'Faite'}</span>` : '<span></span>'}<button class="czb" data-zopen="1">Voir le détail${CHEV}</button></div>
     </article>`;
     return `<article class="bib" style="--g:var(${TR ? catV(s) : CAT[s.cat][1]})">${PINS}
-      ${head}
+      ${head}${wkBlock(s)}
       ${ga ? realBlock(s, ga) : ''}${recoBlock(s)}
       ${s.det ? `<p class="det">${esc(s.det)}</p>` : ''}${ex}
       ${s.notes ? `<div class="note"><b>Note</b>${esc(s.notes)}</div>` : ''}
       ${s.x && s.x.length ? `<dl class="xtra">${s.x.map((p) => `<dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd>`).join('')}</dl>` : ''}
       ${s.cat !== 'rest' && ask === s.id ? `<div class="ask"><p><b>Faite aujourd'hui ?</b> Inverser cette séance du ${esc(fLongL(s.d))} avec ${(byD[TODAY] || []).length ? 'celle d’aujourd’hui' : 'aujourd’hui (repos)'} ?</p><div class="bf"><button class="btn red" data-askswap="${esc(s.id)}">${SWI}Inverser</button><button class="btn" data-askdone="${esc(s.id)}">Juste cocher</button><button class="btn" data-askno="1">Annuler</button></div></div>`
-      : s.cat !== 'rest' ? `<div class="bf">${ga ? `<span class="gok">${CHECK}Faite, enregistrée par ${srcName(ga)}</span>` : `<button class="btn ${isD ? 'done' : 'pri'}" data-done="${esc(s.id)}" aria-pressed="${isD}">${isD ? CHECK + 'Séance faite' : 'Marquer comme faite'}</button>`}${s.phase ? `<span class="ph1">Phase ${esc(s.phase)}</span>` : ''}</div>` : ''}${trB ? `<div class="bf">${trB}</div>` : ''}
+      : s.cat !== 'rest' ? `<div class="bf">${ga ? `<span class="gok">${CHECK}Faite, enregistrée par ${srcName(ga)}</span>` : `<button class="btn ${isD ? 'done' : 'pri'}" data-done="${esc(s.id)}" aria-pressed="${isD}">${isD ? CHECK + 'Séance faite' : 'Marquer comme faite'}</button>`}${s.phase ? `<span class="ph1">Phase ${esc(s.phase)}</span>` : ''}</div>` : ''}${s.cat !== 'rest' && ask !== s.id && moveSel(s) ? `<div class="bf">${moveSel(s)}</div>` : ''}${trB ? `<div class="bf">${trB}</div>` : ''}
     </article>`;
   }
   function restBib(d) {
@@ -1623,7 +1775,7 @@ var IV = (function(){
     if (wo && (byD[wo] || []).length) msg = `La séance prévue ce jour-là a été déplacée au ${fLongL(wo)}.`;
     const fr = FORM_ON && d === TODAY ? formToday() : null;
     const fb = fr && fr.fin != null ? `<div class="reco" style="--lc:${LV[fr.fin][1]}"><div class="rh"><b>Forme : ${LV[fr.fin][0]}</b><span>${fr.ok ? 'score ' + Math.round(fr.score) + '/100' : 'selon votre ressenti'}</span></div><p>${fr.fin >= 2 ? 'Bonne journée pour récupérer : sommeil, hydratation, mobilité douce.' : 'Journée de repos prévue : profitez-en.'}</p></div>` : '';
-    return `<article class="bib" style="--g:var(--c-rest)">${PINS}<div class="bt"><span>${d === TODAY ? 'Aujourd\u2019hui' : 'Ce jour-là'}</span><span class="chip">${dotS('rest')}Repos</span></div><h2>Repos</h2>${wo && (byD[wo] || []).length ? `<p class="mv">${SWI}Inversé avec le ${esc(fLongL(wo))}<button class="lnk2" data-unswap="${wi}">Annuler l'inversion</button></p>` : ''}<p class="det">${msg}</p>${fb}${nx ? `<div class="bf"><button class="btn pri" data-go="${nx.d}">Prochaine séance : ${esc(fLongL(nx.d))}, ${esc(nx.title)}</button></div>` : ''}</article>`;
+    return `<article class="bib" data-sw="1" style="--g:var(--c-rest)">${PINS}<div class="bt"><span>${d === TODAY ? 'Aujourd\u2019hui' : 'Ce jour-là'}</span><span class="chip">${dotS('rest')}Repos</span></div><h2>Repos</h2>${wo && (byD[wo] || []).length ? `<p class="mv">${SWI}Inversé avec le ${esc(fLongL(wo))}<button class="lnk2" data-unswap="${wi}">Annuler l'inversion</button></p>` : ''}<p class="det">${msg}</p>${fb}${nx ? `<div class="bf"><button class="btn pri" data-go="${nx.d}">Prochaine séance : ${esc(fLongL(nx.d))}, ${esc(nx.title)}</button></div>` : ''}</article>`;
   }
   function row(s) {
     const ga = actBy[s.id], isD = isDone(s), m = ga ? 'Réalisé : ' + realFigs(ga).slice(0, 3).map((x) => x[1]).join(', ') : meta(s);
@@ -1684,7 +1836,7 @@ var IV = (function(){
       }).join('')}</div></div>`;
     const l = byD[sel] || [];
     const lbl = sel === TODAY ? 'Séance du jour' : sel === P.addD(TODAY, 1) ? 'Demain' : sel < TODAY ? 'Séance passée' : 'Séance prévue';
-    const bibs = l.length ? l.map((s, i) => bib(s, lbl + (l.length > 1 ? ` (${i + 1} sur ${l.length})` : ''), true)).join('') : restBib(sel);
+    const bibs = dayBibs(sel);
     const next = S.filter((s) => s.d > sel).slice(0, 5);
     const ws = inP ? work(weeks[wi].s) : [];
     const wm = sum(ws, 'dur'), wk = sum(ws, 'dist'), wd = ws.filter(isDone).length;
@@ -1696,7 +1848,7 @@ var IV = (function(){
     const xs = extraBy[sel] || [];
     const sg = SUG.filter((x) => sel === TODAY || sel === x.d || sel === x.n).map(sugCard).join('');
     const cfb = CY ? cyFormBox() : null, cw = CY && inP ? cyWeek(m) : null;
-    main.innerHTML = `<div class="in lift-main"><div class="grid2"><div>${sg}${bibs}${xs.length ? xs.map(extraCard).join('') : ''}${demoNote()}</div>
+    main.innerHTML = `<div class="in lift-main"><div class="grid2"><div>${sg}<div class="swz">${bibs}</div>${xs.length ? xs.map(extraCard).join('') : ''}${demoNote()}</div>
       <aside>${cfb ? cfb.html : ''}${morning}<h3>${sel >= P.monday(TODAY) && sel <= P.addD(P.monday(TODAY), 6) ? 'Cette semaine' : 'Semaine affichée'}</h3>
       ${inP ? `<dl class="mini"><div><dt>Séances</dt><dd>${ws.length}</dd></div>${wm ? `<div><dt>Durée</dt><dd>${fDur(wm)}</dd></div>` : ''}${wk ? `<div><dt>Distance</dt><dd>${fKm(wk)}</dd></div>` : ''}<div><dt>Faites</dt><dd>${wd} sur ${ws.length}</dd></div>${wa.length ? `<div><dt>Réalisé</dt><dd>${fDur(ra)}</dd>${rk ? `<small>${fKm(rk)}</small>` : ''}</div>` : ''}</dl>` : '<p class="empty">Hors du plan.</p>'}
       ${cw ? cw.html : ''}<h3>Ensuite</h3><ul class="list">${next.map(row).join('') || '<li class="empty">Plus aucune séance prévue.</li>'}</ul>
@@ -3296,7 +3448,7 @@ var IV = (function(){
       <div class="week" role="group" aria-label="Jours de la semaine">${days.map((d) => { const l = byD[d] || []; return `<button class="day${d === sel ? ' on' : ''}${d === TODAY ? ' today' : ''}" data-day="${d}" aria-pressed="${d === sel}" aria-label="${esc(fLong(d))}${l.length ? ', ' + esc(l.map((s) => s.title).join(', ')) : ', repos'}"><span class="wd">${esc(cap(fWd(d).replace('.', '')).slice(0, 2))}</span><span class="dn">${+d.slice(8)}</span><span class="mk">${l.slice(0, 3).map((s) => `<i style="--c:var(${catV(s)})"></i>`).join('')}</span></button>`; }).join('')}</div></div>`;
     const l = byD[sel] || [];
     const lbl = sel === TODAY ? 'Séance du jour' : sel === P.addD(TODAY, 1) ? 'Demain' : sel < TODAY ? 'Séance passée' : 'Séance prévue';
-    const bibs = l.length ? l.map((s, i) => bib(s, lbl + (l.length > 1 ? ` (${i + 1} sur ${l.length})` : ''), true)).join('') : restBib(sel);
+    const bibs = dayBibs(sel);
     const sg = SUG.filter((x) => sel === TODAY || sel === x.d || sel === x.n).map(sugCard).join('');
     const xs = extraBy[sel] || [];
     // tuiles : prochain trail, semaine
@@ -3311,7 +3463,7 @@ var IV = (function(){
       ${h0.rhr ? `<div class="vrow"><div style="width:104px;flex:none"><div class="tcap">FC de repos</div><div><span class="tnum" style="font-size:38px">${Math.round(h0.rhr)}</span><span class="tcap"> bpm</span></div>${h0.rhr7 ? `<div class="tcap" style="color:${h0.rhr <= h0.rhr7 ? '#30D158' : '#FF9F0A'}">${h0.rhr - h0.rhr7 >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.rhr - h0.rhr7))} vs 7 j</div>` : ''}</div><div style="flex:1">${ecgSvg(h0.rhr, '#FF6482')}</div></div>` : ''}
       ${h0.sleepS || h0.hrv ? `<div class="vrow" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">${h0.sleepS ? `<div style="display:flex;align-items:center;gap:12px">${pic('lune', 46)}<div><div class="tcap">Sommeil</div><span class="tnum" style="font-size:32px">${fDurC(h0.sleepS / 60)}</span>${h0.sleepScore ? `<div class="tcap">score ${Math.round(h0.sleepScore)}</div>` : ''}</div></div>` : '<div></div>'}${h0.hrv ? `<div style="display:flex;align-items:center;gap:12px">${pic('vfc', 46)}<div><div class="tcap">VFC nuit</div><span class="tnum" style="font-size:32px">${Math.round(h0.hrv)}</span><span class="tcap"> ms</span>${h0.hrvWeek ? `<div class="tcap" style="color:${h0.hrv >= h0.hrvWeek ? '#30D158' : '#FF9F0A'}">${h0.hrv - h0.hrvWeek >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.hrv - h0.hrvWeek))} vs 7 j</div>` : ''}</div></div>` : ''}</div>` : ''}</div>` : '';
     const next = S.filter((s) => s.d > sel).slice(0, 5);
-    main.innerHTML = `<div class="in lift-main"><div class="trgrid"><div>${sg}${bibs}${xs.length ? xs.map(extraCard).join('') : ''}${demoNote()}</div>
+    main.innerHTML = `<div class="in lift-main"><div class="trgrid"><div>${sg}<div class="swz">${bibs}</div>${xs.length ? xs.map(extraCard).join('') : ''}${demoNote()}</div>
       <div><div class="tg2">${t1}${t2}</div>${mor}
       <h3>Ensuite</h3><ul class="tlist">${next.map(trRow).join('') || '<li class="tempty">Plus aucune séance prévue.</li>'}</ul>
       ${next.length ? '<button class="btn ghost" data-v="a-venir">Voir tout le programme à venir</button>' : ''}</div></div></div>`;
@@ -3964,19 +4116,116 @@ var IV = (function(){
     zmx.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'none' }], { duration: 280, delay: 200, easing: 'ease-out', fill: 'backwards' });
     a.onfinish = a.oncancel = () => { zBusy = false; };
   }
-  function closeZoom(now) {
+  function closeZoom(now, fromT) {
     if (!ZID) return;
     if (zBusy && !now) return;
-    const c = zmc.firstElementChild, src = zSrc();
-    const end = () => { zm.hidden = true; zmc.innerHTML = ''; if (src) src.style.visibility = ''; ZID = null; zBusy = false; if (ov.hidden) document.body.classList.remove('lock'); };
+    const c = zmc.firstElementChild, src = zSrc(), bg = zm.querySelector('.zmbg');
+    const end = () => { zm.hidden = true; zmc.innerHTML = ''; if (src) src.style.visibility = ''; ZID = null; zBusy = false; bg.style.opacity = zmx.style.opacity = ''; if (ov.hidden) document.body.classList.remove('lock'); };
     if (now || zRM() || !c || !src || !c.animate) { end(); return; }
+    const o0 = parseFloat(getComputedStyle(bg).opacity), x0 = parseFloat(getComputedStyle(zmx).opacity);
+    c.style.transform = ''; // mesure sans le déplacement du doigt
     const f = zFrom(c, src.getBoundingClientRect());
     zBusy = true;
-    const a = c.animate([{ transform: 'none', clipPath: `inset(0 0 0 0 round ${f.rad}px)` }, { transform: f.transform, clipPath: f.clipPath }], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-    zm.querySelector('.zmbg').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: 'ease-in', fill: 'forwards' });
-    zmx.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
+    const a = c.animate([{ transform: fromT || 'none', clipPath: `inset(0 0 0 0 round ${f.rad}px)` }, { transform: f.transform, clipPath: f.clipPath }], { duration: fromT ? 340 : 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    bg.animate([{ opacity: o0 }, { opacity: 0 }], { duration: 320, easing: 'ease-in', fill: 'forwards' });
+    zmx.animate([{ opacity: x0 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
     a.onfinish = a.oncancel = end;
   }
+
+  // ---------- glisser les cartes du jour : la carte du jour voisin arrive avec le doigt, comme un carrousel ----------
+  let SWP = null, swOff = 0;
+  const SWGAP = 18;
+  function swNeighbor(g, dir) { // dir 1 : lendemain (à droite), -1 : veille (à gauche)
+    if (g.dir === dir) return;
+    if (g.nb) g.nb.remove();
+    g.dir = dir;
+    const nb = document.createElement('div');
+    nb.className = 'swn'; nb.setAttribute('aria-hidden', 'true');
+    nb.style.cssText = `position:absolute;top:0;width:100%;${dir > 0 ? 'left' : 'right'}:calc(100% + ${SWGAP}px)`;
+    nb.innerHTML = dayBibs(P.addD(sel, dir));
+    g.box.appendChild(nb); g.nb = nb;
+  }
+  main.addEventListener('pointerdown', (e) => {
+    const c = e.target.closest('.bib[data-sw]'), box = c && c.closest('.swz');
+    if (!box || (e.pointerType === 'mouse' && e.button) || !zm.hidden || e.target.closest('input,select,textarea')) return;
+    if (box.getAnimations && box.getAnimations().length) return;
+    SWP = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, dx: 0, box, el: c, hist: [] };
+  });
+  main.addEventListener('pointermove', (e) => {
+    if (!SWP || e.pointerId !== SWP.id) return;
+    const dx = e.clientX - SWP.x, dy = e.clientY - SWP.y;
+    if (!SWP.on) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { SWP = null; return; }
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      SWP.on = true; SWP.x = e.clientX - Math.sign(dx) * 2;
+      try { SWP.el.setPointerCapture(e.pointerId); } catch (x) {}
+      SWP.box.querySelectorAll('.bib').forEach((c) => { c.style.animation = 'none'; });
+    }
+    const d = e.clientX - SWP.x;
+    SWP.dx = d; SWP.hist.push([performance.now(), d]); if (SWP.hist.length > 6) SWP.hist.shift();
+    if (d) swNeighbor(SWP, d < 0 ? 1 : -1);
+    SWP.box.style.transform = `translate3d(${d}px,0,0)`;
+  });
+  function swEnd(e, cancel) {
+    if (!SWP || (e && e.pointerId !== SWP.id)) return;
+    const g = SWP; SWP = null;
+    if (!g.on) return;
+    swOff = Date.now();
+    const h = g.hist, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(16, h[h.length - 1][0] - h[0][0]) : 0;
+    const w = g.box.offsetWidth + SWGAP, dir = g.dir || (g.dx < 0 ? 1 : -1);
+    const ok = !cancel && g.nb && (Math.abs(g.dx) > w * 0.3 || (Math.abs(v) > 0.35 && Math.sign(v) === Math.sign(g.dx)));
+    const to = ok ? -dir * w : 0, from = g.dx;
+    const fin = () => {
+      g.box.style.transform = '';
+      if (ok) { sel = P.addD(sel, dir); main.classList.add('nopin'); render(); requestAnimationFrame(() => main.classList.remove('nopin')); }
+      else if (g.nb) g.nb.remove();
+    };
+    if (zRM() || !g.box.animate) { fin(); return; }
+    const dist = Math.abs(to - from), dur = Math.max(160, Math.min(380, dist / Math.max(0.9, Math.abs(v))));
+    g.box.style.transform = `translate3d(${to}px,0,0)`;
+    const a = g.box.animate([{ transform: `translate3d(${from}px,0,0)` }, { transform: `translate3d(${to}px,0,0)` }], { duration: dur, easing: ok ? 'cubic-bezier(.25,.8,.3,1)' : 'cubic-bezier(.2,.9,.25,1.15)' });
+    a.onfinish = a.oncancel = fin;
+  }
+  main.addEventListener('pointerup', (e) => swEnd(e));
+  main.addEventListener('pointercancel', (e) => swEnd(e, true));
+
+  // ---------- glisser la carte ouverte vers le bas pour la fermer ----------
+  let ZD = null, zOff = 0;
+  function zdStart(x, y) { if (zBusy || zm.hidden || zms.scrollTop > 0) return; ZD = { x, y, dy: 0, on: false, hist: [] }; }
+  function zdMove(x, y, ev) {
+    if (!ZD) return;
+    const dy = y - ZD.y, dx = x - ZD.x;
+    if (!ZD.on) {
+      if (dy > 8 && dy > Math.abs(dx) * 1.2 && zms.scrollTop <= 0) { ZD.on = true; ZD.y = y - 2; }
+      else { if (dy < -4 || Math.abs(dx) > 14) ZD = null; return; }
+    }
+    if (ev && ev.cancelable) ev.preventDefault();
+    const c = zmc.firstElementChild; if (!c) return;
+    const d = Math.max(0, y - ZD.y), k = 1 - Math.min(0.14, d / 2200), w = c.offsetWidth;
+    ZD.dy = d; ZD.hist.push([performance.now(), d]); if (ZD.hist.length > 6) ZD.hist.shift();
+    c.style.transform = `translate(${((1 - k) * w) / 2}px, ${d}px) scale(${k})`;
+    zm.querySelector('.zmbg').style.opacity = String(1 - Math.min(0.75, d / 420));
+    zmx.style.opacity = String(1 - Math.min(1, d / 120));
+  }
+  function zdEnd() {
+    if (!ZD) return;
+    const g = ZD; ZD = null;
+    if (!g.on) return;
+    zOff = Date.now();
+    const h = g.hist, v = h.length > 1 ? (h[h.length - 1][1] - h[0][1]) / Math.max(16, h[h.length - 1][0] - h[0][0]) : 0;
+    const c = zmc.firstElementChild, bg = zm.querySelector('.zmbg');
+    if (c && (g.dy > 120 || (v > 0.5 && g.dy > 30))) { closeZoom(false, c.style.transform); return; }
+    if (c) { c.style.transition = 'transform .32s cubic-bezier(.2,.9,.25,1.1)'; c.style.transform = ''; }
+    bg.style.transition = zmx.style.transition = 'opacity .3s'; bg.style.opacity = zmx.style.opacity = '';
+    setTimeout(() => { if (c) c.style.transition = ''; bg.style.transition = zmx.style.transition = ''; }, 340);
+  }
+  zms.addEventListener('touchstart', (e) => { if (e.touches.length === 1) zdStart(e.touches[0].clientX, e.touches[0].clientY); else ZD = null; }, { passive: true });
+  zms.addEventListener('touchmove', (e) => { if (e.touches.length === 1) zdMove(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+  zms.addEventListener('touchend', zdEnd);
+  zms.addEventListener('touchcancel', zdEnd);
+  zms.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && !e.button && !e.target.closest('button,select,a,input,label')) zdStart(e.clientX, e.clientY); });
+  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && ZD) zdMove(e.clientX, e.clientY, e); });
+  window.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') zdEnd(); });
 
   function openSheet(id) {
     const s = S.find((x) => x.id === id);
@@ -4032,6 +4281,8 @@ var IV = (function(){
 
   // ---------- événements ----------
   document.addEventListener('click', (e) => {
+    if (Date.now() - swOff < 350 && e.target.closest('.bib[data-sw]')) { e.preventDefault(); return; }
+    if (Date.now() - zOff < 350 && e.target.closest('#zm')) { e.preventDefault(); return; }
     if (!zm.hidden && (e.target === zms || e.target === zmc || e.target.classList.contains('zmbg') || e.target.closest('#zmx'))) { closeZoom(); return; }
     const zc = e.target.closest('.bib[data-zoom]');
     if (zc && (e.target.closest('[data-zopen]') || !e.target.closest('button,a,input,select,textarea,label,summary,[data-v],[data-go]'))) { openZoom(zc); return; }
@@ -4146,6 +4397,7 @@ var IV = (function(){
       .catch((err) => { b.disabled = false; b.textContent = 'Se connecter'; toast(err.message || 'Connexion impossible.', 1); });
   });
   document.addEventListener('change', (e) => {
+    if (e.target.dataset && e.target.dataset.move) { const sm = S.find((x) => x.id === e.target.dataset.move); if (sm && e.target.value) moveTo(sm, e.target.value); return; }
     const t = e.target;
     if (t === fi) { importFile(fi.files && fi.files[0]); fi.value = ''; return; }
     if (t.id === 'gpxfi') { gpxImport(t.files && t.files[0], GPXT); return; }
