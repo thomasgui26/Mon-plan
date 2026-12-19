@@ -3466,7 +3466,7 @@ var IV = (function(){
       ${h0.sleepS || h0.hrv ? `<div class="vrow" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">${h0.sleepS ? `<div style="display:flex;align-items:center;gap:12px">${pic('lune', 46)}<div><div class="tcap">Sommeil</div><span class="tnum" style="font-size:32px">${fDurC(h0.sleepS / 60)}</span>${h0.sleepScore ? `<div class="tcap">score ${Math.round(h0.sleepScore)}</div>` : ''}</div></div>` : '<div></div>'}${h0.hrv ? `<div style="display:flex;align-items:center;gap:12px">${pic('vfc', 46)}<div><div class="tcap">VFC nuit</div><span class="tnum" style="font-size:32px">${Math.round(h0.hrv)}</span><span class="tcap"> ms</span>${h0.hrvWeek ? `<div class="tcap" style="color:${h0.hrv >= h0.hrvWeek ? '#30D158' : '#FF9F0A'}">${h0.hrv - h0.hrvWeek >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.hrv - h0.hrvWeek))} vs 7 j</div>` : ''}</div></div>` : ''}</div>` : ''}</div>` : '';
     const next = S.filter((s) => s.d > sel).slice(0, 5);
     main.innerHTML = `<div class="in lift-main"><div class="trgrid"><div>${sg}<div class="swz">${bibs}</div>${xs.length ? xs.map(extraCard).join('') : ''}${demoNote()}</div>
-      <div><div class="tg2">${t1}${t2}</div>${mor}
+      <div>${mor}
       <h3>Ensuite</h3><ul class="tlist">${next.map(trRow).join('') || '<li class="tempty">Plus aucune séance prévue.</li>'}</ul>
       ${next.length ? '<button class="btn ghost" data-v="a-venir">Voir tout le programme à venir</button>' : ''}</div></div></div>`;
   }
