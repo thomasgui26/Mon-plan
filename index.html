@@ -1405,7 +1405,7 @@ var IV = (function(){
     const ex = [].concat(iv || [], sv || []), out = g.slice();
     ex.forEach((a) => {
       const ta = tsOf(a.s), ga = GT(String(a.t || ''));
-      const dup = out.some((b) => (a.gid && String(b.id) === String(a.gid)) || (Math.abs(tsOf(b.s) - ta) <= 5 * 60e3 && GT(String(b.t || '')) === ga));
+      const dup = out.some((b) => (b.src || 'g') !== (a.src || 'g') && ((a.gid && String(b.id) === String(a.gid)) || (Math.abs(tsOf(b.s) - ta) <= 3 * 60e3 && GT(String(b.t || '')) === ga && sameLen(a, b))));
       if (!dup) out.push(a);
     });
     const res = dedupActs(out);
@@ -1416,6 +1416,10 @@ var IV = (function(){
   // le second démarrant au plus 10 minutes après la fin du premier, sont réunis en une seule séance (durées, distances… additionnées)
   const JOIN_GAP = 10 * 60e3;
   const aEnd = (a) => tsOf(a.s) + (a.dur || a.mov || 0) * 1000;
+  // même durée (à 3 min ou 5 % près) : c'est le même enregistrement reçu deux fois ; sans durée, on se fie à l'heure
+  const sameLen = (a, b) => { const x = a.dur || a.mov || 0, y = b.dur || b.mov || 0; return !x || !y || Math.abs(x - y) <= Math.max(180, 0.05 * Math.max(x, y)); };
+  // nom du parcours sans le nom de l'appli : « MyWhoosh - Hudayriyat Inner Loop » = « Hudayriyat Inner Loop »
+  const route = (a) => P.norm(String(a.n || '')).replace(/^(mywhoosh|zwift|rouvy|trainerroad|wahoo systm|systm)\s*[-:–]\s*/, '').trim();
   function joinPair(m, x) {
     const w1 = m.dur || m.mov || 0, w2 = x.dur || x.mov || 0, W = w1 + w2 || 1;
     const avg = (k) => (m[k] && x[k] ? Math.round(((m[k] * w1 + x[k] * w2) / W) * 10) / 10 : m[k] || x[k]);
@@ -1433,12 +1437,16 @@ var IV = (function(){
     Object.values(byKey).forEach((arr) => {
       if (arr.length < 2) return;
       arr = arr.slice().sort((x, y) => tsOf(x.s) - tsOf(y.s));
-      let head = arr[0], cur = arr[0];
+      let head = arr[0], cur = arr[0], last = arr[0];
       for (let i = 1; i < arr.length; i++) {
         const x = arr[i], gap = tsOf(x.s) - aEnd(cur);
-        if ((cur.dur || cur.mov) && (x.dur || x.mov) && gap >= -60e3 && gap <= JOIN_GAP) {
+        const next = gap >= -60e3 && gap <= JOIN_GAP; // relancée juste après la coupure
+        // relancée, mais l'appli a daté le nouvel enregistrement presque comme le premier (MyWhoosh) : même parcours, données différentes
+        const relaunch = gap < -60e3 && route(x) && route(x) === route(last) && !(Math.abs(tsOf(x.s) - tsOf(last.s)) <= 3 * 60e3 && sameLen(x, last));
+        if ((cur.dur || cur.mov) && (x.dur || x.mov) && (next || relaunch)) {
           cur = joinPair(cur, x); rep.set(head, cur); rep.set(x, null);
         } else { head = x; cur = x; }
+        last = x;
       }
     });
     if (!rep.size) return list;
@@ -1694,7 +1702,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const te = a.te ? `Effet d\u2019entraînement aérobie ${String(a.te).replace('.', ',')}${a.teL && TEL[a.teL] ? ', ' + TEL[a.teL] : ''}.` : '';
     return `<div class="real"><div class="rh"><b>Réalisé (${srcName(a)})</b><span>${esc(a.n || 'Activité')}${hh ? ', ' + esc(hh) : ''}</span></div>
       <div class="rf">${f.map((x) => `<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')}</div>
-      ${dm != null && Math.abs(dm) >= 5 ? `<p>${dm > 0 ? 'Plus long' : 'Plus court'} que prévu de ${fDur(Math.abs(dm))}.</p>` : ''}${te ? `<p>${te}</p>` : ''}${a.parts && a.parts.length > 1 ? `<p>Séance reprise après coupure : ${a.parts.length} enregistrements réunis (${a.parts.map((x) => esc(String(x.s).slice(11, 16).replace(':', ' h ')) + ', ' + fDur(Math.round(x.dur / 60))).join(' puis ')}).</p>` : ''}${realMore(a)}</div>`;
+      ${dm != null && Math.abs(dm) >= 5 ? `<p>${dm > 0 ? 'Plus long' : 'Plus court'} que prévu de ${fDur(Math.abs(dm))}.</p>` : ''}${te ? `<p>${te}</p>` : ''}${a.parts && a.parts.length > 1 ? `<p>Séance reprise après coupure : ${a.parts.length} enregistrements réunis (${a.parts.map((x) => fDur(Math.round(x.dur / 60))).join(' + ')}).</p>` : ''}${realMore(a)}</div>`;
   }
   const extraCard = (a) => `<article class="xact">${dotS('oth')}<div><b>${esc(a.n || 'Activité')}</b><span class="small">${esc(realFigs(a).map((x) => x[1]).join(', '))}${a.parts && a.parts.length > 1 ? ` · ${a.parts.length} parties réunies` : ''}</span></div><span class="tagx">Hors plan</span></article>`;
   let sel = TODAY, S = [], byD = {}, weeks = [], openId = null;
