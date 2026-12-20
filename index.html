@@ -619,6 +619,7 @@ body.tr .trw{display:block}
 .tflat{background:#111113;border-radius:26px;padding:18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .tnum{font-weight:200;letter-spacing:-1.5px;line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tcap{font-size:13px;color:var(--mute);line-height:1.35}
+.tvol{padding:14px 16px;margin-top:14px;color:#F2F2F7}.tvol .tcap{color:rgba(235,235,245,.62)}.tvol .tvg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:10px}.tvol .tvh{display:flex;align-items:center;gap:10px;min-width:0}.tvol .tvb{display:block;width:100%;height:auto;margin-top:8px;overflow:visible}
 .tsub{font-size:15px;color:var(--mute);margin:0}
 .tlab{font-size:17px;margin:0}
 .tg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
@@ -2001,7 +2002,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const xs = extraBy[sel] || [];
     const sg = SUG.filter((x) => sel === TODAY || sel === x.d || sel === x.n).map(sugCard).join('');
     const cfb = CY ? cyFormBox() : null, cw = CY && inP ? cyWeek(m) : null;
-    main.innerHTML = `<div class="in lift-main"><div class="grid2"><div>${sg}<div class="swz">${bibs}</div>${xs.length ? xs.map(extraCard).join('') : ''}${demoNote()}</div>
+    main.innerHTML = `<div class="in lift-main"><div class="grid2"><div>${sg}<div class="swz">${bibs}</div>${xs.length ? xs.map(extraCard).join('') : ''}${volTile(P.monday(sel))}${demoNote()}</div>
       <aside>${cfb ? cfb.html : ''}${morning}<h3>${sel >= P.monday(TODAY) && sel <= P.addD(P.monday(TODAY), 6) ? 'Cette semaine' : 'Semaine affichée'}</h3>
       ${inP ? `<dl class="mini"><div><dt>Séances</dt><dd>${ws.length}</dd></div>${wm ? `<div><dt>Durée</dt><dd>${fDur(wm)}</dd></div>` : ''}${wk ? `<div><dt>Distance</dt><dd>${fKm(wk)}</dd></div>` : ''}<div><dt>Faites</dt><dd>${wd} sur ${ws.length}</dd></div>${wa.length ? `<div><dt>Réalisé</dt><dd>${fDur(ra)}</dd>${rk ? `<small>${fKm(rk)}</small>` : ''}</div>` : ''}</dl>` : '<p class="empty">Hors du plan.</p>'}
       ${cw ? cw.html : ''}<h3>Ensuite</h3><ul class="list">${next.map(row).join('') || '<li class="empty">Plus aucune séance prévue.</li>'}</ul>
@@ -3647,6 +3648,22 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   const daysTo = (d) => Math.round((P.toU(d) - P.toU(TODAY)) / 864e5);
   function raceSet(key, patch) { RACES[key] = Object.assign({}, RACES[key] || {}, patch); saveRaces(); }
 
+  // tuile : volume de course de la semaine affichée, fait et prévu, en heures et en km
+  function volTile(m) {
+    const e = P.addD(m, 6), inW = (d) => d >= m && d <= e;
+    const A = allActs().filter((a) => GT(String(a.t || '')) === 'run' && inW(String(a.s).slice(0, 10)));
+    const R = S.filter((s) => inW(s.d) && sportS(s) === 'run');
+    const dm = A.reduce((x, a) => x + (a.dur || a.mov || 0), 0) / 60, dk = A.reduce((x, a) => x + (a.dist || 0), 0) / 1000;
+    const pm = R.reduce((x, s) => x + (+s.dur || 0), 0), pk = R.reduce((x, s) => x + (+s.dist || 0), 0);
+    const hh = (v) => (Math.round(v) >= 1 ? fDurC(v) : '0h'), kk = (v) => (Math.round(v * 10) / 10).toLocaleString('fr-FR');
+    const bar = (v, of, c) => { if (!of) return ''; const x = 4 + 132 * Math.max(0, Math.min(1, v / of)); return `<svg class="tvb" viewBox="0 0 140 8" aria-hidden="true"><path d="M4 4 H136" stroke="#fff" stroke-opacity=".12" stroke-width="4" stroke-linecap="round" fill="none"/>${v > 0 ? `<g filter="url(#tdh)"><rect width="140" height="8" fill="none"/><path d="M4 4 H${x.toFixed(1)}" stroke="${c}" stroke-width="4" stroke-linecap="round" fill="none"/></g>` : ''}</svg>`; };
+    const half = (ic, big, unit, cap, b) => `<div><div class="tvh">${pic(ic, 40)}<div style="min-width:0"><span class="tnum" style="font-size:30px">${big}</span>${unit ? `<span class="tcap"> ${unit}</span>` : ''}${cap ? `<div class="tcap">${cap}</div>` : ''}</div></div>${b}</div>`;
+    const cur = m === P.monday(TODAY), lab = cur ? 'Cette semaine' : 'Semaine du ' + fShort(m);
+    const say = `Course à pied, ${lab.toLowerCase()} : ${fDur(dm)}${dk ? ', ' + fKm(dk) : ''}${pm || pk ? ' faits, sur ' + [pm ? fDur(pm) : '', pk ? fKm(pk) : ''].filter(Boolean).join(' et ') + ' prévus' : ''}`;
+    return `<div class="tflat tvol" role="group" aria-label="${esc(say)}"><div class="tcap" style="display:flex;justify-content:space-between;gap:8px" aria-hidden="true"><span>Course à pied · ${esc(lab)}</span><span>${A.length ? plural(A.length, 'sortie') : ''}</span></div>
+      <div class="tvg" aria-hidden="true">${half('chrono', esc(hh(dm)), '', pm ? 'prévu ' + esc(hh(pm)) : '', bar(dm, pm, '#30D158'))}${half('chaussure', esc(kk(dk)), 'km', pk ? 'prévu ' + esc(kk(pk)) + ' km' : '', bar(dk, pk, '#FF9F0A'))}</div></div>`;
+  }
+
   // ---------- Aujourd'hui, version Trail ----------
   function vTodayTr() {
     const m = P.monday(sel), days = [...Array(7)].map((_, i) => P.addD(m, i)), wi = wIdx(sel), inP = wi >= 0 && wi < weeks.length;
@@ -3672,7 +3689,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
       ${h0.rhr ? `<div class="vrow"><div style="width:104px;flex:none"><div class="tcap">FC de repos</div><div><span class="tnum" style="font-size:38px">${Math.round(h0.rhr)}</span><span class="tcap"> bpm</span></div>${h0.rhr7 ? `<div class="tcap" style="color:${h0.rhr <= h0.rhr7 ? '#30D158' : '#FF9F0A'}">${h0.rhr - h0.rhr7 >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.rhr - h0.rhr7))} vs 7 j</div>` : ''}</div><div style="flex:1">${ecgSvg(h0.rhr, '#FF6482')}</div></div>` : ''}
       ${h0.sleepS || h0.hrv ? `<div class="vrow" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">${h0.sleepS ? `<div style="display:flex;align-items:center;gap:12px">${pic('lune', 46)}<div><div class="tcap">Sommeil</div><span class="tnum" style="font-size:32px">${fDurC(h0.sleepS / 60)}</span>${h0.sleepScore ? `<div class="tcap">score ${Math.round(h0.sleepScore)}</div>` : ''}</div></div>` : '<div></div>'}${h0.hrv ? `<div style="display:flex;align-items:center;gap:12px">${pic('vfc', 46)}<div><div class="tcap">VFC nuit</div><span class="tnum" style="font-size:32px">${Math.round(h0.hrv)}</span><span class="tcap"> ms</span>${h0.hrvWeek ? `<div class="tcap" style="color:${h0.hrv >= h0.hrvWeek ? '#30D158' : '#FF9F0A'}">${h0.hrv - h0.hrvWeek >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.hrv - h0.hrvWeek))} vs 7 j</div>` : ''}</div></div>` : ''}</div>` : ''}</div>` : '';
     const next = S.filter((s) => s.d > sel).slice(0, 5);
-    main.innerHTML = `<div class="in lift-main"><div class="trgrid"><div>${sg}<div class="swz">${bibs}</div>${xs.length ? xs.map(extraCard).join('') : ''}${demoNote()}</div>
+    main.innerHTML = `<div class="in lift-main"><div class="trgrid"><div>${sg}<div class="swz">${bibs}</div>${xs.length ? xs.map(extraCard).join('') : ''}${volTile(P.monday(sel))}${demoNote()}</div>
       <div>${mor}
       <h3>Ensuite</h3><ul class="tlist">${next.map(trRow).join('') || '<li class="tempty">Plus aucune séance prévue.</li>'}</ul>
       ${next.length ? '<button class="btn ghost" data-v="a-venir">Voir tout le programme à venir</button>' : ''}</div></div></div>`;
