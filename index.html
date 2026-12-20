@@ -1397,17 +1397,51 @@ var IV = (function(){
   let DAYS = {};
   const tsOf = (s) => { const t = new Date(String(s || '').replace(' ', 'T')).getTime(); return isNaN(t) ? 0 : t; };
   // activités de toutes les sources : synchro Garmin (GitHub) puis, si leur interrupteur est activé, Intervals.icu et Strava ; sans doublon
+  let ACTC = null; // dernier résultat, tant que les sources n'ont pas changé
   function allActs() {
-    const g = (G && G.acts) || [];
-    const ex = [].concat((IVK && IVK.pull && IVD && IVD.acts) || [], (SVK && SVK.rt && SVK.pull && SVD && SVD.acts) || []);
-    if (!ex.length) return g;
-    const out = g.slice();
+    const g = (G && G.acts) || [], iv = (IVK && IVK.pull && IVD && IVD.acts) || null, sv = (SVK && SVK.rt && SVK.pull && SVD && SVD.acts) || null;
+    if (ACTC && ACTC.g === g && ACTC.iv === iv && ACTC.sv === sv) return ACTC.out;
+    const ex = [].concat(iv || [], sv || []), out = g.slice();
     ex.forEach((a) => {
       const ta = tsOf(a.s), ga = GT(String(a.t || ''));
       const dup = out.some((b) => (a.gid && String(b.id) === String(a.gid)) || (Math.abs(tsOf(b.s) - ta) <= 5 * 60e3 && GT(String(b.t || '')) === ga));
       if (!dup) out.push(a);
     });
-    return out;
+    const res = dedupActs(out);
+    ACTC = { g, iv, sv, out: res };
+    return res;
+  }
+  // séance coupée puis relancée (MyWhoosh qui plante, montre arrêtée par erreur…) : deux enregistrements du même sport,
+  // le second démarrant au plus 10 minutes après la fin du premier, sont réunis en une seule séance (durées, distances… additionnées)
+  const JOIN_GAP = 10 * 60e3;
+  const aEnd = (a) => tsOf(a.s) + (a.dur || a.mov || 0) * 1000;
+  function joinPair(m, x) {
+    const w1 = m.dur || m.mov || 0, w2 = x.dur || x.mov || 0, W = w1 + w2 || 1;
+    const avg = (k) => (m[k] && x[k] ? Math.round(((m[k] * w1 + x[k] * w2) / W) * 10) / 10 : m[k] || x[k]);
+    const sum = (k) => (m[k] != null || x[k] != null ? (+m[k] || 0) + (+x[k] || 0) : undefined);
+    const o = Object.assign({}, m, { dur: sum('dur'), mov: sum('mov'), dist: sum('dist'), up: sum('up'), cal: sum('cal'), load: sum('load'), hr: avg('hr'), pw: avg('pw'), cad: avg('cad'),
+      hrMax: Math.max(+m.hrMax || 0, +x.hrMax || 0) || undefined, te: Math.max(+m.te || 0, +x.te || 0) || undefined });
+    if (Array.isArray(m.hz) || Array.isArray(x.hz)) { const h1 = m.hz || [], h2 = x.hz || []; o.hz = [...Array(Math.max(h1.length, h2.length))].map((_, i) => (+h1[i] || 0) + (+h2[i] || 0)); }
+    o.parts = (m.parts || [{ s: m.s, dur: w1 }]).concat([{ s: x.s, dur: w2 }]);
+    Object.keys(o).forEach((k) => { if (o[k] === undefined) delete o[k]; });
+    return o;
+  }
+  function dedupActs(list) {
+    const byKey = {}, rep = new Map();
+    list.forEach((a) => { const k = String(a.s || '').slice(0, 10) + '|' + GT(String(a.t || '')); (byKey[k] = byKey[k] || []).push(a); });
+    Object.values(byKey).forEach((arr) => {
+      if (arr.length < 2) return;
+      arr = arr.slice().sort((x, y) => tsOf(x.s) - tsOf(y.s));
+      let head = arr[0], cur = arr[0];
+      for (let i = 1; i < arr.length; i++) {
+        const x = arr[i], gap = tsOf(x.s) - aEnd(cur);
+        if ((cur.dur || cur.mov) && (x.dur || x.mov) && gap >= -60e3 && gap <= JOIN_GAP) {
+          cur = joinPair(cur, x); rep.set(head, cur); rep.set(x, null);
+        } else { head = x; cur = x; }
+      }
+    });
+    if (!rep.size) return list;
+    return list.filter((a) => rep.get(a) !== null).map((a) => rep.get(a) || a);
   }
   function allDays() {
     const out = {}, add = (src) => Object.keys(src || {}).forEach((d) => { const o = out[d] = out[d] || {}; Object.keys(src[d]).forEach((k) => { if (o[k] == null && src[d][k] != null) o[k] = src[d][k]; }); });
@@ -1659,9 +1693,9 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const te = a.te ? `Effet d\u2019entraînement aérobie ${String(a.te).replace('.', ',')}${a.teL && TEL[a.teL] ? ', ' + TEL[a.teL] : ''}.` : '';
     return `<div class="real"><div class="rh"><b>Réalisé (${srcName(a)})</b><span>${esc(a.n || 'Activité')}${hh ? ', ' + esc(hh) : ''}</span></div>
       <div class="rf">${f.map((x) => `<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('')}</div>
-      ${dm != null && Math.abs(dm) >= 5 ? `<p>${dm > 0 ? 'Plus long' : 'Plus court'} que prévu de ${fDur(Math.abs(dm))}.</p>` : ''}${te ? `<p>${te}</p>` : ''}${realMore(a)}</div>`;
+      ${dm != null && Math.abs(dm) >= 5 ? `<p>${dm > 0 ? 'Plus long' : 'Plus court'} que prévu de ${fDur(Math.abs(dm))}.</p>` : ''}${te ? `<p>${te}</p>` : ''}${a.parts && a.parts.length > 1 ? `<p>Séance reprise après coupure : ${a.parts.length} enregistrements réunis (${a.parts.map((x) => esc(String(x.s).slice(11, 16).replace(':', ' h ')) + ', ' + fDur(Math.round(x.dur / 60))).join(' puis ')}).</p>` : ''}${realMore(a)}</div>`;
   }
-  const extraCard = (a) => `<article class="xact">${dotS('oth')}<div><b>${esc(a.n || 'Activité')}</b><span class="small">${esc(realFigs(a).map((x) => x[1]).join(', '))}</span></div><span class="tagx">Hors plan</span></article>`;
+  const extraCard = (a) => `<article class="xact">${dotS('oth')}<div><b>${esc(a.n || 'Activité')}</b><span class="small">${esc(realFigs(a).map((x) => x[1]).join(', '))}${a.parts && a.parts.length > 1 ? ` · ${a.parts.length} parties réunies` : ''}</span></div><span class="tagx">Hors plan</span></article>`;
   let sel = TODAY, S = [], byD = {}, weeks = [], openId = null;
 
   function resolve() {
