@@ -746,7 +746,7 @@ body.tr .stk{border-radius:6px 6px 0 0}
 body.tr .rl{background:#fff;height:3px;box-shadow:0 0 0 1.5px #000}
 body.tr .rlk{background:#fff}
 @media(min-width:900px){.trgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}}
-/* DÉVELOPPEUR : nouvelle version à l'essai. Tout est sous body.dev ; coche éteinte, rien ici ne s'applique */
+/* NOUVELLE VERSION, par défaut. Tout est sous body.dev ; interrupteur Développeur éteint, rien ici ne s'applique */
 details.pan{border-bottom:0}
 .devp summary{padding:0}
 .devp[open] summary{margin-bottom:10px}
@@ -766,7 +766,11 @@ body.dev .toast button{border:0;border-radius:999px;background:#000;color:#fff;f
 body.dev .tabs{left:12px;right:12px;margin-inline:auto;max-width:440px;transform:none;display:grid;gap:2px;padding:5px;background:rgba(28,28,30,.82)}
 body.dev .tabs button,body.dev .tabs button[aria-current=page]{width:auto;height:54px;padding:0;flex-direction:column;gap:3px;font-size:11px;font-weight:500;border-radius:24px;background:none;box-shadow:none;color:#d1d1d6}
 body.dev .tabs button[aria-current=page]{background:rgba(255,255,255,.18);color:#fff}
-body.dev .tabs button span,body.dev .tabs button[aria-current=page] span{display:block}
+body.dev .tabs button{position:relative}
+body.dev .tabs button span{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body.dev .tabs button[aria-current=page] span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+body.dev .tabs button svg{width:26px;height:26px}
+body.dev .tabs button[aria-current=page] svg{width:23px;height:23px}
 body.dev .tabs button[hidden]{display:none}
 body.dev .tabs button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 /* accueil */
@@ -781,6 +785,16 @@ body.dev .fig .v{font-weight:500;letter-spacing:-.5px;font-size:30px}
 body.dev .fig.txt .v{font-weight:500;font-size:19px;letter-spacing:0}
 body.dev .day .mk i{opacity:1;width:8px;height:8px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--c)}
 body.dev .day .mk i.on{background:var(--c);box-shadow:none}
+/* volume de la semaine */
+.dvol .vt1{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:4px}
+.dvol .vt1 .tnum{font-size:46px}
+.dvol .vt1 .tcap{padding-bottom:5px;font-size:14px}
+.dvol .tvb{margin-top:10px}
+.dvol .vs{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.dvol .vs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dvol .vs3 .sl{display:flex;align-items:center;gap:6px;font-size:13px;color:#d1d1d6;white-space:nowrap}
+.dvol .vs3 .sv{display:block;font-size:21px;font-weight:300;margin-top:4px;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+body.dev .orb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.dev .czf .btn{min-height:46px;white-space:nowrap}
 body.dev .czb{white-space:nowrap;opacity:.85}
 /* déroulé */
@@ -861,7 +875,6 @@ body.dev .rbf .tstep{flex:none}
 .srow .sbody>p:first-child{margin-top:0}
 .dgrp .sw{padding:10px 0;margin:0}
 .dgrp .sw b{font-size:17px;font-weight:400}
-.dchip{display:inline-block;font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(255,122,69,.18);color:#ff9f6e;white-space:nowrap}
 .imp h2{font-size:26px;font-weight:400;letter-spacing:-.4px;line-height:1.15;margin:0 0 4px;overflow-wrap:anywhere}
 .imp .stx{margin:16px 0 6px}
 .imp .bad{margin:14px 0;padding:12px 16px;border-radius:18px;background:rgba(255,159,10,.14);color:#ffd9a0;font-size:15px;line-height:1.45}
@@ -876,7 +889,7 @@ body.dev.splin .hd,body.dev.splin main{animation-duration:.36s}
 </head>
 <body>
 <div class="spl" id="spl" aria-hidden="true"></div>
-<script>try{var m=function(k){return localStorage.getItem(k)==='true'},t=localStorage.getItem('mp.trail');if(m('mp.dev')||m('mp.trail')||m('mp.tri')||(t===null&&!m('mp.cy')))document.getElementById('spl').classList.add('dk')}catch(e){}</script>
+<script>try{var m=function(k){return localStorage.getItem(k)==='true'},t=localStorage.getItem('mp.trail');if(localStorage.getItem('mp.dev')!=='false'||m('mp.trail')||m('mp.tri')||(t===null&&!m('mp.cy')))document.getElementById('spl').classList.add('dk')}catch(e){}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="tdh" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter><filter id="tdhb" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs></svg>
 <header class="hd" id="hd"><div class="in"><div class="bar"><span class="app">Mon plan</span></div><h1>Chargement…</h1></div></header>
 <main id="main"><noscript><div class="in"><p>Cette application a besoin de JavaScript.</p></div></noscript></main>
@@ -1343,7 +1356,7 @@ var IV = (function(){
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
-  const DEV = !!LS.get('mp.dev'); // Fichier > Développeur : nouvelle version à l'essai
+  const DEV = LS.get('mp.dev') !== false; // nouvelle version, par défaut ; Réglages > Développeur permet de revenir à l'ancienne
   const VIEWS = ['aujourdhui', 'a-venir', 'plan', 'trail', 'tri', 'sante', 'historique', 'fichier'];
   const CAT = { easy: ['Endurance', '--c-easy'], qual: ['Qualité', '--c-qual'], long: ['Sortie longue', '--c-long'], race: ['Compétition', '--c-race'], str: ['Renfo', '--c-str'], cross: ['Croisé', '--c-cross'], rest: ['Repos', '--c-rest'], oth: ['Autre', '--c-oth'] };
   const FL = { date: 'Date', dow: 'Jour', wk: 'Semaine', phase: 'Phase', type: 'Type', title: 'Séance', dur: 'Durée', dist: 'Distance', int: 'Intensité', det: 'Détails', notes: 'Notes', ex: 'Exercice', sets: 'Séries', reps: 'Répétitions', load: 'Charge', rest: 'Récup', grid: 'Jours' };
@@ -2192,7 +2205,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
       </div></div>
       <ul class="leg">${Object.keys(CAT).filter((c) => cats[c]).map((c) => `<li>${dotS(c)}${CAT[c][0]} (${cats[c]})</li>`).join('')}${hasReal ? '<li><span class="rlk"></span>Réalisé</li>' : ''}</ul>
       <h3>Toutes les semaines</h3>
-      ${weeks.map((w, i) => `<details${i === ci ? ' open' : ''}><summary><span class="st">Semaine ${w.n}${w.ph ? ', ' + esc(w.ph) : ''}${i === ci ? ' (en cours)' : ''}<small>${esc(rng(w.m))}, ${tot(w.s)}</small></span></summary><ul class="list">${w.s.map(row).join('') || '<li class="empty">Semaine sans séance.</li>'}</ul></details>`).join('')}
+      ${weeks.map((w, i) => `<details${i === ci ? ' open' : ''}><summary><span class="st">Semaine ${w.n}${w.ph ? ', ' + esc(w.ph) : ''}${i === ci ? ' (en cours)' : ''}<small>${DEV && TRAILM && weekUp(w.s) ? `${esc(rng(w.m))}<br>${tot(w.s)}, ${nf(weekUp(w.s))} m D+` : `${esc(rng(w.m))}, ${tot(w.s)}`}</small></span></summary><ul class="list">${w.s.map(row).join('') || '<li class="empty">Semaine sans séance.</li>'}</ul></details>`).join('')}
     </div>`;
   }
   function vFile() {
@@ -2465,7 +2478,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
       for (let i = 0; i < 3; i++) ORB.c[i] += (ORB.tc[i] - ORB.c[i]) * k;
       ORB.ch += (ORB.tch - ORB.ch) * k; ORB.co += (ORB.tco - ORB.co) * k;
       ORB.sv += ((ORB.ts || 0) - ORB.sv) * (still ? 1 : 0.06);
-      ORB.burst *= 0.955;
+      if (DEV && ORB.kick) { ORB.burst += (1 - ORB.burst) * 0.24; if (ORB.burst > 0.96) ORB.kick = false; } else ORB.burst *= 0.955;
       if (numEl && ORB.ts != null) numEl.textContent = Math.round(ORB.sv);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
@@ -2487,16 +2500,16 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
         const m = p.rr * br * (1 + ORB.burst * p.bk * 0.9);
         const x = p.x * m + Math.sin(sp * (0.8 + ch) + p.ph) * wob, y = p.y * m + Math.cos(sp * 0.9 + p.ph * 1.7) * wob, z = p.z * m + Math.sin(sp * 1.3 + p.ph * 0.6) * wob;
         const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y1 = y * ct - z1 * st, z2 = y * st + z1 * ct;
-        const pk = 3 / (3 - z2), dep = Math.max(0, Math.min(1, (z2 + 1.4) / 2.8)), lt = dep * 0.5;
+        const pk = 3 / (3 - (DEV ? Math.min(z2, 1.75) : z2)), dep = Math.max(0, Math.min(1, (z2 + 1.4) / 2.8)), lt = dep * 0.5;
         let fd = 1;
         if (DEV) { const q = (x1 * pk / 1.02) ** 2 + (y1 * pk / 0.86) ** 2; if (q < 0.9) continue; fd = Math.min(1, (q - 0.9) / 0.35); }
         ctx.fillStyle = `rgba(${Math.round(r + (255 - r) * lt)},${Math.round(g + (255 - g) * lt)},${Math.round(b + (255 - b) * lt)},${(((p.dust ? 0.22 : 0.3) + dep * 0.6) * fd).toFixed(3)})`;
         ctx.beginPath(); ctx.arc(cx + x1 * R * pk, cy + y1 * R * pk, p.s * pk * (0.7 + dep * 0.6), 0, 6.283); ctx.fill();
       }
       ctx.globalCompositeOperation = 'source-over';
-      if (!still || ORB.burst > 0.01) ORB.raf = requestAnimationFrame(frame);
+      if (!still || (!DEV && ORB.burst > 0.01)) ORB.raf = requestAnimationFrame(frame);
     };
-    cv.onpointerdown = () => { ORB.burst = 1; ORB.pts.forEach((p) => { p.bk = 0.3 + Math.random(); }); if (still) ORB.raf = requestAnimationFrame(frame); };
+    cv.onpointerdown = () => { if (DEV) { if (ORB.burst < 0.05) ORB.pts.forEach((p) => { p.bk = 0.3 + Math.random(); }); ORB.kick = !still; if (still) { cancelAnimationFrame(ORB.raf); ORB.burst = 0; ORB.raf = requestAnimationFrame(frame); } return; } ORB.burst = 1; ORB.pts.forEach((p) => { p.bk = 0.3 + Math.random(); }); if (still) ORB.raf = requestAnimationFrame(frame); };
     ORB.raf = requestAnimationFrame(frame);
   }
 
@@ -3811,6 +3824,28 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
       <div class="tvg" aria-hidden="true">${half('chrono', esc(hh(dm)), '', pm ? 'prévu ' + esc(hh(pm)) : '', bar(dm, pm, '#30D158'))}${half('chaussure', esc(kk(dk)), 'km', pk ? 'prévu ' + esc(kk(pk)) + ' km' : '', bar(dk, pk, '#FF9F0A'))}</div></div>`;
   }
 
+  // nouvelle version : volume total, puis course à pied (Trail) ou natation, vélo et course en petit (Triathlon)
+  function volTileDev(m) {
+    const e = P.addD(m, 6), inW = (d) => d >= m && d <= e, A = allActs().filter((a) => inW(aDay(a))), W = work(S.filter((s) => inW(s.d)));
+    const mins = (L) => L.reduce((x, a) => x + (a.dur || a.mov || 0), 0) / 60, kms = (L) => L.reduce((x, a) => x + (a.dist || 0), 0) / 1000;
+    const hh = (v) => (Math.round(v) >= 1 ? fDurC(v) : '0h'), kk = (v) => (Math.round(v * 10) / 10).toLocaleString('fr-FR');
+    const bar = (v, of, c, w) => { if (!of) return ''; const x = 4 + (w - 8) * Math.max(0, Math.min(1, v / of)); return `<svg class="tvb" viewBox="0 0 ${w} 8" aria-hidden="true"><path d="M4 4 H${w - 4}" stroke="#fff" stroke-opacity=".12" stroke-width="4" stroke-linecap="round" fill="none"/>${v > 0 ? `<g filter="url(#tdh)"><rect width="${w}" height="8" fill="none"/><path d="M4 4 H${x.toFixed(1)}" stroke="${c}" stroke-width="4" stroke-linecap="round" fill="none"/></g>` : ''}</svg>`; };
+    const of = (sp) => ({ a: A.filter((a) => sportA(a) === sp), s: W.filter((s) => sportS(s) === sp) }), dm = mins(A), pm = sum(W, 'dur');
+    const lab = m === P.monday(TODAY) ? 'Cette semaine' : 'Semaine du ' + fShort(m), say = [`Volume total, ${lab.toLowerCase()} : ${fDur(dm)}${pm ? ' sur ' + fDur(pm) + ' prévues' : ''}`];
+    const one = (n, sp) => { const { a, s } = of(sp), d = mins(a), k = kms(a), pd = sum(s, 'dur'), pk = sum(s, 'dist'); say.push(`${n} : ${fDur(d)}${k ? ', ' + fKm(k) : ''}${pd || pk ? ', prévu ' + [pd ? fDur(pd) : '', pk ? fKm(pk) : ''].filter(Boolean).join(' et ') : ''}`); return { d, k, pd, pk }; };
+    let sub;
+    if (TRIM) {
+      const col = (n, sp, ic) => { const v = one(n, sp); return `<div><span class="sl">${pic(ic, 24)}${n}</span><b class="sv">${esc(hh(v.d))}</b><span class="tcap" style="display:block">${v.pd ? 'prévu ' + esc(hh(v.pd)) : v.d ? 'hors plan' : 'rien de prévu'}</span>${v.k || v.pk ? `<span class="tcap" style="display:block">${v.k && v.pk ? `${kk(v.k)} / ${kk(v.pk)}` : kk(v.k || v.pk)} km</span>` : ''}</div>`; };
+      const ex = [['brick', 'enchaînement'], ['tri', 'triathlon']].map(([k, n]) => { const L = W.filter((s) => sportS(s) === k), d = sum(L, 'dur'); return L.length ? `${plural(L.length, n)}${k === 'brick' ? ' vélo + course' : ''}${d ? ' (' + fDur(d) + ')' : ''}` : ''; }).filter(Boolean);
+      sub = `<div class="vs vs3">${col('Natation', 'swim', 'nage')}${col('Vélo', 'bike', 'velo')}${col('Course', 'run', 'chaussure')}</div>${ex.length ? `<p class="tcap" style="margin:10px 0 0">Aussi dans le total prévu : ${ex.join(' et ')}.</p>` : ''}`;
+    } else {
+      const v = one('Course à pied', 'run'), half = (ic, big, unit, cap, b) => `<div><div class="tvh">${pic(ic, 36)}<div style="min-width:0"><span class="tnum" style="font-size:28px">${big}</span>${unit ? `<span class="tcap"> ${unit}</span>` : ''}${cap ? `<div class="tcap">${cap}</div>` : ''}</div></div>${b}</div>`;
+      sub = `<div class="vs"><span class="tcap">Course à pied</span><div class="tvg" style="margin-top:6px">${half('chrono', esc(hh(v.d)), '', v.pd ? 'prévu ' + esc(hh(v.pd)) : '', bar(v.d, v.pd, '#30D158', 140))}${half('chaussure', esc(kk(v.k)), 'km', v.pk ? 'prévu ' + esc(kk(v.pk)) + ' km' : '', bar(v.k, v.pk, '#FF9F0A', 140))}</div></div>`;
+    }
+    return `<div class="tflat tvol dvol" role="group" aria-label="${esc(say.join('. '))}"><div aria-hidden="true"><div class="tcap" style="display:flex;justify-content:space-between;gap:8px"><span>Volume total · ${esc(lab)}</span><span>${A.length ? plural(A.length, 'activité') : ''}</span></div>
+      <div class="vt1"><span class="tnum">${esc(hh(dm))}</span>${pm ? `<span class="tcap">prévu ${esc(hh(pm))}</span>` : ''}</div>${bar(dm, pm, '#F5F5F7', 300)}${sub}</div></div>`;
+  }
+
   // ---------- Aujourd'hui, version Trail ----------
   function vTodayTr() {
     const m = P.monday(sel), days = [...Array(7)].map((_, i) => P.addD(m, i)), wi = wIdx(sel), inP = wi >= 0 && wi < weeks.length;
@@ -3836,7 +3871,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
       ${h0.rhr ? `<div class="vrow"><div style="width:104px;flex:none"><div class="tcap">FC de repos</div><div><span class="tnum" style="font-size:38px">${Math.round(h0.rhr)}</span><span class="tcap"> bpm</span></div>${h0.rhr7 ? `<div class="tcap" style="color:${DEV ? devGap(h0.rhr - h0.rhr7, (d) => d <= -2, (d) => d >= 5) : h0.rhr <= h0.rhr7 ? '#30D158' : '#FF9F0A'}">${h0.rhr - h0.rhr7 >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.rhr - h0.rhr7))} vs 7 j</div>` : ''}</div><div style="flex:1">${ecgSvg(h0.rhr, '#FF6482')}</div></div>` : ''}
       ${h0.sleepS || h0.hrv ? `<div class="vrow" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">${h0.sleepS ? `<div style="display:flex;align-items:center;gap:12px">${pic('lune', 46)}<div><div class="tcap">Sommeil</div><span class="tnum" style="font-size:32px">${fDurC(h0.sleepS / 60)}</span>${h0.sleepScore ? `<div class="tcap">score ${Math.round(h0.sleepScore)}</div>` : ''}</div></div>` : '<div></div>'}${h0.hrv ? `<div style="display:flex;align-items:center;gap:12px">${pic('vfc', 46)}<div><div class="tcap">VFC nuit</div><span class="tnum" style="font-size:32px">${Math.round(h0.hrv)}</span><span class="tcap"> ms</span>${h0.hrvWeek ? `<div class="tcap" style="color:${DEV ? devGap(h0.hrv / h0.hrvWeek, (d) => d >= 1.05, (d) => d <= 0.9) : h0.hrv >= h0.hrvWeek ? '#30D158' : '#FF9F0A'}">${h0.hrv - h0.hrvWeek >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.hrv - h0.hrvWeek))} vs 7 j</div>` : ''}</div></div>` : ''}</div>` : ''}</div>` : '';
     const next = S.filter((s) => s.d > sel).slice(0, 5);
-    main.innerHTML = `<div class="in lift-main"><div class="trgrid"><div>${sg}<div class="swz">${bibs}</div>${xs.length ? xs.map(extraCard).join('') : ''}${volTile(P.monday(sel))}${demoNote()}</div>
+    main.innerHTML = `<div class="in lift-main"><div class="trgrid"><div>${sg}<div class="swz">${bibs}</div>${xs.length ? xs.map(extraCard).join('') : ''}${(DEV ? volTileDev : volTile)(P.monday(sel))}${demoNote()}</div>
       <div>${mor}
       <h3>Ensuite</h3><ul class="tlist">${next.map(trRow).join('') || '<li class="tempty">Plus aucune séance prévue.</li>'}</ul>
       ${next.length ? '<button class="btn ghost" data-v="a-venir">Voir tout le programme à venir</button>' : ''}</div></div></div>`;
@@ -4466,15 +4501,15 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     render();
   }
 
-  // ==================== DÉVELOPPEUR : nouvelle version à l'essai (Fichier > Développeur) ====================
-  // Coche éteinte : DEV vaut false et rien de ce bloc ne sert, sauf devPanel(). La coche recharge l'app, les réglages
-  // enregistrés ne sont pas modifiés : l'éteindre rend exactement la version habituelle.
+  // ==================== NOUVELLE VERSION (par défaut) ====================
+  // Interrupteur Développeur éteint : DEV vaut false et rien de ce bloc ne sert, sauf devPanel(). Il recharge l'app, les
+  // réglages enregistrés ne sont pas modifiés : l'éteindre rend exactement l'ancienne version.
   let DEVO = false;
   try { DEVO = sessionStorage.getItem('mp.devopen') === '1'; sessionStorage.removeItem('mp.devopen'); } catch (e) {}
   const DEVL = [
     ['1', 'Messages d’erreur lisibles', 'rouges, sur toute la largeur'],
     ['2', 'Plan sans dates', 'la date de début se choisit pendant l’import'],
-    ['3', 'Barre d’onglets', 'cinq onglets de même largeur, avec leur nom'],
+    ['3', 'Barre d’onglets', 'onglets de même largeur, nom affiché sur l’onglet ouvert'],
     ['4', 'Temps de course', '445 est compris comme 4:45, 130 comme 1:30'],
     ['5', 'Import GPX', 'le bouton est dans la carte du parcours'],
     ['6', 'Réglages de course', 'passer au champ suivant ne perd plus le curseur'],
@@ -4498,11 +4533,14 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     ['C', 'Trail et Triathlon ensemble', 'les onglets suivent les courses du plan'],
     ['D', 'Aperçu avant import', 'et modèle Excel à télécharger'],
     ['E', 'Déplacer', 'jusqu’à la fin de la semaine suivante'],
-    ['–', 'Anciens styles', 'standard et cyberpunk masqués tant que l’aperçu est activé'],
+    ['22', 'Volume de la semaine', 'total tous sports, puis course à pied (Trail) ou natation, vélo et course (Triathlon)'],
+    ['23', 'D+ de la semaine', 'Plan > Toutes les semaines, en Trail'],
+    ['24', 'Tuile de forme', 'le nuage ne se fige plus quand on la touche plusieurs fois'],
+    ['–', 'Anciens styles', 'standard et cyberpunk, visibles seulement dans l’ancienne version'],
   ];
   function devPanel() {
-    return `<details class="pan devp" id="devp"${DEVO ? ' open' : ''}><summary><span class="st">Développeur<small>${DEV ? 'Aperçu activé' : 'Nouvelle version à l’essai'}</small></span></summary>
-      <label class="sw"><span><b>Activer la nouvelle version</b><span class="small">Pour l’essayer sur cet appareil avant de l’adopter. Ton plan, tes coches et tes réglages sont communs aux deux versions ; éteindre rend l’app comme avant.</span></span><input type="checkbox" role="switch" id="devsw"${DEV ? ' checked' : ''}></label>
+    return `<details class="pan devp" id="devp"${DEVO ? ' open' : ''}><summary><span class="st">Développeur<small>${DEV ? 'Nouvelle version affichée' : 'Ancienne version affichée'}</small></span></summary>
+      <label class="sw"><span><b>Nouvelle version</b><span class="small">Éteins pour revenir à l’ancienne version sur cet appareil. Ton plan, tes coches et tes réglages sont communs aux deux versions.</span></span><input type="checkbox" role="switch" id="devsw"${DEV ? ' checked' : ''}></label>
       ${DEV ? `<p class="small" style="margin:10px 0 0">Ce qui change. Pour demander une retouche, donne le numéro.</p><ul class="devl">${DEVL.map((x) => `<li><b>${x[0]}. ${x[1]}</b> : ${x[2]}.</li>`).join('')}</ul>` : ''}</details>`;
   }
   function devSwitch(on) {
@@ -4552,6 +4590,9 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     Object.values(TBT).forEach((b) => { if (b === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   }
   const devRaceHead = (v) => `<div class="in"><div class="dtop"><h1>${BOTH ? 'Courses' : v === 'tri' ? 'Triathlon' : 'Trail'}</h1>${BOTH ? `<div class="seg2" role="group" aria-label="Sport"><button data-v="trail" aria-pressed="${v === 'trail'}">Trail</button><button data-v="tri" aria-pressed="${v === 'tri'}">Triathlon</button></div>` : ''}</div></div>`;
+
+  // D+ prévu d'une semaine : séances à pied seulement (pas le vélo)
+  const weekUp = (l) => work(l).reduce((x, s) => x + (['bike', 'swim', 'brick', 'tri', 'str'].includes(sportS(s)) ? 0 : tUp(s)), 0);
 
   // ---------- accueil : la date en titre, sans la pastille « Bonjour » ----------
   function devHead(days, wi, inP) {
@@ -4843,7 +4884,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   function vFileDev() {
     const isF = plan.src === 'file', S1 = S[0], S2 = S[S.length - 1];
     if (SVCODE) DOP.strava = true;
-    hd.innerHTML = `<div class="in"><div class="dtop"><h1>Réglages</h1><span class="dchip">Aperçu</span></div></div>`;
+    hd.innerHTML = `<div class="in"><div class="dtop"><h1>Réglages</h1></div></div>`;
     const gst = GK && GK.stale ? ['Mot de passe à ressaisir', 'ko'] : GK && G ? [`Connecté · ${ago(G.updated)}`, 'on'] : ['Non connecté', ''];
     const ist = IVK ? [`Connecté${IVK.last ? ' · séances envoyées ' + ago(IVK.last.at) : ''}`, 'on'] : ['Non connecté', ''];
     const sst = SVK && SVK.rt ? [`Connecté${SVD ? ' · ' + ago(SVD.fetched) : ''}`, 'on'] : SVK && SVK.lost ? ['À reconnecter', 'ko'] : ['Non connecté', ''];

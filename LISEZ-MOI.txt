@@ -200,13 +200,12 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
    Le plan est figé dans le script au moment de l'export : réexportez après chaque modification de l'Excel
    ou inversion de séances. Le volume affiché est celui prévu au plan (course uniquement).
 
-13. Développeur (nouvelle version à l'essai)
-   Fichier > Développeur, tout en bas de la page : la section est repliée, l'interrupteur « Activer la
-   nouvelle version » est éteint au départ. Il ne concerne que cet appareil.
-   - Allumé : l'app se recharge avec la nouvelle version. La liste numérotée de ce qui change s'affiche au
-     même endroit (l'onglet Fichier s'appelle alors Réglages). Pour demander une retouche, donner le numéro.
-   - Éteint : l'app redevient exactement comme avant.
-   Plan, coches, temps de course, ravitos et connexions sont communs aux deux versions.
+13. Nouvelle version (affichée par défaut)
+   Depuis le 22 décembre 2026, l'app s'ouvre avec la nouvelle version. L'onglet Fichier s'y appelle Réglages.
+   Pour revenir à l'ancienne sur un appareil : Réglages > Développeur, tout en bas, éteindre « Nouvelle
+   version ». Même endroit (Fichier > Développeur) pour la remettre. Plan, coches, temps de course, ravitos et
+   connexions sont communs aux deux. Les points 9, 10 et 11 (interrupteurs des modes) décrivent l'ancienne.
+   La section Développeur contient la liste numérotée de ce qui change : pour une retouche, donner le numéro.
    Dans la nouvelle version :
    - Trail et Triathlon s'affichent d'après les courses du plan (onglet « Courses » s'il y a les deux) ; les
      styles standard et cyberpunk sont masqués.
@@ -214,10 +213,12 @@ Une ligne par séance avec une colonne Date suffit ; les autres colonnes sont fa
      « Modèle Excel » télécharge un fichier d'exemple à remplir.
    - Page d'une course : « Feuille de route » réunit prises et ravitos ; « Ouvrir en grand » l'affiche en
      plein écran, écran gardé allumé, avec « Départ maintenant » le jour de la course.
+   - Accueil : volume total de la semaine (tous sports, renfo compris), puis course à pied en Trail, ou
+     natation, vélo et course en Triathlon. Plan : D+ prévu de chaque semaine en Trail.
    - Réglages > Sauvegarde : un fichier à garder, à restaurer sur un autre téléphone. Mots de passe, clés
      et jetons n'y sont pas.
-   Pour adopter la nouvelle version : dans index.html, tout ce qui en dépend est repéré par « DEV »
-   (JavaScript) et « body.dev » (styles).
+   Dans index.html, tout ce qui dépend de la nouvelle version est repéré par « DEV » (JavaScript) et
+   « body.dev » (styles).
 
 Confidentialité : ce dépôt ne contient que le code de l'app. Votre plan reste sur le téléphone,
 vos données Garmin sont chiffrées (branche garmin-data) et les journaux GitHub ne contiennent aucune donnée.
