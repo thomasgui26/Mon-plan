@@ -746,11 +746,137 @@ body.tr .stk{border-radius:6px 6px 0 0}
 body.tr .rl{background:#fff;height:3px;box-shadow:0 0 0 1.5px #000}
 body.tr .rlk{background:#fff}
 @media(min-width:900px){.trgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;align-items:start}}
+/* DÉVELOPPEUR : nouvelle version à l'essai. Tout est sous body.dev ; coche éteinte, rien ici ne s'applique */
+details.pan{border-bottom:0}
+.devp summary{padding:0}
+.devp[open] summary{margin-bottom:10px}
+.devl{margin:12px 0 0;padding:0;list-style:none}
+.devl li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4;color:var(--mute)}
+.devl b{color:var(--ink);font-weight:600}
+body.dev,body.dev *{font-family:var(--sys)}
+body.dev :is(.fig .v,.day .dn,.dt .n,.oc .l,.oc .n,.bib h2,summary .st,summary .st small,h1,h3,.sub4,.vv,.vv small,.stx b,.stx small,.ring text,.rf b,.kpis dd,.mini dd,.sc text,.fchart text){font-family:var(--sys)}
+body.dev .ivtxt{font-family:ui-monospace,Menlo,monospace}
+/* messages */
+body.dev .toast{left:0;right:0;margin-inline:auto;width:fit-content;max-width:min(92vw,460px);border-radius:22px;transform:translateY(20px);display:flex;align-items:center;gap:14px}
+body.dev .toast.on{transform:none}
+body.dev .toast.err{background:#b3361f;color:#fff}
+body.dev .toast.act{pointer-events:auto;padding:6px 8px 6px 18px}
+body.dev .toast button{border:0;border-radius:999px;background:#000;color:#fff;font:600 15px/1 var(--sys);min-height:44px;padding:0 18px;cursor:pointer}
+/* barre d'onglets */
+body.dev .tabs{left:12px;right:12px;margin-inline:auto;max-width:440px;transform:none;display:grid;gap:2px;padding:5px;background:rgba(28,28,30,.82)}
+body.dev .tabs button,body.dev .tabs button[aria-current=page]{width:auto;height:54px;padding:0;flex-direction:column;gap:3px;font-size:11px;font-weight:500;border-radius:24px;background:none;box-shadow:none;color:#d1d1d6}
+body.dev .tabs button[aria-current=page]{background:rgba(255,255,255,.18);color:#fff}
+body.dev .tabs button span,body.dev .tabs button[aria-current=page] span{display:block}
+body.dev .tabs button[hidden]{display:none}
+body.dev .tabs button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+/* accueil */
+.dtop{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}
+body.dev .dtop h1{font-size:27px;font-weight:400;margin:0;letter-spacing:-.4px}
+.dtop>button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.04);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.dsub{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0}
+.dsub p{margin:0;font-size:14px;color:var(--mute);line-height:1.35}
+.dsub .nav2{display:flex;gap:8px;flex:none}
+body.dev .dsub .ib{width:44px;height:44px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:var(--ink)}
+body.dev .fig .v{font-weight:500;letter-spacing:-.5px;font-size:30px}
+body.dev .fig.txt .v{font-weight:500;font-size:19px;letter-spacing:0}
+body.dev .day .mk i{opacity:1;width:8px;height:8px;background:transparent;box-shadow:inset 0 0 0 1.5px var(--c)}
+body.dev .day .mk i.on{background:var(--c);box-shadow:none}
+body.dev .czf .btn{min-height:46px;white-space:nowrap}
+body.dev .czb{white-space:nowrap;opacity:.85}
+/* déroulé */
+body.dev .wk .wkh{margin:0 0 6px;padding:0;border:0}
+body.dev section>.wkh{margin-top:34px;padding-bottom:8px}
+body.dev section>.wkh .tot{font-weight:400}
+.raw{border:0;margin-top:12px}
+.raw summary{padding:10px 0;font-size:15px;color:var(--mute);justify-content:flex-start}
+.raw .det{margin:0 0 4px}
+/* halo réservé à la carte principale de l'écran */
+body.dev :is(.tg2,.tg3,.spe) .tcard,body.dev .tins{background:#111113;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset 0 2px 0 var(--g)}
+body.dev .tg2 .tcard,body.dev .spe .tcard{border-radius:26px}
+body.dev .tins{border-radius:26px;padding:16px 20px}
+body.dev .tins.neg{--g:#ff9f0a}
+body.dev .tcard .tnum{white-space:nowrap}
+body.dev .tg2 .tcard .tnum{font-size:40px!important}
+body.dev .tnow{white-space:nowrap}
+/* page d'une course */
+body.dev .tbtn .tfig{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px}
+body.dev .tbtn .tfig .tnum{font-size:30px!important;font-weight:300}
+.dhint{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+body.dev .tstep{width:44px;height:44px;font-size:15px}
+body.dev .tedit{flex-wrap:wrap;row-gap:4px;padding:12px 0}
+body.dev .tedit>div{flex:1 1 calc(100% - 44px)!important}
+body.dev .tedit>.tstep:nth-of-type(1){margin-left:auto}
+body.dev .tedit select{width:100%;min-height:32px;font-size:17px}
+body.dev .rbf .tstep{flex:none}
+.rdl{list-style:none;margin:0;padding:4px 18px}
+.rdl li{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.rdl li:last-child{border-bottom:0}
+.rdl li.rav{background:rgba(100,210,255,.1);margin:0 -18px;padding:13px 18px}
+.rdl li.sgm{background:rgba(255,255,255,.05);margin:0 -18px;padding:13px 18px}
+.rdl .rn{flex:1;min-width:0}
+.rdl .rn b{display:block;font-size:16px;font-weight:500;line-height:1.3}
+.rdl .rt2{text-align:right;flex:none;font-variant-numeric:tabular-nums}
+.rdl .rt2 b{display:block;font-size:17px;font-weight:500}
+.rdp{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+/* feuille de route plein écran */
+.rdb{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(var(--st) + 10px) 18px calc(var(--sb) + 28px)}
+.rdb .rdh{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto}
+.rdb .rdh p{margin:0;font-size:16px;color:#d1d1d6;line-height:1.3}
+.rdb .rdx{width:48px;height:48px;border-radius:50%;border:0;background:#2c2c2e;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.rdn{max-width:640px;margin:16px auto 0;padding:20px;border-radius:28px;background:#1c1c1e}
+.rdn .l{font-size:17px;color:#d1d1d6;margin:0}
+.rdn h2{font-size:38px;font-weight:600;line-height:1.1;letter-spacing:-.6px;margin:6px 0 10px;overflow-wrap:anywhere}
+.rdn .w{font-size:24px;font-weight:500;margin:0;font-variant-numeric:tabular-nums}
+.rdn .c{font-size:20px;margin:8px 0 0;color:#ffd60a;font-weight:600}
+.rdn .c.late{color:#ff9f0a}
+.rdn button{width:100%;min-height:64px;border:0;border-radius:20px;background:#30d158;color:#000;font-size:21px;font-weight:600;margin-top:18px;cursor:pointer}
+.rdb .rda{max-width:640px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:15px;color:#aeaeb2}
+.rdb .rda .btn{min-height:48px}
+.rdb ul{list-style:none;max-width:640px;margin:18px auto 0;padding:0}
+.rdb li button{display:flex;width:100%;align-items:center;gap:14px;min-height:68px;padding:10px 4px;border:0;border-bottom:1px solid rgba(255,255,255,.16);background:none;color:#fff;text-align:left;cursor:pointer}
+.rdb li .h{width:74px;flex:none;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.rdb li .h small{display:block;font-size:14px;font-weight:400;color:#aeaeb2}
+.rdb li .t{flex:1;min-width:0;font-size:20px;font-weight:500;line-height:1.25}
+.rdb li .t small{display:block;font-size:15px;font-weight:400;color:#aeaeb2}
+.rdb li.rav .t{color:#64d2ff}
+.rdb li.on{opacity:.45}
+.rdb li.on .t{text-decoration:line-through}
+.rdb li .k{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.5);flex:none;display:grid;place-items:center}
+.rdb li.on .k{background:#30d158;border-color:#30d158;color:#000}
+.rdb li .k svg{width:18px;height:18px}
+.rdb button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* réglages */
+.dset{padding-top:6px}
+.dset h3{margin:30px 4px 10px}
+.dset .tflat>p:first-child{margin-top:0}
+.dgrp{background:#111113;border-radius:26px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);padding:2px 18px}
+.dgrp>*{border-bottom:1px solid var(--line)}
+.dgrp>:last-child{border-bottom:0}
+.srow summary{min-height:64px;padding:10px 0}
+.srow .sn{flex:1;font-size:17px}
+.srow .sn small{display:block;font-size:14px;color:var(--mute);line-height:1.35;margin-top:1px}
+.srow .sn small.on{color:#30d158}
+.srow .sn small.ko{color:#ff9f0a}
+.srow .sbody{padding:2px 0 16px}
+.srow .sbody>p:first-child{margin-top:0}
+.dgrp .sw{padding:10px 0;margin:0}
+.dgrp .sw b{font-size:17px;font-weight:400}
+.dchip{display:inline-block;font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(255,122,69,.18);color:#ff9f6e;white-space:nowrap}
+.imp h2{font-size:26px;font-weight:400;letter-spacing:-.4px;line-height:1.15;margin:0 0 4px;overflow-wrap:anywhere}
+.imp .stx{margin:16px 0 6px}
+.imp .bad{margin:14px 0;padding:12px 16px;border-radius:18px;background:rgba(255,159,10,.14);color:#ffd9a0;font-size:15px;line-height:1.45}
+.imp .bad b{color:#ff9f0a}
+.imp ul.tlist{margin:6px 0 0}
+.spl .splw{transition:none}
+body.dev .spl.out{transition-duration:.34s}
+body.dev.splin .hd,body.dev.splin main{animation-duration:.36s}
+.rdb li.sgm button{background:rgba(255,255,255,.1);border-radius:16px;padding:10px 12px;border-bottom:0;margin:6px 0}
+@media(max-width:345px){body.dev .tabs button,body.dev .tabs button[aria-current=page]{font-size:10px;letter-spacing:-.2px}body.dev .tabs{left:8px;right:8px}}
 </style>
 </head>
 <body>
 <div class="spl" id="spl" aria-hidden="true"></div>
-<script>try{var m=function(k){return localStorage.getItem(k)==='true'},t=localStorage.getItem('mp.trail');if(m('mp.trail')||m('mp.tri')||(t===null&&!m('mp.cy')))document.getElementById('spl').classList.add('dk')}catch(e){}</script>
+<script>try{var m=function(k){return localStorage.getItem(k)==='true'},t=localStorage.getItem('mp.trail');if(m('mp.dev')||m('mp.trail')||m('mp.tri')||(t===null&&!m('mp.cy')))document.getElementById('spl').classList.add('dk')}catch(e){}</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="tdh" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.8"/></filter><filter id="tdhb" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="1" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs></svg>
 <header class="hd" id="hd"><div class="in"><div class="bar"><span class="app">Mon plan</span></div><h1>Chargement…</h1></div></header>
 <main id="main"><noscript><div class="in"><p>Cette application a besoin de JavaScript.</p></div></noscript></main>
@@ -960,16 +1086,17 @@ var P = (function(){
     var ctx = { y: null, m: null, d1904: opt.d1904, ty: opt.ty, tm: opt.tm };
     var lastD = null, lastW = null, lastDi = null, lastPh = '', autoW = 1, prevDi = -1, last = null;
     var hint = function(f){ return F[f] != null ? norm(H[F[f]]) : ''; };
-    body.forEach(function(row){
+    var skip = function(ri, k, c, row){ res.skipped++; if (res.bad) res.bad.push({ n: (opt.r0 || 0) + hr + ri + 2, k: k, v: txt(c), t: F.title != null && txt(row[F.title]) || F.type != null && txt(row[F.type]) || '', sh: opt.sheet }); };
+    body.forEach(function(row, ri){
       var filled = row.filter(Boolean).length;
       if (!filled) return;
       var g = function(f){ return F[f] != null ? txt(row[F[f]]) : ''; };
       var d = null, w = null, di = null;
       if (F.date != null) {
         var c = row[F.date];
-        if (c) { d = cellDate(c, ctx); if (!d) { if (filled > 1) res.skipped++; return; } }
+        if (c) { d = cellDate(c, ctx); if (!d) { if (filled > 1) skip(ri, 'date', c, row); return; } }
         else d = lastD;
-        if (!d) { res.skipped++; return; }
+        if (!d) { skip(ri, 'date', null, row); return; }
         lastD = d;
       } else {
         var wt = g('wk'), dt = F.dow != null ? norm(g('dow')) : '';
@@ -978,12 +1105,12 @@ var P = (function(){
           if (dt) {
             var i = wdIdx(dt);
             if (i < 0) { var mm = dt.match(/^(?:j\s?)?(\d{1,3})$/); if (mm) { var k = +mm[1]; if (F.wk != null && k >= 1 && k <= 7) i = k - 1; else if (k >= 1) { wn = Math.floor((k - 1) / 7) + 1; i = (k - 1) % 7; res.startMode = 'day'; } } }
-            if (i < 0) { if (filled > 1) res.skipped++; return; }
+            if (i < 0) { if (filled > 1) skip(ri, 'day', row[F.dow], row); return; }
             di = i;
           } else di = lastDi;
         }
         if (isNaN(wn)) { if (F.wk != null) wn = lastW; else { if (di != null && prevDi >= 0 && di < prevDi) autoW++; wn = autoW; } }
-        if (wn == null || isNaN(wn)) { res.skipped++; return; }
+        if (wn == null || isNaN(wn)) { skip(ri, 'day', F.wk != null ? row[F.wk] : null, row); return; }
         if (di == null) di = (wn === lastW && lastDi != null) ? Math.min(lastDi + 1, 6) : 0;
         w = wn; lastW = wn; prevDi = di; lastDi = di;
         if (!res.startMode) res.startMode = 'monday';
@@ -1079,16 +1206,17 @@ var P = (function(){
   }
   function parseWorkbook(wb, X, today){
     var d1904 = !!(wb.Workbook && wb.Workbook.WBProps && wb.Workbook.WBProps.date1904);
-    var out = { sessions: [], sheets: [], cols: null, extra: null, warn: [], startMode: null, mode: null };
+    var out = { sessions: [], sheets: [], cols: null, extra: null, warn: [], bad: [], startMode: null, mode: null };
     wb.SheetNames.forEach(function(name){
       var rows = sheetGrid(wb.Sheets[name], X);
-      var res = { sessions: [], cols: [], extra: [], skipped: 0, mode: null, startMode: null };
-      if (rows.length) { var h = findHeader(rows); if (h.r >= 0) (h.grid ? gridMode : listMode)(rows, h.r, { d1904: d1904, sheet: name, ty: today.y, tm: today.m }, res); }
+      var res = { sessions: [], cols: [], extra: [], skipped: 0, bad: [], mode: null, startMode: null }, r0 = rows.length ? X.utils.decode_range(wb.Sheets[name]['!ref']).s.r : 0;
+      if (rows.length) { var h = findHeader(rows); if (h.r >= 0) (h.grid ? gridMode : listMode)(rows, h.r, { d1904: d1904, sheet: name, ty: today.y, tm: today.m, r0: r0 }, res); }
       if (!res.sessions.length) return;
       out.sheets.push({ name: name, n: res.sessions.length });
       out.sessions = out.sessions.concat(res.sessions);
       if (!out.cols) { out.cols = res.cols; out.extra = res.extra; out.mode = res.mode; }
       if (res.startMode && !out.startMode) out.startMode = res.startMode;
+      out.bad = out.bad.concat(res.bad);
       if (res.skipped) out.warn.push(res.skipped + (res.skipped > 1 ? ' lignes ignorées' : ' ligne ignorée') + ' dans « ' + name + ' » (date ou jour illisible).');
     });
     out.needStart = out.sessions.some(function(s){ return !s.d; });
@@ -1215,6 +1343,7 @@ var IV = (function(){
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   };
+  const DEV = !!LS.get('mp.dev'); // Fichier > Développeur : nouvelle version à l'essai
   const VIEWS = ['aujourdhui', 'a-venir', 'plan', 'trail', 'tri', 'sante', 'historique', 'fichier'];
   const CAT = { easy: ['Endurance', '--c-easy'], qual: ['Qualité', '--c-qual'], long: ['Sortie longue', '--c-long'], race: ['Compétition', '--c-race'], str: ['Renfo', '--c-str'], cross: ['Croisé', '--c-cross'], rest: ['Repos', '--c-rest'], oth: ['Autre', '--c-oth'] };
   const FL = { date: 'Date', dow: 'Jour', wk: 'Semaine', phase: 'Phase', type: 'Type', title: 'Séance', dur: 'Durée', dist: 'Distance', int: 'Intensité', det: 'Détails', notes: 'Notes', ex: 'Exercice', sets: 'Séries', reps: 'Répétitions', load: 'Charge', rest: 'Récup', grid: 'Jours' };
@@ -1574,7 +1703,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const a = adjust(s, f.fin), done0 = isDone(s), conv = IV.convert(s);
     const canSend = IVK && !done0 && (conv || a.kind === 'run');
     const btn = canSend ? `<button class="btn" id="ivday">${a.kind === 'rest' ? 'Mettre repos sur la montre' : a.kind === 'run' ? 'Envoyer la séance adaptée sur la montre' : 'Envoyer la séance sur la montre'}</button>` : '';
-    return `<div class="reco" style="--lc:${LV[f.fin][1]}"><div class="rh"><b>Forme : ${LV[f.fin][0]}</b><span>${f.ok ? 'score ' + Math.round(f.score) + '/100' + (f.prov ? ' \u00b7 provisoire' : '') : 'selon votre ressenti'}</span></div><p>${esc(a.advice)}</p>${btn}</div>`;
+    return `<div class="reco" style="--lc:${DEV ? LVD[f.fin] : LV[f.fin][1]}"><div class="rh"><b>Forme : ${LV[f.fin][0]}</b><span>${f.ok ? 'score ' + Math.round(f.score) + '/100' + (f.prov ? ' \u00b7 provisoire' : '') : 'selon votre ressenti'}</span></div><p>${esc(a.advice)}</p>${btn}</div>`;
   }
 
   // ---------- Intervals.icu -> Garmin Connect -> montre (la clé reste sur cet appareil) ----------
@@ -1868,20 +1997,24 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
       const head = g.ser ? `${g.ser} séries de ${g.n} ×` : g.n > 1 ? `${g.n} ×` : '';
       return `<li>${head ? `<b>${head}</b> ` : ''}${esc(parts[0])}${parts.length > 1 ? `<span>, ${esc(parts.slice(1).join(', '))}</span>` : ''}${g.btw ? `<span> (${esc(fSt(g.btw))} entre les séries)</span>` : ''}</li>`;
     }).join('');
+    const solo = DEV && G.length === 1 && s.det;
     const seed = [...String(s.id || s.title)].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
-    return `<div class="wk"><div class="wkh"><b>Déroulé</b>${avg ? `<span>≈ ${fPc(avg)}/km en moyenne</span>` : ''}</div>${wkSvg(G, seed, s.dur)}<ol class="wkl">${li}</ol></div>`;
+    return `<div class="wk"><div class="wkh"><b>Déroulé</b>${avg ? `<span>≈ ${fPc(avg)}/km en moyenne</span>` : ''}</div>${wkSvg(G, seed, s.dur)}${solo ? '' : `<ol class="wkl">${li}</ol>`}</div>`;
   }
 
   // déplacer une séance : jours restants de sa semaine (à partir d'aujourd'hui), la séance de ce jour-là prend sa place
   function moveSel(s) {
     if (!s || s.cat === 'rest' || actBy[s.id]) return '';
     const wk = P.monday(s.d), from = s.d < TODAY && wk <= TODAY ? TODAY : wk > TODAY ? wk : TODAY, opts = [];
-    for (let d = from; d <= P.addD(wk, 6); d = P.addD(d, 1)) {
+    const w1 = DEV ? P.monday(s.d < TODAY ? TODAY : s.d) : wk, end = P.addD(w1, DEV ? 13 : 6);
+    for (let d = from; d <= end; d = P.addD(d, 1)) {
+      if (DEV && d === P.addD(w1, 7)) opts.push('<optgroup label="Semaine suivante"></optgroup>');
       if (d === s.d) continue;
       const l = work(byD[d] || []);
+      if (DEV && l.length && s.d < TODAY) continue; // séance manquée : seulement les jours libres, pour ne pas renvoyer une autre séance dans le passé
       opts.push(`<option value="${d}">${esc(cap(fLongL(d).replace(/ \d{4}$/, '')))}${d === TODAY ? ' (aujourd’hui)' : ''} · ${l.length ? 'échange avec ' + esc(l.map((x) => x.title).join(' + ')) : 'jour libre'}</option>`);
     }
-    if (!opts.length) return '';
+    if (!opts.some((o) => o.startsWith('<option'))) return '';
     return `<label class="btn mvsel">${SWI}Déplacer<select data-move="${esc(s.id)}" aria-label="Déplacer la séance au jour…"><option value="" selected disabled>Déplacer au…</option>${opts.join('')}</select></label>`;
   }
   function moveTo(s, d) {
@@ -1904,9 +2037,9 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (s.dur != null) f.push(['Durée', fDur(s.dur)]); else if (s.durT) f.push(['Durée', s.durT, 1]);
     if (s.dist != null) f.push(['Distance', fKm(s.dist)]); else if (s.distT) f.push(['Distance', s.distT, 1]);
     if (s.int) f.push(['Intensité', s.int, s.int.length > 8 ? 1 : 0]);
-    if (TR && tUp(s) && (!TRIM || sportS(s) === 'bike')) f.push(['D+', nf(tUp(s)) + ' m']);
+    if (TR && tUp(s) && (DEV || !TRIM || sportS(s) === 'bike')) f.push(['D+', nf(tUp(s)) + ' m']);
     const ga = actBy[s.id], isD = isDone(s);
-    const trB = TRIM && s.d >= TODAY ? (isTriRace(s) ? `<button class="btn red" data-v="tri/c/${esc(rk(s))}">Plan de course triathlon</button>` : INSHEET && (s.cat === 'race' || sportS(s) === 'tri') ? `<button class="btn" data-tri="mkrace:${esc(rk(s))}">C’est mon triathlon : préparer le jour J</button>` : '') : TRAILM && isTrailS(s) && s.d >= TODAY ? (isRaceS(s) ? `<button class="btn red" data-v="trail/c/${esc(rk(s))}">Plan de course et nutrition</button>` : INSHEET ? `<button class="btn" data-tr="mkrace:${esc(rk(s))}">C’est ma course : préparer le jour J</button>` : '') : '';
+    const trB = DEV ? (s.d < TODAY ? '' : TRIM && isTriRace(s) ? `<button class="btn red" data-v="tri/c/${esc(rk(s))}">Plan de course triathlon</button>` : TRAILM && isRaceS(s) ? `<button class="btn red" data-v="trail/c/${esc(rk(s))}">Plan de course et nutrition</button>` : !INSHEET ? '' : TRIM && sportS(s) === 'tri' ? `<button class="btn" data-tri="mkrace:${esc(rk(s))}">C’est mon triathlon : préparer le jour J</button>` : TRAILM && isTrailS(s) ? `<button class="btn" data-tr="mkrace:${esc(rk(s))}">C’est ma course : préparer le jour J</button>` : '') : TRIM && s.d >= TODAY ? (isTriRace(s) ? `<button class="btn red" data-v="tri/c/${esc(rk(s))}">Plan de course triathlon</button>` : INSHEET && (s.cat === 'race' || sportS(s) === 'tri') ? `<button class="btn" data-tri="mkrace:${esc(rk(s))}">C’est mon triathlon : préparer le jour J</button>` : '') : TRAILM && isTrailS(s) && s.d >= TODAY ? (isRaceS(s) ? `<button class="btn red" data-v="trail/c/${esc(rk(s))}">Plan de course et nutrition</button>` : INSHEET ? `<button class="btn" data-tr="mkrace:${esc(rk(s))}">C’est ma course : préparer le jour J</button>` : '') : '';
     const ex = s.ex && s.ex.length ? `<div class="ex"><table><thead><tr><th>Exercice</th><th>Séries</th><th>Rép.</th><th>Charge</th>${s.ex.some((e) => e.rs) ? '<th>Récup</th>' : ''}</tr></thead><tbody>${s.ex.map((e) => `<tr><td>${esc(e.n)}${e.no ? `<span class="nb">${esc(e.no)}</span>` : ''}</td><td class="n">${esc(e.s)}</td><td class="n">${esc(e.r)}</td><td class="n">${esc(e.l)}</td>${s.ex.some((x) => x.rs) ? `<td class="n">${esc(e.rs)}</td>` : ''}</tr>`).join('')}</tbody></table></div>` : '';
     const head = `<div class="bt"><span>${esc(label)}</span>${chip(s)}</div>
       <h2>${esc(s.title)}</h2>
@@ -1915,12 +2048,12 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     // carte compacte (Aujourd'hui) : l'essentiel, le reste s'ouvre en grand d'une touche
     if (cz && ask !== s.id) return `<article class="bib cz" data-sw="1" data-zoom="${esc(s.id)}" data-lbl="${esc(label)}" style="--g:var(${TR ? catV(s) : CAT[s.cat][1]})">${PINS}
       ${head}${recoBlock(s)}
-      <div class="czf">${ga || isD ? `<span class="czok">${CHECK}${ga ? 'Faite, ' + srcName(ga) : 'Faite'}</span>` : '<span></span>'}<button class="czb" data-zopen="1">Voir le détail${CHEV}</button></div>
+      <div class="czf">${DEV && !ga && s.cat !== 'rest' && (isD || s.d <= TODAY) ? `<button class="btn ${isD ? 'done' : 'pri'}" data-done="${esc(s.id)}" aria-pressed="${isD}">${isD ? CHECK + 'Faite' : 'C’est fait'}</button>` : ga || isD ? `<span class="czok">${CHECK}${ga ? 'Faite, ' + srcName(ga) : 'Faite'}</span>` : '<span></span>'}<button class="czb" data-zopen="1">Voir le détail${CHEV}</button></div>
     </article>`;
     return `<article class="bib" style="--g:var(${TR ? catV(s) : CAT[s.cat][1]})">${PINS}
       ${head}${wkBlock(s)}
       ${ga ? realBlock(s, ga) : ''}${recoBlock(s)}
-      ${s.det ? `<p class="det">${esc(s.det)}</p>` : ''}${ex}
+      ${s.det ? (DEV && (wkSteps(s) || []).length > 1 ? `<details class="raw"><summary>Texte d’origine</summary><p class="det">${esc(s.det)}</p></details>` : `<p class="det">${esc(s.det)}</p>`) : ''}${ex}
       ${s.notes ? `<div class="note"><b>Note</b>${esc(s.notes)}</div>` : ''}
       ${s.x && s.x.length ? `<dl class="xtra">${s.x.map((p) => `<dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd>`).join('')}</dl>` : ''}
       ${s.cat !== 'rest' && ask === s.id ? `<div class="ask"><p><b>Faite aujourd'hui ?</b> Inverser cette séance du ${esc(fLongL(s.d))} avec ${(byD[TODAY] || []).length ? 'celle d’aujourd’hui' : 'aujourd’hui (repos)'} ?</p><div class="bf"><button class="btn red" data-askswap="${esc(s.id)}">${SWI}Inverser</button><button class="btn" data-askdone="${esc(s.id)}">Juste cocher</button><button class="btn" data-askno="1">Annuler</button></div></div>`
@@ -1936,7 +2069,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const wi = S.length ? swOf(d) : -1, wo = wi >= 0 ? (SW[wi].a === d ? SW[wi].b : SW[wi].a) : null;
     if (wo && (byD[wo] || []).length) msg = `La séance prévue ce jour-là a été déplacée au ${fLongL(wo)}.`;
     const fr = FORM_ON && d === TODAY ? formToday() : null;
-    const fb = fr && fr.fin != null ? `<div class="reco" style="--lc:${LV[fr.fin][1]}"><div class="rh"><b>Forme : ${LV[fr.fin][0]}</b><span>${fr.ok ? 'score ' + Math.round(fr.score) + '/100' : 'selon votre ressenti'}</span></div><p>${fr.fin >= 2 ? 'Bonne journée pour récupérer : sommeil, hydratation, mobilité douce.' : 'Journée de repos prévue : profitez-en.'}</p></div>` : '';
+    const fb = fr && fr.fin != null ? `<div class="reco" style="--lc:${DEV ? LVD[fr.fin] : LV[fr.fin][1]}"><div class="rh"><b>Forme : ${LV[fr.fin][0]}</b><span>${fr.ok ? 'score ' + Math.round(fr.score) + '/100' : 'selon votre ressenti'}</span></div><p>${fr.fin >= 2 ? 'Bonne journée pour récupérer : sommeil, hydratation, mobilité douce.' : 'Journée de repos prévue : profitez-en.'}</p></div>` : '';
     return `<article class="bib" data-sw="1" style="--g:var(--c-rest)">${PINS}<div class="bt"><span>${d === TODAY ? 'Aujourd\u2019hui' : 'Ce jour-là'}</span><span class="chip">${dotS('rest')}Repos</span></div><h2>Repos</h2>${wo && (byD[wo] || []).length ? `<p class="mv">${SWI}Inversé avec le ${esc(fLongL(wo))}<button class="lnk2" data-unswap="${wi}">Annuler l'inversion</button></p>` : ''}<p class="det">${msg}</p>${fb}${nx ? `<div class="bf"><button class="btn pri" data-go="${nx.d}">Prochaine séance : ${esc(fLongL(nx.d))}, ${esc(nx.title)}</button></div>` : ''}</article>`;
   }
   function row(s) {
@@ -1982,7 +2115,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     ivResync(w.a, w.b);
   }
   const bar = () => `<div class="bar"><span class="app">${LOGO}Mon plan</span><button class="src" data-v="fichier">${plan.src === 'demo' ? 'Plan d\u2019exemple' : esc(plan.name)}</button></div>`;
-  const demoNote = () => (plan.src === 'demo' ? `<div class="demo"><p>Plan d'exemple (semi-marathon en 10 semaines). Importez votre fichier Excel pour afficher votre propre programme.</p><label class="btn red" for="fi">Importer mon Excel</label></div>` : '');
+  const demoNote = () => (plan.src === 'demo' ? `<div class="demo"><p>Plan d'exemple (semi-marathon en 10 semaines). Importez votre fichier Excel pour afficher votre propre programme.</p>${DEV ? '<div class="bf" style="margin-top:0"><button class="btn red" data-dev="pick">Importer mon Excel</button><button class="btn" data-dev="model">Modèle Excel</button></div>' : '<label class="btn red" for="fi">Importer mon Excel</label>'}</div>` : '');
 
   // ---------- vues ----------
   function vToday() {
@@ -2063,6 +2196,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     </div>`;
   }
   function vFile() {
+    if (DEV) { vFileDev(); return; }
     const isF = plan.src === 'file';
     hd.innerHTML = `<div class="in">${bar()}<h1>Mon fichier</h1><div class="sub"><span>${isF ? 'Plan importé depuis votre Excel' : 'Plan d\u2019exemple affiché'}</span></div></div>`;
     const at = isF && plan.at ? DF({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(plan.at)) : '';
@@ -2089,6 +2223,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
         <dl class="cl"><dt>Date</dt><dd>03/12/2026 ou date Excel</dd><dt>Séance</dt><dd>VMA 8 × 400 m</dd><dt>Type</dt><dd>Endurance, Fractionné, Seuil, Sortie longue, Renfo, Vélo, Repos…</dd><dt>Durée</dt><dd>55, 1h30 ou 1:30</dd><dt>Distance</dt><dd>10 (km)</dd><dt>Intensité</dt><dd>Allure, zone, % VMA</dd><dt>Détails, Notes</dt><dd>Texte libre, retours à la ligne conservés</dd><dt>Semaine, Phase</dt><dd>Pour regrouper le plan</dd></dl>
         <p class="small">Aussi reconnus : une grille avec une ligne par semaine et une colonne par jour (Lundi … Dimanche), des colonnes Semaine + Jour sans dates, et un tableau de musculation (Exercice, Séries, Répétitions, Charge). Les autres colonnes s'affichent dans le détail.</p></section>
       <section class="pan"><h3>Installer sur l'iPhone</h3><ol class="steps"><li>Ouvrez l'adresse de l'application dans Safari.</li><li>Touchez le bouton Partager, puis « Sur l'écran d'accueil » et « Ajouter ».</li><li>Lancez Mon plan depuis son icône, puis importez votre Excel ici (Fichiers, iCloud Drive, OneDrive…).</li></ol><p class="small">L'app installée garde ses propres données : faites l'import depuis l'icône, pas depuis Safari.</p></section>
+      ${devPanel()}
     </div></div>`;
   }
 
@@ -2353,7 +2488,9 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
         const x = p.x * m + Math.sin(sp * (0.8 + ch) + p.ph) * wob, y = p.y * m + Math.cos(sp * 0.9 + p.ph * 1.7) * wob, z = p.z * m + Math.sin(sp * 1.3 + p.ph * 0.6) * wob;
         const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y1 = y * ct - z1 * st, z2 = y * st + z1 * ct;
         const pk = 3 / (3 - z2), dep = Math.max(0, Math.min(1, (z2 + 1.4) / 2.8)), lt = dep * 0.5;
-        ctx.fillStyle = `rgba(${Math.round(r + (255 - r) * lt)},${Math.round(g + (255 - g) * lt)},${Math.round(b + (255 - b) * lt)},${((p.dust ? 0.22 : 0.3) + dep * 0.6).toFixed(3)})`;
+        let fd = 1;
+        if (DEV) { const q = (x1 * pk / 1.02) ** 2 + (y1 * pk / 0.86) ** 2; if (q < 0.9) continue; fd = Math.min(1, (q - 0.9) / 0.35); }
+        ctx.fillStyle = `rgba(${Math.round(r + (255 - r) * lt)},${Math.round(g + (255 - g) * lt)},${Math.round(b + (255 - b) * lt)},${(((p.dust ? 0.22 : 0.3) + dep * 0.6) * fd).toFixed(3)})`;
         ctx.beginPath(); ctx.arc(cx + x1 * R * pk, cy + y1 * R * pk, p.s * pk * (0.7 + dep * 0.6), 0, 6.283); ctx.fill();
       }
       ctx.globalCompositeOperation = 'source-over';
@@ -3185,7 +3322,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (GK && !GK.stale && G) return `<p>${GK.acc === 2 ? 'Compte Garmin 2 · ' : ''}${plural(G.acts.length, 'activité')} sur ce téléphone. Dernière synchro GitHub : ${esc(fmt(G.updated))}.</p>${(G.warn || []).map((w) => `<p class="small warn">${esc(w)}</p>`).join('')}
       <div class="bf"><button class="btn red" id="gsync"${ghBusy ? ' disabled' : ''}>${ghBusy ? 'Synchro en cours…' : GHT ? 'Synchroniser maintenant' : 'Actualiser'}</button><button class="btn" id="gforget">Déconnecter</button></div>
       <p class="small">Une séance se coche toute seule quand une activité Garmin du même jour lui correspond. Les données déchiffrées restent sur cet appareil.</p>
-      <details class="gadv"${GHT ? '' : ' open'}><summary>Synchro immédiate${GHT ? ' : activée' : ''}</summary>
+      <details class="gadv"${DEV ? (DOP.ght ? ' open' : '') + ' data-k="ght"' : GHT ? '' : ' open'}><summary>Synchro immédiate${GHT ? ' : activée' : ''}</summary>
         <p class="small">Sans réglage, Garmin est relu toutes les 3 heures par GitHub. Avec un jeton GitHub, le bouton d’actualisation lance la synchro tout de suite et attend son résultat (1 à 2 minutes).</p>
         <ol class="steps small"><li>Sur github.com/settings/personal-access-tokens/new, créez un jeton « fine-grained ».</li><li>Repository access : <b>Only select repositories</b>, choisissez ${esc((ghRepo() || {}).r || 'votre dépôt')}.</li><li>Permissions : <b>Actions</b> en <b>Read and write</b> (rien d’autre). Durée : jusqu’à 1 an.</li><li>Collez le jeton ci-dessous.</li></ol>
         <div class="fld" style="max-width:none"><label for="ghtok">Jeton GitHub</label><input type="password" id="ghtok" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(GHT)}" placeholder="github_pat_…"><button class="btn" type="button" id="ghsave">${GHT ? 'Mettre à jour' : 'Enregistrer'}</button></div>
@@ -3203,6 +3340,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   if (TRAILM && TRIM) TRIM = false;
   let TR = TRAILM || TRIM; // look sobre : mode Trail ou mode Triathlon
   if (TR && CY) { CY = false; LS.set('mp.cy', false); }
+  if (DEV) { TRAILM = TRAILM || !TRIM; TR = true; CY = false; document.body.classList.add('dev', 'tr'); } // devModes() affine selon le plan
   const TRD = { gph: 65, mlh: 550, every: 30, minUp: 300, name: '' };
   let TRS = Object.assign({}, TRD, LS.get('mp.trs') || {});
   let RACES = LS.get('mp.races') || {}; // fiches course gardées sur l'appareil (clé : date|titre)
@@ -3287,7 +3425,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     s._up = v > 20 && v < 30000 ? Math.round(v) : 0;
     return s._up;
   }
-  const isTrailS = (s) => s.cat !== 'rest' && s.cat !== 'str' && (/trail|ultra|sky ?race|kilom[eè]tre vertical|\bkv\b/i.test([s.type, s.title, s.det].join(' ')) || tUp(s) >= TRS.minUp);
+  const isTrailS = (s) => s.cat !== 'rest' && s.cat !== 'str' && !(DEV && ['tri', 'swim', 'bike', 'brick'].includes(sportS(s))) && (/trail|ultra|sky ?race|kilom[eè]tre vertical|\bkv\b/i.test([s.type, s.title, s.det].join(' ')) || tUp(s) >= TRS.minUp);
   const rk = (s) => s.d + '|' + P.norm(s.title).slice(0, 30);
   const isRaceS = (s) => { const R = RACES[rk(s)]; if (R && R.race != null) return !!R.race; return isTrailS(s) && (s.cat === 'race' || /dossard|comp[ée]t|course officielle|\brace\b|objectif/i.test([s.type, s.title, s.notes].join(' '))); };
   const isTrailA = (a) => { const t = String(a.t || ''), g = GT(t); if (GPX['a:' + a.id]) return true; if (/trail|hik|mountaineer|ultra/.test(t)) return true; if (g !== 'run' && g !== 'walk') return false; const up = a.up || 0, km = (a.dist || 0) / 1000; return km > 0 ? (up >= TRS.minUp && up / km >= 30) || (up >= 150 && up / km >= 40) : up >= TRS.minUp; };
@@ -3583,6 +3721,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (f === 'n') r.n = v.slice(0, 40);
     else if (f === 'km') { const n = numFr(v); if (n > 0) r.km = Math.round(n * 10) / 10; }
     else if (f === 'up') { const n = numFr(v); r.up = v === '' ? null : n >= 0 ? Math.round(n) : r.up; }
+    else if (f === 't' && DEV) { const q = v === '' ? null : hmIn(v); if (v !== '' && q == null) hmBad(); else r.t = q; }
     else if (f === 't') { const q = v.match(/^(\d{1,2})\s*[:h]\s*(\d{1,2})?$/); r.t = v === '' ? null : q ? +q[1] * 60 + +(q[2] || 0) : /^\d+$/.test(v) ? +v : r.t; }
     g.save(g.rows); render();
   }
@@ -3676,7 +3815,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   function vTodayTr() {
     const m = P.monday(sel), days = [...Array(7)].map((_, i) => P.addD(m, i)), wi = wIdx(sel), inP = wi >= 0 && wi < weeks.length;
     const mo = DF({ month: 'long' }).format(toD(sel));
-    hd.innerHTML = `<div class="in"><div class="tgreet"><span>Bonjour${TRS.name ? ' ' + esc(TRS.name) : ''}</span>${(GK && !GK.stale) || (IVK && IVK.pull) || (SVK && SVK.rt && SVK.pull) ? `<button id="hsync" class="${ghBusy ? 'busy' : ''}" aria-label="${ghBusy ? 'Synchro Garmin en cours' : 'Actualiser les données'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.4M4 4v4h4M4 13a8 8 0 0 0 14.6 4.4M20 20v-4h-4"/></svg></button>` : ''}</div>
+    hd.innerHTML = DEV ? devHead(days, wi, inP) : `<div class="in"><div class="tgreet"><span>Bonjour${TRS.name ? ' ' + esc(TRS.name) : ''}</span>${(GK && !GK.stale) || (IVK && IVK.pull) || (SVK && SVK.rt && SVK.pull) ? `<button id="hsync" class="${ghBusy ? 'busy' : ''}" aria-label="${ghBusy ? 'Synchro Garmin en cours' : 'Actualiser les données'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.4M4 4v4h4M4 13a8 8 0 0 0 14.6 4.4M20 20v-4h-4"/></svg></button>` : ''}</div>
       <div class="tmon"><b>${esc(cap(mo))} <span>${sel.slice(0, 4)}</span></b><span class="nav2"><button class="ib" data-wk="-7" aria-label="Semaine précédente">${ARR('M15 5l-7 7 7 7')}</button><button class="ib" data-wk="7" aria-label="Semaine suivante">${ARR('M9 5l7 7-7 7')}</button></span></div>
       <p class="tmon2">${sel === TODAY ? 'Aujourd’hui' : `<button class="lnk" data-go="${TODAY}">Revenir à aujourd’hui</button>`}${inP ? ` · semaine ${wi + 1} sur ${weeks.length}${weeks[wi].ph ? ' · ' + esc(weeks[wi].ph) : ''}` : ''}</p>
       <div class="week" role="group" aria-label="Jours de la semaine">${days.map((d) => { const l = byD[d] || []; return `<button class="day${d === sel ? ' on' : ''}${d === TODAY ? ' today' : ''}" data-day="${d}" aria-pressed="${d === sel}" aria-label="${esc(fLong(d))}${l.length ? ', ' + esc(l.map((s) => s.title + (s.cat !== 'rest' && isDone(s) ? ' (faite)' : '')).join(', ')) : ', repos'}"><span class="wd">${esc(cap(fWd(d).replace('.', '')).slice(0, 2))}</span><span class="dn">${+d.slice(8)}</span><span class="mk">${l.slice(0, 3).map((s) => `<i class="${s.cat !== 'rest' && isDone(s) ? 'on' : ''}" style="--c:var(${catV(s)})"></i>`).join('')}</span></button>`; }).join('')}</div></div>`;
@@ -3694,20 +3833,20 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     // ce matin : FC en électro dessiné à la main, sommeil et VFC en pictos
     const h0 = DAYS[sel] || null;
     const mor = h0 && (h0.rhr || h0.sleepS || h0.hrv) ? `<h3>${sel === TODAY ? 'Ce matin' : 'Forme du jour'}</h3><div class="tflat" style="padding:4px 18px">
-      ${h0.rhr ? `<div class="vrow"><div style="width:104px;flex:none"><div class="tcap">FC de repos</div><div><span class="tnum" style="font-size:38px">${Math.round(h0.rhr)}</span><span class="tcap"> bpm</span></div>${h0.rhr7 ? `<div class="tcap" style="color:${h0.rhr <= h0.rhr7 ? '#30D158' : '#FF9F0A'}">${h0.rhr - h0.rhr7 >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.rhr - h0.rhr7))} vs 7 j</div>` : ''}</div><div style="flex:1">${ecgSvg(h0.rhr, '#FF6482')}</div></div>` : ''}
-      ${h0.sleepS || h0.hrv ? `<div class="vrow" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">${h0.sleepS ? `<div style="display:flex;align-items:center;gap:12px">${pic('lune', 46)}<div><div class="tcap">Sommeil</div><span class="tnum" style="font-size:32px">${fDurC(h0.sleepS / 60)}</span>${h0.sleepScore ? `<div class="tcap">score ${Math.round(h0.sleepScore)}</div>` : ''}</div></div>` : '<div></div>'}${h0.hrv ? `<div style="display:flex;align-items:center;gap:12px">${pic('vfc', 46)}<div><div class="tcap">VFC nuit</div><span class="tnum" style="font-size:32px">${Math.round(h0.hrv)}</span><span class="tcap"> ms</span>${h0.hrvWeek ? `<div class="tcap" style="color:${h0.hrv >= h0.hrvWeek ? '#30D158' : '#FF9F0A'}">${h0.hrv - h0.hrvWeek >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.hrv - h0.hrvWeek))} vs 7 j</div>` : ''}</div></div>` : ''}</div>` : ''}</div>` : '';
+      ${h0.rhr ? `<div class="vrow"><div style="width:104px;flex:none"><div class="tcap">FC de repos</div><div><span class="tnum" style="font-size:38px">${Math.round(h0.rhr)}</span><span class="tcap"> bpm</span></div>${h0.rhr7 ? `<div class="tcap" style="color:${DEV ? devGap(h0.rhr - h0.rhr7, (d) => d <= -2, (d) => d >= 5) : h0.rhr <= h0.rhr7 ? '#30D158' : '#FF9F0A'}">${h0.rhr - h0.rhr7 >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.rhr - h0.rhr7))} vs 7 j</div>` : ''}</div><div style="flex:1">${ecgSvg(h0.rhr, '#FF6482')}</div></div>` : ''}
+      ${h0.sleepS || h0.hrv ? `<div class="vrow" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr))">${h0.sleepS ? `<div style="display:flex;align-items:center;gap:12px">${pic('lune', 46)}<div><div class="tcap">Sommeil</div><span class="tnum" style="font-size:32px">${fDurC(h0.sleepS / 60)}</span>${h0.sleepScore ? `<div class="tcap">score ${Math.round(h0.sleepScore)}</div>` : ''}</div></div>` : '<div></div>'}${h0.hrv ? `<div style="display:flex;align-items:center;gap:12px">${pic('vfc', 46)}<div><div class="tcap">VFC nuit</div><span class="tnum" style="font-size:32px">${Math.round(h0.hrv)}</span><span class="tcap"> ms</span>${h0.hrvWeek ? `<div class="tcap" style="color:${DEV ? devGap(h0.hrv / h0.hrvWeek, (d) => d >= 1.05, (d) => d <= 0.9) : h0.hrv >= h0.hrvWeek ? '#30D158' : '#FF9F0A'}">${h0.hrv - h0.hrvWeek >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.hrv - h0.hrvWeek))} vs 7 j</div>` : ''}</div></div>` : ''}</div>` : ''}</div>` : '';
     const next = S.filter((s) => s.d > sel).slice(0, 5);
     main.innerHTML = `<div class="in lift-main"><div class="trgrid"><div>${sg}<div class="swz">${bibs}</div>${xs.length ? xs.map(extraCard).join('') : ''}${volTile(P.monday(sel))}${demoNote()}</div>
       <div>${mor}
       <h3>Ensuite</h3><ul class="tlist">${next.map(trRow).join('') || '<li class="tempty">Plus aucune séance prévue.</li>'}</ul>
       ${next.length ? '<button class="btn ghost" data-v="a-venir">Voir tout le programme à venir</button>' : ''}</div></div></div>`;
   }
-  const catV = (s) => (TRIM ? '--c-' + sportS(s) : isTrailS(s) ? '--c-trail' : CAT[s.cat][1]);
+  const catV = (s) => (DEV ? (isTrailS(s) ? '--c-trail' : TRIM && (!TRAILM || ['swim', 'bike', 'brick', 'tri'].includes(sportS(s))) ? '--c-' + sportS(s) : CAT[s.cat][1]) : TRIM ? '--c-' + sportS(s) : isTrailS(s) ? '--c-trail' : CAT[s.cat][1]);
   function trRow(s) {
-    const ga = actBy[s.id], m = ga ? 'Réalisé : ' + realFigs(ga).slice(0, 3).map((x) => x[1]).join(' · ') : [meta(s).split(', ').slice(0, 2).join(' · '), tUp(s) && !TRIM ? nf(tUp(s)) + ' m D+' : ''].filter(Boolean).join(' · ');
-    const tri = TRIM && isTriRace(s), race = !TRIM && isRaceS(s), T = ga ? trOf(ga) : race ? GPX['r:' + rk(s)] : null;
-    const lab = tri ? 'Course · triathlon' : TRIM ? SPC[sportS(s)][0] : race ? 'Course · trail' : isTrailS(s) ? 'Trail' : s.type || CAT[s.cat][0];
-    return `<li><button class="trow${s.d < TODAY ? ' past' : ''}" ${tri ? `data-v="tri/c/${esc(rk(s))}"` : race ? `data-v="trail/c/${esc(rk(s))}"` : `data-open="${esc(s.id)}"`}><span class="dt2"><span class="tcap">${esc(fWd(s.d))}</span><b>${+s.d.slice(8)}</b></span><span class="tb2"><span class="tcap"><i class="dot" style="--c:var(${catV(s)});width:8px;height:8px;margin-right:6px"></i>${esc(lab)}</span><span style="display:block">${esc(s.title)}</span>${m ? `<span class="tcap">${esc(m)}</span>` : ''}</span>${T && (!TRIM || sportS(s) === 'bike') ? svgMini(trCalc(T), race ? '#D9A6FF' : TRIM ? '#FFB340' : '#FF7A45') : isDone(s) ? `<span class="ok">${CHECK}</span>` : ''}</button></li>`;
+    const ga = actBy[s.id], m = ga ? 'Réalisé : ' + realFigs(ga).slice(0, 3).map((x) => x[1]).join(' · ') : [meta(s).split(', ').slice(0, 2).join(' · '), tUp(s) && (DEV || !TRIM) ? nf(tUp(s)) + ' m D+' : ''].filter(Boolean).join(' · ');
+    const tri = TRIM && isTriRace(s), race = (DEV ? !tri && TRAILM : !TRIM) && isRaceS(s), T = ga ? trOf(ga) : race ? GPX['r:' + rk(s)] : null;
+    const lab = tri ? 'Course · triathlon' : DEV && race ? 'Course · trail' : DEV && isTrailS(s) ? 'Trail' : TRIM && !(DEV && TRAILM && ['run', 'str', 'oth', 'rest'].includes(sportS(s))) ? SPC[sportS(s)][0] : race ? 'Course · trail' : isTrailS(s) ? 'Trail' : s.type || CAT[s.cat][0];
+    return `<li><button class="trow${s.d < TODAY ? ' past' : ''}" ${tri ? `data-v="tri/c/${esc(rk(s))}"` : race ? `data-v="trail/c/${esc(rk(s))}"` : `data-open="${esc(s.id)}"`}><span class="dt2"><span class="tcap">${esc(fWd(s.d))}</span><b>${+s.d.slice(8)}</b></span><span class="tb2"><span class="tcap"><i class="dot" style="--c:var(${catV(s)});width:8px;height:8px;margin-right:6px"></i>${esc(lab)}</span><span style="display:block">${esc(s.title)}</span>${m ? `<span class="tcap">${esc(m)}</span>` : ''}</span>${T && (!TRIM || sportS(s) === 'bike' || (DEV && isTrailS(s))) ? svgMini(trCalc(T), race ? '#D9A6FF' : TRIM ? '#FFB340' : '#FF7A45') : isDone(s) ? `<span class="ok">${CHECK}</span>` : ''}</button></li>`;
   }
 
   // ---------- Plan, version Trail : bocal, progression, régularité ----------
@@ -3727,7 +3866,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     let o = '';
     WK.forEach((w, wi2) => { for (let d = 0; d < 7; d++) { const day = P.addD(w.m, d), l = work(byD[day] || []), x = wi2 * (cs + gp), y = d * (cs + gp);
       const st = day > TODAY ? (l.length ? 'todo' : 'none') : !l.length ? 'rest' : l.every(isDone) ? 'done' : day === TODAY ? 'todo' : 'miss';
-      o += st === 'done' ? `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="5" fill="#FF7A45"/>` : st === 'miss' ? `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="5" fill="#F2F2F7" fill-opacity=".92"/>` : st === 'rest' ? `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="5" fill="#2C2C2E"/>` : st === 'todo' ? `<rect x="${x + 0.75}" y="${y + 0.75}" width="${cs - 1.5}" height="${cs - 1.5}" rx="5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>` : `<rect x="${x + 6}" y="${y + 6}" width="5" height="5" rx="2.5" fill="#2C2C2E"/>`;
+      o += st === 'done' ? `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="5" fill="#FF7A45"/>` : st === 'miss' ? `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="5" fill="${DEV ? '#8E8E93' : '#F2F2F7'}" fill-opacity=".92"/>` : st === 'rest' ? `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" rx="5" fill="#2C2C2E"/>` : st === 'todo' ? `<rect x="${x + 0.75}" y="${y + 0.75}" width="${cs - 1.5}" height="${cs - 1.5}" rx="5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>` : `<rect x="${x + 6}" y="${y + 6}" width="5" height="5" rx="2.5" fill="#2C2C2E"/>`;
       if (day === TODAY) o += `<rect x="${x - 2.5}" y="${y - 2.5}" width="${cs + 5}" height="${cs + 5}" rx="7" fill="none" stroke="#fff" stroke-width="1.5"/>`; } });
     const due = (a, b) => W.filter((s) => s.d >= a && s.d <= b && s.d < TODAY), rate = (L) => (L.length ? L.filter(isDone).length / L.length : null);
     const r1 = rate(due(P.addD(TODAY, -27), TODAY)), r0 = rate(due(P.addD(TODAY, -55), P.addD(TODAY, -28))), rAll = rate(W.filter((s) => s.d < TODAY));
@@ -3739,8 +3878,8 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
       ${curPh ? `<p class="tcap" style="margin:14px 0 0">Phase en cours · <span style="color:var(--ink)">${esc(curPh)}</span></p>` : ''}</div>
       <div class="tflat" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="tlab">Régularité</p>${dlt != null ? `<span class="tpill2${dlt < 0 ? ' dn' : ''}">${dlt >= 0 ? '↑' : '↓'} ${Math.abs(dlt)} % vs les 4 semaines d’avant</span>` : ''}</div>
       <div style="display:flex;align-items:baseline;gap:10px;margin:10px 0 14px">${pic('chrono', 30)}<span class="tnum" style="font-size:52px">${rAll != null ? Math.round(rAll * 100) : '–'}</span><span class="tsub">% des séances faites</span></div>
-      <svg class="tsvg" viewBox="0 0 ${WK.length * (cs + gp) - gp} ${7 * (cs + gp) - gp}" role="img" aria-label="Régularité : une case par jour">${o}</svg>
-      <div class="tleg"><span><i style="width:11px;height:11px;border-radius:3px;--c:#FF7A45"></i>Faite</span><span><i style="width:11px;height:11px;border-radius:3px;--c:#F2F2F7"></i>Manquée</span><span><i style="width:11px;height:11px;border-radius:3px;--c:#2C2C2E"></i>Repos</span><span><i style="width:11px;height:11px;border-radius:3px;--c:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)"></i>À venir</span></div></div></div>`;
+      <svg class="tsvg" viewBox="0 0 ${WK.length * (cs + gp) - gp} ${7 * (cs + gp) - gp}" role="img" aria-label="Régularité : une case par jour"${DEV ? ` style="max-width:${(WK.length * (cs + gp) - gp) * 2}px"` : ''}>${o}</svg>
+      <div class="tleg"><span><i style="width:11px;height:11px;border-radius:3px;--c:#FF7A45"></i>Faite</span><span><i style="width:11px;height:11px;border-radius:3px;--c:${DEV ? '#8E8E93' : '#F2F2F7'}"></i>Manquée</span><span><i style="width:11px;height:11px;border-radius:3px;--c:#2C2C2E"></i>Repos</span><span><i style="width:11px;height:11px;border-radius:3px;--c:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45)"></i>À venir</span></div></div></div>`;
     const inn = main.querySelector('.in');
     if (inn) inn.insertAdjacentHTML('afterbegin', top);
     const ch = main.querySelector('.chart'), cc = ch && ch.querySelector('.col.cur');
@@ -3770,7 +3909,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
       ${feelTile(tired)}</div>
       ${h0.rhr || h0.sleepS || h0.hrv ? `<div class="tflat" style="margin-top:12px;padding:4px 18px">${h0.rhr ? `<div class="vrow"><div style="flex:none"><div class="tcap">FC de repos</div><span class="tnum" style="font-size:48px">${Math.round(h0.rhr)}</span><span class="tcap"> bpm</span></div><div style="flex:1">${ecgSvg(h0.rhr, '#FF6482')}</div></div>` : ''}
       ${h0.sleepS ? `<div class="vrow" style="flex-wrap:wrap">${pic('lune', 54)}<div><div class="tcap">Sommeil${h0.sleepScore ? ' · score ' + Math.round(h0.sleepScore) : ''}</div><span class="tnum" style="font-size:44px">${fDurC(h0.sleepS / 60)}</span></div>${pt ? `<div class="tbar" style="flex:1 1 100%;height:10px">${ph.map((v, i) => (v ? `<i style="flex-grow:${v};background:${[SLC.deep, SLC.light, SLC.rem, SLC.awake][i]}"></i>` : '')).join('')}</div>` : ''}</div>` : ''}
-      ${h0.hrv ? `<div class="vrow">${pic('vfc', 54)}<div><div class="tcap">VFC nocturne</div><span class="tnum" style="font-size:44px">${Math.round(h0.hrv)}</span><span class="tcap"> ms</span></div>${h0.hrvWeek ? `<span class="tcap" style="margin-left:auto;color:${h0.hrv >= h0.hrvWeek ? '#30D158' : '#FF9F0A'}">${h0.hrv - h0.hrvWeek >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.hrv - h0.hrvWeek))} ms vs 7 j</span>` : ''}</div>` : ''}</div>` : ''}</div>`;
+      ${h0.hrv ? `<div class="vrow">${pic('vfc', 54)}<div><div class="tcap">VFC nocturne</div><span class="tnum" style="font-size:44px">${Math.round(h0.hrv)}</span><span class="tcap"> ms</span></div>${h0.hrvWeek ? `<span class="tcap" style="margin-left:auto;color:${DEV ? devGap(h0.hrv / h0.hrvWeek, (d) => d >= 1.05, (d) => d <= 0.9) : h0.hrv >= h0.hrvWeek ? '#30D158' : '#FF9F0A'}">${h0.hrv - h0.hrvWeek >= 0 ? '+' : '−'}${Math.abs(Math.round(h0.hrv - h0.hrvWeek))} ms vs 7 j</span>` : ''}</div>` : ''}</div>` : ''}</div>`;
   }
 
   // ---------- onglet Trail ----------
@@ -3779,7 +3918,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (parts[1] === 'a' && parts[2]) { const id = decodeURIComponent(parts.slice(2).join('/')), a = allActs().find((x) => String(x.id) === id); if (a) { vTrAct(a); return; } }
     if (parts[1] === 'c' && parts[2]) { const key = decodeURIComponent(parts.slice(2).join('/')), s = S.find((x) => rk(x) === key); if (s) { vTrRace(s); return; } }
     TREDIT = false; TRALL = false;
-    hd.innerHTML = `<div class="in"><h1>Trail</h1></div>`;
+    hd.innerHTML = DEV ? devRaceHead('trail') : `<div class="in"><h1>Trail</h1></div>`;
     const A = trActs(), mon = TODAY.slice(0, 7), pm = P.addD(TODAY.slice(0, 8) + '01', -1).slice(0, 7), dom = +TODAY.slice(8);
     const inM = (a, m) => String(a.s).slice(0, 7) === m, foot = allActs().filter(footA);
     const upM = foot.filter((a) => inM(a, mon)).reduce((x, a) => x + (a.up || 0), 0), upP = foot.filter((a) => inM(a, pm) && +String(a.s).slice(8, 10) <= dom).reduce((x, a) => x + (a.up || 0), 0);
@@ -3817,12 +3956,12 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const upc = S.filter((s) => s.d >= TODAY && isTrailS(s));
     const done = A.slice(0, 30).map((a) => { const T = trOf(a); return `<li><a class="trow" href="#trail/a/${encodeURIComponent(a.id)}" data-v="trail/a/${esc(a.id)}"><span class="dt2"><span class="tcap">${esc(fWd(String(a.s).slice(0, 10)))}</span><b>${+String(a.s).slice(8, 10)}</b></span><span class="tb2"><span style="display:block">${esc(a.n || 'Sortie trail')}</span><span class="tcap">${[a.dist ? fKm(a.dist / 1000) : '', a.up ? nf(a.up) + ' m D+' : '', a.dur ? fDur(a.dur / 60) : ''].filter(Boolean).join(' · ')}</span></span>${T ? svgMini(trCalc(T), '#FF7A45') : ''}</a></li>`; }).join('');
     main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}
-      <div class="tg2"><div class="tcard" style="--g:#FF7A45;min-height:170px;display:flex;flex-direction:column"><p class="tlab">D+ en ${esc(mName)}</p><p class="tcap" style="margin:2px 0 0">${plural(AM.length, 'sortie')} trail</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(upM)}</span><span class="tsub" style="display:inline"> m</span></div></div>
-      <div class="tcard" style="--g:#C04B7A;min-height:170px;display:flex;flex-direction:column"><p class="tlab">Distance trail</p><p class="tcap" style="margin:2px 0 0">${esc(mName)}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(kmM, kmM < 10 ? 1 : 0)}</span><span class="tsub" style="display:inline"> km</span></div></div>
+      <div class="tg2"><div class="tcard" style="--g:#FF7A45;min-height:170px;display:flex;flex-direction:column"><p class="tlab">D+ en ${esc(mName)}</p><p class="tcap" style="margin:2px 0 0">${DEV ? 'toutes sorties à pied' : plural(AM.length, 'sortie') + ' trail'}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(upM)}</span><span class="tsub" style="display:inline"> m</span></div></div>
+      <div class="tcard" style="--g:#C04B7A;min-height:170px;display:flex;flex-direction:column"><p class="tlab">Distance trail</p><p class="tcap" style="margin:2px 0 0">${DEV ? plural(AM.length, 'sortie') + ' en ' : ''}${esc(mName)}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(kmM, kmM < 10 ? 1 : 0)}</span><span class="tsub" style="display:inline"> km</span></div></div>
       <div class="tcard" style="--g:#8E8E93;min-height:170px;display:flex;flex-direction:column"><p class="tlab">Temps sur les sentiers</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${fDurC(tM)}</span></div></div>
       <div class="tcard" style="--g:#FF9F0A;min-height:170px;display:flex;flex-direction:column"><p class="tlab">Km-effort</p><p class="tcap" style="margin:2px 0 0">km + D+ ÷ 100</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(keM)}</span></div></div></div>
       <div class="tflat" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="tlab">D+ par semaine</p>${dpct != null ? `<span class="tpill2${dpct < 0 ? ' dn' : ''}">${dpct >= 0 ? '↑' : '↓'} ${Math.abs(dpct)} % vs mois dernier</span>` : ''}</div><p class="tcap" style="margin:2px 0 12px">12 dernières semaines, en mètres, toutes sorties à pied</p>${svgBars(wkv, wkl, 11, '#FF7A45')}</div>
-      ${ins ? `<div class="tcard tins"><p class="tcap" style="margin:0;color:#d1d1d6">Remarqué</p><p style="margin:4px 0 0;font-size:17px;line-height:1.3">${esc(ins)}</p></div>` : ''}</div>
+      ${ins ? `<div class="tcard tins${DEV && /plus lente|reste loin|Aucun |, [-−]\d/.test(ins) ? ' neg' : ''}"><p class="tcap" style="margin:0;color:#d1d1d6">Remarqué</p><p style="margin:4px 0 0;font-size:17px;line-height:1.3">${esc(ins)}</p></div>` : ''}</div>
       <div>${recs.length ? `<h3>Records</h3><div class="tg2" style="margin-top:0">${recs.join('')}</div>` : ''}
       <div class="trh"><h3>Sorties</h3><div class="seg2" role="group" aria-label="Filtrer les sorties"><button data-tr="lf" aria-pressed="${TRL === 'f'}">Faites</button><button data-tr="lv" aria-pressed="${TRL === 'v'}">À venir</button></div></div>
       <ul class="tlist">${TRL === 'f' ? done || `<li class="tempty">Aucune sortie trail reconnue pour l’instant. Une sortie compte comme trail si son type contient « trail » ou si elle dépasse ${nf(TRS.minUp)} m de D+ (réglable dans Fichier).</li>` : upc.map(trRow).join('') || '<li class="tempty">Aucune sortie trail prévue dans le plan.</li>'}</ul></div></div></div>`;
@@ -3894,9 +4033,9 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     hd.innerHTML = `<div class="in"><div class="tback"><button class="tpill" data-v="trail">${BACK}Trail</button><span class="tpill2" style="color:#CFC2FF;background:rgba(125,91,255,.2)">${G ? 'Parcours GPX importé' : 'Sans parcours GPX'}</span></div><h1 style="margin-top:16px">${esc(s.title)}</h1><p class="tsub">${esc(fLong(s.d))} ${s.d.slice(0, 4)} · départ ${esc(hClock(ri.start, 0))}${ri.lieu ? ' · ' + esc(ri.lieu) : ''}</p></div>`;
     const rn = raceNav(upRaces(), ri.key, 'trail/c/'), tin = SWD ? ' tin-' + SWD : '';
     SWD = '';
-    const hero = `<div class="tcard${tin}" style="--g:#7D5BFF;margin-top:14px"${rn.at}><button class="tbtn" data-tr="estedit" aria-expanded="${TREST}"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${ri.km ? nf(ri.km, ri.km < 10 ? 1 : 0) : '–'}</span><div class="tcap" style="margin-top:6px">km${ri.up ? ' · ' + nf(ri.up) + ' m D+' : ''}</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">${ri.R.est ? 'temps prévu' : 'temps estimé'} ✎</div></div></div></button>
-      ${TREST ? `<div class="trf" style="margin-top:10px;border-bottom:0"><label for="rq-est2">Temps prévu (h:mm)</label><input id="rq-est2" data-rf="est" class="wide" type="text" inputmode="numeric" value="${hm(ri.est)}"></div><div class="bf" style="margin-top:4px"><button class="btn pri" data-tr="estedit">OK</button>${ri.R.est ? '<button class="btn" data-tr="estreset">Revenir à l’estimation</button>' : ''}</div>` : ''}
-      <p style="margin:14px 0 0;font-size:15px;color:#d1d1d6;line-height:1.45">${ri.R.est ? `Temps prévu saisi par toi (touche le cadre pour le changer). Estimation de l’app : ${fDur(ri.estAuto)}.` : ri.kk ? `Touche le cadre pour saisir ton temps prévu. Estimation : ${nf(ri.kk, 1)} km-effort à ${ri.kp.n ? `ton allure récente (${paceS(ri.kp.p)} par km-effort, ${plural(ri.kp.n, 'sortie')} trail des 8 dernières semaines)` : 'une allure par défaut de 6’15 par km-effort : synchronise tes sorties pour l’affiner'}.` : 'Ajoute la distance (colonne Distance de l’Excel ou GPX) pour estimer ton temps.'}</p></div>`;
+    const hero = `<div class="tcard${tin}" style="--g:#7D5BFF;margin-top:14px"${rn.at}><button class="tbtn" data-tr="estedit" aria-expanded="${TREST}"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${ri.km ? nf(ri.km, ri.km < 10 ? 1 : 0) : '–'}</span><div class="tcap" style="margin-top:6px">km${ri.up ? ' · ' + nf(ri.up) + ' m D+' : ''}</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">${ri.R.est ? 'temps prévu' : 'temps estimé'}${DEV ? '' : ' ✎'}</div></div></div></button>${DEV && !TREST ? '<div class="bf" style="margin-top:14px"><button class="tpill" data-tr="estedit">✎ Modifier mon temps</button></div>' : ''}
+      ${TREST ? `<div class="trf" style="margin-top:10px;border-bottom:0"><label for="rq-est2">Temps prévu (h:mm)${DEV ? '<span class="dhint">445 pour 4 h 45</span>' : ''}</label><input id="rq-est2" data-rf="est" class="wide" type="text" inputmode="numeric" value="${hm(ri.est)}"></div><div class="bf" style="margin-top:4px"><button class="btn pri" data-tr="${DEV ? 'estok' : 'estedit'}">OK</button>${ri.R.est ? '<button class="btn" data-tr="estreset">Revenir à l’estimation</button>' : ''}</div>` : ''}
+      <p style="margin:14px 0 0;font-size:15px;color:#d1d1d6;line-height:1.45">${ri.R.est ? `Temps prévu saisi par toi${DEV ? '' : ' (touche le cadre pour le changer)'}. Estimation de l’app : ${fDur(ri.estAuto)}.` : ri.kk ? `${DEV ? '' : 'Touche le cadre pour saisir ton temps prévu. '}Estimation : ${nf(ri.kk, 1)} km-effort à ${ri.kp.n ? `ton allure récente (${paceS(ri.kp.p)} par km-effort, ${plural(ri.kp.n, 'sortie')} trail des 8 dernières semaines)` : 'une allure par défaut de 6’15 par km-effort : synchronise tes sorties pour l’affiner'}.` : 'Ajoute la distance (colonne Distance de l’Excel ou GPX) pour estimer ton temps.'}</p></div>`;
     const it = ri.items.slice().sort((a, b) => a.m - b.m), food = it.filter((x) => TY[x.type][1] > 0), total = it.reduce((x, y) => x + TY[y.type][1], 0), per = Math.round(total / (ri.est / 60));
     const pts = [0].concat(food.map((x) => x.m)).concat([ri.est]); let gap = 0, ga = 0;
     for (let i = 1; i < pts.length; i++) if (pts[i] - pts[i - 1] > gap) { gap = pts[i] - pts[i - 1]; ga = pts[i - 1]; }
@@ -3904,7 +4043,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (G && C.hasE) {
       const mk = it.filter((x) => x.type !== 'ravito').map((x) => x.km), rows = [];
       prof = `<div class="tflat" style="padding:16px 12px 14px"><div class="tpk2">${it.map((x, i) => { const p = xPct(C, x.km || 0); const r = rows.filter((q) => Math.abs(q - p) < 8).length % 2; rows.push(p); return `<div style="left:${p.toFixed(1)}%;top:${r * 24}px">${pic(TY[x.type][2], 26)}</div>`; }).join('')}${svgProfile(G, C, { col: '#D9A6FF', id: 'pr', top: 52, h: 170, marks: mk, ravs: ri.rav, label: 'Profil de la course avec les prises et les ravitaillements' })}</div></div>`;
-    } else prof = `<div class="tflat"><div style="display:flex;gap:14px;align-items:center">${pic('trace', 46)}<div><p class="tlab">Importe le parcours GPX</p><p class="tcap" style="margin:4px 0 0">Profil, D+, ravitos (points nommés « Ravito » du GPX) et position de chaque prise sur le parcours.</p></div></div></div>`;
+    } else prof = `<div class="tflat"><div style="display:flex;gap:14px;align-items:center">${pic('trace', 46)}<div><p class="tlab">Importe le parcours GPX</p><p class="tcap" style="margin:4px 0 0">Profil, D+, ravitos (points nommés « Ravito » du GPX) et position de chaque prise sur le parcours.</p></div></div>${DEV ? `<div class="bf" style="margin-top:14px"><button class="btn red" data-gpx="r:${esc(ri.key)}">Importer le GPX</button></div>` : ''}</div>`;
     const tiles = `<div class="tg3"><div class="tcard" style="--g:#FFD60A;padding:16px 14px;border-radius:24px"><span class="tcap" style="color:#d1d1d6">Glucides</span><div><span class="tnum" style="font-size:34px">${per}</span><span class="tcap"> g/h</span></div><span class="tcap">${total} g · visé ${ri.gph}</span></div><div class="tcard" style="--g:#64D2FF;padding:16px 14px;border-radius:24px"><span class="tcap" style="color:#d1d1d6">Eau</span><div><span class="tnum" style="font-size:34px">${ri.mlh}</span><span class="tcap"> ml/h</span></div><span class="tcap">≈ ${nf((ri.mlh * ri.est) / 60000, 1)} L</span></div><div class="tcard" style="--g:#E5E5EA;padding:16px 14px;border-radius:24px"><span class="tcap" style="color:#d1d1d6">Sel</span><div><span class="tnum" style="font-size:34px">1</span><span class="tcap"> /h</span></div><span class="tcap">si chaud · ${Math.max(1, Math.round(ri.est / 60))} pastilles</span></div></div>`;
     const st = ri.start, before = [['pates', 'Veille au soir', 'Dîner riche en glucides', 'Pâtes, riz ou pommes de terre ; peu de fibres et de gras. Bois régulièrement dans la journée.'], ['petitdej', hClock(st, -180) + ' · 3 h avant', 'Petit-déjeuner habituel', 'Pain, confiture ou miel, compote, boisson chaude. Rien de nouveau le jour J.'], ['banane', hClock(st, -60) + ' · 1 h avant', 'Demi-banane', 'Ou une boisson d’attente, par petites gorgées.'], ['gel', hClock(st, -15) + ' · 15 min avant', 'Un gel ou une pâte de fruits', 'Avec quelques gorgées d’eau.']];
     const lst = (L) => `<div class="tflat" style="padding:4px 18px">${L.map((x) => `<div class="vrow" style="align-items:flex-start">${pic(x[0], 44)}<div style="flex:1"><div class="tcap">${esc(x[1])}</div><div style="font-size:17px">${esc(x[2])}</div><div class="tsub" style="font-size:14px;margin-top:2px">${esc(x[3])}</div></div></div>`).join('')}</div>`;
@@ -3930,6 +4069,17 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const tested = A.filter((a) => String(a.s).slice(0, 10) >= P.addD(TODAY, -60) && ATE[a.id] && Object.values(ATE[a.id]).some(Boolean)).length, longs = A.filter((a) => String(a.s).slice(0, 10) >= P.addD(TODAY, -60) && (a.dur || 0) >= 75 * 60).length;
     const bar = (lab, v, goal, u, col) => { const ok = goal && v >= goal, p = goal ? Math.min(100, (v / goal) * 100) : 0; return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px"><span style="font-size:16px">${lab}</span><span class="tcap" style="${ok ? 'color:#30D158' : ''}">${nf(v, u === 'km' ? 1 : 0)} / ${nf(goal, u === 'km' ? 1 : 0)} ${u}${ok ? ' ✓' : ''}</span></div><div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:8px"><i style="display:block;width:${p.toFixed(0)}%;height:100%;border-radius:3px;background:${ok ? '#30D158' : col}"></i></div></div>`; };
     const rbSec = `<div class="trh"><h3>Ravitos et passages</h3><button class="tpill${TRRB ? ' on' : ''}" data-tr="rbedit">${TRRB ? 'Terminé' : '✎ Modifier'}</button></div>${rbView(ri.rbAll, { scope: 'trail', edit: TRRB, start: ri.start, rows: ri.R.rb || ri.rbDef, pic: 'flasque' })}`;
+    if (DEV) {
+      const warnG = gap > 45 ? `<p class="tcap" style="color:#FF9F0A;margin:10px 4px 0">Trou de ${gap} min sans glucides vers ${hm(ga + 20)} : ajoute une prise.</p>` : '';
+      main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}${rn.dots}<h3>Le parcours</h3>${prof}${tiles}
+        ${roadSec('trail', ri.key, roadTr(ri), ri.start, TREDIT, TRRB, during, rbView(ri.rbAll, { scope: 'trail', edit: true, start: ri.start, rows: ri.R.rb || ri.rbDef, pic: 'flasque' }), warnG)}</div><div>
+        <h3>Avant</h3>${lst(before)}
+        <h3>Après</h3>${lst([['recup', 'Dans les 30 min', 'Boisson de récupération', 'Ou un lait chocolaté et une banane.'], ['pates', 'Dans les 2 h', 'Un vrai repas', 'Glucides et protéines. Continue à boire.']])}
+        <h3>Dans le sac</h3><div class="tg3" style="margin-top:0">${bag.map((x) => `<div class="tflat" style="padding:14px;display:flex;flex-direction:column;gap:6px">${pic(x[2], 38)}<span style="font-size:16px">${x[1]} ${x[1] > 1 && !/s$/.test(x[3]) ? x[3] + 's' : x[3]}</span><span class="tcap">${esc(x[4])}</span></div>`).join('')}<div class="tflat" style="padding:14px;display:flex;flex-direction:column;gap:6px">${pic('chaussure', 38)}<span style="font-size:15px">Chaussures</span><span class="tcap">déjà testées</span></div></div>
+        <h3>Prêt pour la course ?</h3><div class="tflat" style="padding:6px 18px 10px">${ri.km ? bar('Plus longue sortie (4 mois)', lon, ri.km, 'km', '#D9A6FF') : ''}${ri.up ? bar('Plus gros D+ en une sortie', bigU, ri.up, 'm', '#D9A6FF') : ''}${bar('Nutrition testée à l’entraînement', tested, longs, plural(longs, 'sortie').replace(/^\d+ /, '') + ' longue' + (longs > 1 ? 's' : ''), '#FFD60A')}</div>
+        <div class="bf">${G ? `<button class="btn" data-gpx="r:${esc(ri.key)}">Remplacer le GPX</button><button class="btn" data-gpxdel="r:${esc(ri.key)}">Retirer le GPX</button>` : ''}<button class="btn" data-open="${esc(s.id)}">Voir la séance du plan</button>${isRaceS(s) ? `<button class="btn" data-tr="norace:${esc(ri.key)}">Ce n’est pas une course</button>` : ''}</div></div></div></div>`;
+      return;
+    }
     main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}${rn.dots}<h3>Le parcours et tes prises</h3>${prof}${tiles}${rbSec}
       <h3>Avant</h3>${lst(before)}</div><div>
       <div class="trh"><h3>Pendant</h3><button class="tpill${TREDIT ? ' on' : ''}" data-tr="edit">${TREDIT ? 'Terminé' : '✎ Ajuster le plan'}</button></div>${during}
@@ -3942,7 +4092,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   // réglages Trail dans Fichier
   function trPanel() {
     const L = upRaces();
-    return `<div class="trf"><label for="trname">Prénom (accueil)</label><input id="trname" class="wide" type="text" autocomplete="given-name" value="${esc(TRS.name)}"></div>
+    return `${DEV ? '' : `<div class="trf"><label for="trname">Prénom (accueil)</label><input id="trname" class="wide" type="text" autocomplete="given-name" value="${esc(TRS.name)}"></div>`}
       <div class="trf"><label for="trgph">Glucides visés (g/h)</label><input id="trgph" type="number" inputmode="numeric" min="20" max="120" step="5" value="${TRS.gph}"></div>
       <div class="trf"><label for="trmlh">Eau visée (ml/h)</label><input id="trmlh" type="number" inputmode="numeric" min="100" max="1500" step="50" value="${TRS.mlh}"></div>
       <div class="trf"><label for="trevery">Une prise toutes les (min)</label><input id="trevery" type="number" inputmode="numeric" min="15" max="90" step="5" value="${TRS.every}"></div>
@@ -3976,6 +4126,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (v === 'all') { TRALL = !TRALL; render(); return; }
     if (v === 'edit') { TREDIT = !TREDIT; render(); return; }
     if (v === 'rbedit') { TRRB = !TRRB; render(); return; }
+    if (v === 'estok') { TREST = false; render(); return; }
     if (v === 'estedit') { TREST = !TREST; render(); if (TREST) { const i = $('#rq-est2'); if (i) i.focus(); } return; }
     if (v.startsWith('norace:')) { raceSet(v.slice(7), { race: false }); go('trail'); toast('Retirée des courses : elle reste une sortie trail.'); return; }
     if (v.startsWith('mkrace:')) { raceSet(v.slice(7), { race: true }); go('trail/c/' + v.slice(7)); return; }
@@ -3985,7 +4136,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (v === 'add') { const L = items(), last = L.reduce((x, y) => Math.max(x, y.m), 0); L.push({ m: Math.min(ri.est, last + ri.every), type: 'gel' }); raceSet(key, { items: L }); render(); return; }
     let m;
     if ((m = v.match(/^mv:(\d+):(-?\d+)$/))) { const L = items(); if (L[+m[1]]) L[+m[1]].m = Math.max(0, Math.min(ri.est + 30, L[+m[1]].m + +m[2])); raceSet(key, { items: L }); render(); return; }
-    if ((m = v.match(/^del:(\d+)$/))) { const L = items(); L.splice(+m[1], 1); raceSet(key, { items: L }); render(); }
+    if ((m = v.match(/^del:(\d+)$/))) { const L = items(), was = JSON.stringify(RACES[key] || {}), x = L[+m[1]]; L.splice(+m[1], 1); raceSet(key, { items: L }); render(); if (DEV && x) toastU(`${TY[x.type][0]} supprimé.`.replace(/^(Demi-barre|Compote|Pâte|Pastille|Banane|Flasque)(.*)supprimé/, '$1$2supprimée'), () => { RACES[key] = JSON.parse(was); saveRaces(); render(); }); }
   }
   // champs du mode d'ajustement (data-rf) et types de prise (data-ri)
   function trField(t) {
@@ -3999,6 +4150,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     else if (f === 'gph' && n >= 10 && n <= 150) P2.gph = Math.round(n);
     else if (f === 'mlh' && n >= 50 && n <= 2000) P2.mlh = Math.round(n);
     else if (f === 'start' && /^\d\d:\d\d$/.test(v)) P2.start = v;
+    else if (f === 'est' && DEV) { const q = hmIn(v, 60); if (q > 0) { P2.est = q; P2.items = null; TREST = false; } else { hmBad(); render(); return; } }
     else if (f === 'est') { const q = v.match(/^(\d{1,2})\s*[:h]\s*(\d{1,2})?$/); if (q) { P2.est = +q[1] * 60 + +(q[2] || 0); P2.items = null; TREST = false; } }
     else if (f === 'rav') { P2.rav = (v.match(/\d+(?:[.,]\d+)?/g) || []).map((x) => +x.replace(',', '.')).filter((x) => x > 0).sort((a, b) => a - b); P2.items = null; }
     else if (f === 'km' && n > 0 && n < 1000) { P2.km = n; P2.items = null; }
@@ -4108,7 +4260,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (parts[1] === 'a' && parts[2]) { const id = decodeURIComponent(parts.slice(2).join('/')), a = allActs().find((x) => String(x.id) === id); if (a) { if (sportA(a) === 'swim') vTriSwim(a); else vTrAct(a, 'tri'); return; } }
     if (parts[1] === 'c' && parts[2]) { const key = decodeURIComponent(parts.slice(2).join('/')), s = S.find((x) => rk(x) === key); if (s) { vTriRace(s); return; } }
     TRIEDIT = false; TRALL = false;
-    hd.innerHTML = `<div class="in"><h1>Triathlon</h1></div>`;
+    hd.innerHTML = DEV ? devRaceHead('tri') : `<div class="in"><h1>Triathlon</h1></div>`;
     const A = allActs().filter((a) => ['swim', 'bike', 'run', 'tri'].includes(sportA(a))).sort((a, b) => (a.s < b.s ? 1 : -1));
     const mon = TODAY.slice(0, 7), AM = A.filter((a) => String(a.s).slice(0, 7) === mon), mName = DF({ month: 'long' }).format(toD(TODAY));
     const km = (sp) => AM.filter((a) => sportA(a) === sp).reduce((x, a) => x + (a.dist || 0), 0) / 1000, hrs = (L) => L.reduce((x, a) => x + (a.dur || a.mov || 0), 0) / 3600;
@@ -4135,7 +4287,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const pw = bk8.filter((a) => a.pw), pwAvg = pw.length ? Math.round(avg(pw.map((a) => a.pw))) : null;
     const card = (sp, rows) => `<div class="tcard" style="--g:${SPC[sp][1]};padding:18px"><div style="display:flex;align-items:center;gap:12px">${pic(SPC[sp][2], 40)}<p class="tlab">${SPC[sp][0]}</p></div><div class="tstat" style="margin-top:6px">${rows.map((r) => `<div style="border-bottom:0;padding:8px 0"><span class="tcap">${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}</div></div>`;
     const lsw = by(sw8, (a) => a.dist || 0), lbk = by(bk8, (a) => a.dist || 0), lrn = by(rn8, (a) => a.dist || 0);
-    const spe = `<h3>Spécifique, 8 dernières semaines</h3><div style="display:grid;gap:12px">${card('swim', [['Allure moyenne', pf.n[0] ? p100(pf.swP) + ' /100 m' : '–'], ['Plus longue', lsw ? nf(lsw.dist) + ' m' : '–'], ['Séances', String(sw8.length)], ['Volume', nf(sw8.reduce((x, a) => x + (a.dist || 0), 0) / 1000, 1) + ' km']])}
+    const spe = `<h3>Spécifique, 8 dernières semaines</h3><div class="spe" style="display:grid;gap:12px">${card('swim', [['Allure moyenne', pf.n[0] ? p100(pf.swP) + ' /100 m' : '–'], ['Plus longue', lsw ? nf(lsw.dist) + ' m' : '–'], ['Séances', String(sw8.length)], ['Volume', nf(sw8.reduce((x, a) => x + (a.dist || 0), 0) / 1000, 1) + ' km']])}
       ${card('bike', [['Vitesse moyenne', pf.n[1] ? nf(pf.bkV, 1) + ' km/h' : '–'], ['Puissance moyenne', pwAvg ? pwAvg + ' W' : '–'], ['Plus longue', lbk ? nf(lbk.dist / 1000, 1) + ' km' : '–'], ['D+ total', nf(bk8.reduce((x, a) => x + (a.up || 0), 0)) + ' m']])}
       ${card('run', [['Allure moyenne', pf.n[2] ? paceS(pf.rnP) + ' /km' : '–'], ['Plus longue', lrn ? nf(lrn.dist / 1000, 1) + ' km' : '–'], ['Enchaînements', String(bricks)], ['Volume', nf(rn8.reduce((x, a) => x + (a.dist || 0), 0) / 1000) + ' km']])}</div>`;
     // remarqué
@@ -4150,10 +4302,10 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
       <div class="tg2"><div class="tcard" style="--g:#64D2FF;min-height:150px;display:flex;flex-direction:column"><p class="tlab">Natation</p><p class="tcap" style="margin:2px 0 0">${esc(mName)}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(km('swim'), 1)}</span><span class="tsub" style="display:inline"> km</span></div></div>
       <div class="tcard" style="--g:#FFB340;min-height:150px;display:flex;flex-direction:column"><p class="tlab">Vélo</p><p class="tcap" style="margin:2px 0 0">${esc(mName)}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(km('bike'))}</span><span class="tsub" style="display:inline"> km</span></div></div>
       <div class="tcard" style="--g:#FF6B57;min-height:150px;display:flex;flex-direction:column"><p class="tlab">Course à pied</p><p class="tcap" style="margin:2px 0 0">${esc(mName)}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${nf(km('run'))}</span><span class="tsub" style="display:inline"> km</span></div></div>
-      <div class="tcard" style="--g:#8E8E93;min-height:150px;display:flex;flex-direction:column"><p class="tlab">Temps total</p><p class="tcap" style="margin:2px 0 0">${plural(AM.length, 'séance')}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${fDurC(ht * 60)}</span></div></div></div>
+      <div class="tcard" style="--g:#8E8E93;min-height:150px;display:flex;flex-direction:column"><p class="tlab">Temps total</p><p class="tcap" style="margin:2px 0 0">${plural(AM.length, 'séance')}</p><div style="margin-top:auto"><span class="tnum" style="font-size:44px">${fDurC((DEV ? hs.swim + hs.bike + hs.run : ht) * 60)}</span></div></div></div>
       <div class="tflat" style="margin-top:12px"><p class="tlab">Heures par discipline</p><p class="tcap" style="margin:2px 0 12px">12 dernières semaines</p>${svgStack(W3)}
       <div class="tbar" style="margin-top:14px">${['swim', 'bike', 'run'].map((k) => (hs[k] ? `<i style="flex-grow:${hs[k].toFixed(2)};background:${SPC[k][1]}"></i>` : '')).join('')}</div><div class="tleg">${['swim', 'bike', 'run'].map((k) => `<span><i style="--c:${SPC[k][1]}"></i>${SPC[k][0]} ${Math.round((hs[k] / ht) * 100)} % en ${esc(mName)}</span>`).join('')}</div></div>
-      ${ins ? `<div class="tcard tins"><p class="tcap" style="margin:0;color:#d1d1d6">Remarqué</p><p style="margin:4px 0 0;font-size:17px;line-height:1.3">${esc(ins)}</p></div>` : ''}</div>
+      ${ins ? `<div class="tcard tins${DEV && /plus lente|reste loin|Aucun |, [-−]\d/.test(ins) ? ' neg' : ''}"><p class="tcap" style="margin:0;color:#d1d1d6">Remarqué</p><p style="margin:4px 0 0;font-size:17px;line-height:1.3">${esc(ins)}</p></div>` : ''}</div>
       <div>${spe}
       <div class="trh"><h3>Séances</h3><div class="seg2" role="group" aria-label="Filtrer les séances"><button data-tri="lf" aria-pressed="${TRIL === 'f'}">Faites</button><button data-tri="lv" aria-pressed="${TRIL === 'v'}">À venir</button></div></div>
       <ul class="tlist">${TRIL === 'f' ? done || '<li class="tempty">Aucune séance de natation, de vélo ou de course synchronisée pour l’instant.</li>' : upc.map((s) => { const sp = sportS(s), race = isTriRace(s); return `<li><button class="trow" ${race ? `data-v="tri/c/${esc(rk(s))}"` : `data-open="${esc(s.id)}"`}><span class="dt2"><span class="tcap">${esc(fWd(s.d))}</span><b>${+s.d.slice(8)}</b></span>${pic(SPC[sp][2], 34)}<span class="tb2"><span class="tcap">${esc(race ? 'Course · triathlon' : SPC[sp][0])}</span><span style="display:block">${esc(s.title)}</span>${meta(s) ? `<span class="tcap">${esc(meta(s).split(', ').slice(0, 2).join(' · '))}</span>` : ''}</span></button></li>`; }).join('') || '<li class="tempty">Rien de prévu en natation, vélo ou course.</li>'}</ul></div></div></div>`;
@@ -4194,11 +4346,12 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const man = ['tsw', 't1', 'tbk', 't2', 'trn'].some((k) => R[k] != null);
     const rn = raceNav(upTri(), ri.key, 'tri/c/'), tin = SWD ? ' tin-' + SWD : '';
     SWD = '';
-    const hero = `<div class="tcard${tin}" style="--g:#0A84FF;margin-top:14px"${rn.at}><button class="tbtn" data-tri="estedit" aria-expanded="${TRIEST}"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">${man ? 'temps prévu' : 'temps estimé'} ✎</div></div><div><span class="tnum" style="font-size:34px">${hClock(ri.start, ri.est).replace(' h ', 'h')}</span><div class="tcap" style="margin-top:6px">arrivée vers</div></div></div>
+    const hero = `<div class="tcard${tin}" style="--g:#0A84FF;margin-top:14px"${rn.at}><button class="tbtn" data-tri="estedit" aria-expanded="${TRIEST}"><div class="tfig"><div><span class="tnum" style="font-size:34px">${dd > 0 ? 'J-' + dd : dd === 0 ? 'Jour J' : 'Passée'}</span><div class="tcap" style="margin-top:6px">compte à rebours</div></div><div><span class="tnum" style="font-size:34px">${fDurC(ri.est)}</span><div class="tcap" style="margin-top:6px">${man ? 'temps prévu' : 'temps estimé'}${DEV ? '' : ' ✎'}</div></div><div><span class="tnum" style="font-size:34px">${hClock(ri.start, ri.est).replace(' h ', 'h')}</span><div class="tcap" style="margin-top:6px">arrivée vers</div></div></div>
       <div class="tbar" style="margin-top:14px;height:10px">${['swim', 't1', 'bike', 't2', 'run'].map((k) => `<i style="flex-grow:${ri.tm[k]};background:${SEGC[k]}"></i>`).join('')}</div>
       <div class="tg3" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px">${['swim', 't1', 'bike', 't2', 'run'].map((k) => `<div><div style="font-size:15px;font-variant-numeric:tabular-nums">${hm(ri.tm[k])}</div><div class="tcap">${{ swim: 'natation', t1: 'T1', bike: 'vélo', t2: 'T2', run: 'course' }[k]}</div></div>`).join('')}</div></button>
+      ${DEV && !TRIEST ? '<div class="bf" style="margin-top:14px"><button class="tpill" data-tri="estedit">✎ Modifier mes temps</button></div>' : ''}${DEV && TRIEST ? '<p class="dhint" style="margin:14px 0 0">Tape 130 pour 1 h 30, 3 pour 3 min.</p>' : ''}
       ${TRIEST ? `<div style="margin-top:10px">${[['tsw', 'Natation', ri.tm.swim], ['t1', 'Transition 1', ri.tm.t1], ['tbk', 'Vélo', ri.tm.bike], ['t2', 'Transition 2', ri.tm.t2], ['trn', 'Course à pied', ri.tm.run]].map((x) => `<div class="trf"><label for="tq2-${x[0]}">${x[1]} (h:mm)</label><input id="tq2-${x[0]}" data-tf="${x[0]}" type="text" inputmode="numeric" value="${hm(x[2])}"></div>`).join('')}</div><div class="bf" style="margin-top:8px"><button class="btn pri" data-tri="estedit">OK</button>${man ? '<button class="btn" data-tri="estreset">Revenir à l’estimation</button>' : ''}</div>` : ''}
-      <p style="margin:14px 0 0;font-size:15px;color:#d1d1d6;line-height:1.45">${man ? 'Temps saisis par toi : touche le cadre pour les changer. ' : 'Touche le cadre pour saisir tes temps par discipline et tes transitions. '}Estimation d’après tes 8 dernières semaines : natation ${p100(ri.pf.swP)} /100 m${ri.pf.n[0] ? '' : ' (par défaut)'}, vélo ${nf(ri.pf.bkV, 1)} km/h${ri.pf.n[1] ? '' : ' (par défaut)'}${ri.upB ? ' avec ' + nf(ri.upB) + ' m de D+' : ''}, course ${paceS(ri.pf.rnP)} /km${ri.pf.n[2] ? '' : ' (par défaut)'} ralentie par la fatigue.</p></div>`;
+      <p style="margin:14px 0 0;font-size:15px;color:#d1d1d6;line-height:1.45">${DEV ? (man ? 'Temps saisis par toi. ' : '') : man ? 'Temps saisis par toi : touche le cadre pour les changer. ' : 'Touche le cadre pour saisir tes temps par discipline et tes transitions. '}Estimation d’après tes 8 dernières semaines : natation ${p100(ri.pf.swP)} /100 m${ri.pf.n[0] ? '' : ' (par défaut)'}, vélo ${nf(ri.pf.bkV, 1)} km/h${ri.pf.n[1] ? '' : ' (par défaut)'}${ri.upB ? ' avec ' + nf(ri.upB) + ' m de D+' : ''}, course ${paceS(ri.pf.rnP)} /km${ri.pf.n[2] ? '' : ' (par défaut)'} ralentie par la fatigue.</p></div>`;
     const segRow = (k, dist) => `<div class="vrow">${k === 't1' || k === 't2' ? `<span style="width:40px;text-align:center;font-size:15px;color:#a1a1a6;flex:none">${k.toUpperCase()}</span>` : pic(SPC[k][2], 40)}<div style="flex:1"><div style="font-size:16px">${SEGN[k]}</div><div class="tcap">${dist}</div></div><div style="text-align:right"><div style="font-size:16px;font-variant-numeric:tabular-nums">${hm(ri.tm[k])}</div><div class="tcap">fin vers ${esc(hClock(ri.start, ri.B[k][1]))}</div></div></div>`;
     const segs = `<div class="tflat" style="padding:16px 18px 6px"><div class="tbar" style="height:12px">${['swim', 't1', 'bike', 't2', 'run'].map((k) => `<i style="flex-grow:${ri.tm[k]};background:${SEGC[k]}"></i>`).join('')}</div>
       ${segRow('swim', `${nf(ri.sw)} m`)}${segRow('t1', 'combinaison, casque, vélo')}${segRow('bike', `${nf(ri.bk, 1)} km${ri.upB ? ' · ' + nf(ri.upB) + ' m D+' : ''}`)}${segRow('t2', 'vélo au rack, chaussures')}${segRow('run', `${nf(ri.rn, 1)} km · ravitos km ${ri.aid.map((k) => nf(k, 1)).join(', ')}`)}</div>`;
@@ -4236,6 +4389,20 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const cnt = {}; it.forEach((x) => { cnt[x.type] = (cnt[x.type] || 0) + 1; });
     const bag = [['gel', (cnt.gel || 0) + (cnt.gelc || 0), 'gel', 'gels'], ['bidon', Math.max(1, Math.ceil((cnt.bidon || 0) / 3)), 'bidon', 'bidon'], ['barre', cnt.barre ? Math.ceil(cnt.barre / 2) : 0, 'barre', 'barre'], ['pate', cnt.pate || 0, 'pate', 'pâte de fruits'], ['sel', Math.max(1, Math.round(ri.est / 60)), 'sel', 'pastille']].filter((x) => x[1] > 0);
     const rbSec = `<div class="trh"><h3>Ravitos</h3><button class="tpill${TRIRB ? ' on' : ''}" data-tri="rbedit">${TRIRB ? 'Terminé' : '✎ Modifier'}</button></div><p class="tcap" style="margin:-4px 4px 8px">Vélo</p>${rbView(ri.rbAllB, { scope: 'trib', edit: TRIRB, start: ri.start, off: ri.B.bike[0], rows: ri.R.rbB || [], noUp: !ri.rbAllB.some((p) => p.up > 0), pic: 'bidon', from: 'début du vélo', empty: 'Aucun ravito vélo saisi : touche « Modifier » pour les ajouter (km, D+ cumulé, temps prévu).' })}<p class="tcap" style="margin:14px 4px 8px">Course à pied</p>${rbView(ri.rbAllR, { scope: 'trir', edit: TRIRB, start: ri.start, off: ri.B.run[0], rows: ri.R.rbR || ri.rbRDef, noUp: !ri.rbAllR.some((p) => p.up > 0), pic: 'goutte', from: 'début de la course à pied' })}`;
+    if (DEV) {
+      const miss = [ri.GB ? '' : `<button class="btn red" data-gpx="tb:${esc(key)}">GPX vélo</button>`, ri.GR ? '' : `<button class="btn${ri.GB ? ' red' : ''}" data-gpx="tr:${esc(key)}">GPX course</button>`].filter(Boolean);
+      const gpxC = miss.length ? `${prof ? '' : '<h3>Les parcours</h3>'}<div class="tflat"${prof ? ' style="margin-top:12px"' : ''}><div style="display:flex;gap:14px;align-items:center">${pic('trace', 46)}<div><p class="tlab">Importe ${miss.length > 1 ? 'les parcours' : ri.GB ? 'le parcours à pied' : 'le parcours vélo'}</p><p class="tcap" style="margin:4px 0 0">Profil, D+ et position de chaque prise.</p></div></div><div class="bf" style="margin-top:14px">${miss.join('')}</div></div>` : '';
+      const rbE = `<p class="tcap" style="margin:4px 4px 8px">Vélo</p>${rbView(ri.rbAllB, { scope: 'trib', edit: true, start: ri.start, off: ri.B.bike[0], rows: ri.R.rbB || [], from: 'début du vélo' })}<p class="tcap" style="margin:14px 4px 8px">Course à pied</p>${rbView(ri.rbAllR, { scope: 'trir', edit: true, start: ri.start, off: ri.B.run[0], rows: ri.R.rbR || ri.rbRDef, from: 'début de la course à pied' })}`;
+      main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}${rn.dots}${prof}${gpxC}${tiles}
+        ${roadSec('tri', key, roadTri(ri), ri.start, TRIEDIT, TRIRB, during, rbE)}</div><div>
+        <h3>Transition 1</h3><div class="tflat" style="padding:4px 18px">${chkL(T1, 'a')}</div><h3>Transition 2</h3><div class="tflat" style="padding:4px 18px">${chkL(T2, 'b')}</div>
+        <h3>Avant</h3>${lst(before)}
+        <h3>Après</h3>${lst([['recup', 'Dans les 30 min', 'Boisson de récupération', 'Ou un lait chocolaté et une banane.'], ['pates', 'Dans les 2 h', 'Un vrai repas', 'Glucides et protéines. Continue à boire.']])}
+        <h3>Dans le sac</h3><div class="tg3" style="margin-top:0">${bag.map((x) => `<div class="tflat" style="padding:14px;display:flex;flex-direction:column;gap:6px">${pic(x[2], 38)}<span style="font-size:16px">${x[1]} ${x[1] > 1 && !/s$/.test(x[3]) ? x[3] + 's' : x[3]}</span></div>`).join('')}<div class="tflat" style="padding:14px;display:flex;flex-direction:column;gap:6px">${pic('lunettes', 38)}<span style="font-size:15px">Bonnet, lunettes</span><span class="tcap">et combinaison</span></div></div>
+        <h3>Prêt pour la course ?</h3><div class="tflat" style="padding:6px 18px 10px">${bar('Plus longue natation (16 sem.)', lon('swim'), ri.sw, 'm', '#64D2FF', 0)}${bar('Plus longue sortie vélo', lon('bike') / 1000, ri.bk, 'km', '#FFB340', 1)}${bar('Plus longue course à pied', lon('run') / 1000, ri.rn, 'km', '#FF6B57', 1)}</div>
+        <div class="bf">${ri.GB ? `<button class="btn" data-gpxdel="tb:${esc(key)}">Retirer le GPX vélo</button>` : ''}${ri.GR ? `<button class="btn" data-gpxdel="tr:${esc(key)}">Retirer le GPX course</button>` : ''}<button class="btn" data-open="${esc(s.id)}">Voir la séance du plan</button>${isTriRace(s) ? `<button class="btn" data-tri="norace:${esc(key)}">Ce n’est pas un triathlon</button>` : ''}</div></div></div></div>`;
+      return;
+    }
     main.innerHTML = `<div class="in"><div class="trgrid"><div>${hero}${rn.dots}<h3>Ta course, segment par segment</h3>${segs}${rbSec}${prof}${tiles}<h3>Avant</h3>${lst(before)}
       <h3>Transition 1</h3><div class="tflat" style="padding:4px 18px">${chkL(T1, 'a')}</div><h3>Transition 2</h3><div class="tflat" style="padding:4px 18px">${chkL(T2, 'b')}</div></div><div>
       <div class="trh"><h3>Pendant</h3><button class="tpill${TRIEDIT ? ' on' : ''}" data-tri="edit">${TRIEDIT ? 'Terminé' : '✎ Ajuster le plan'}</button></div>${during}
@@ -4247,7 +4414,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   // réglages Triathlon dans Fichier
   function triPanel() {
     const L = upTri();
-    return `<div class="trf"><label for="trname">Prénom (accueil)</label><input id="trname" class="wide" type="text" autocomplete="given-name" value="${esc(TRS.name)}"></div>
+    return `${DEV ? '' : `<div class="trf"><label for="trname">Prénom (accueil)</label><input id="trname" class="wide" type="text" autocomplete="given-name" value="${esc(TRS.name)}"></div>`}
       <div class="trf"><label for="tri-gphB">Glucides à vélo (g/h)</label><input id="tri-gphB" type="number" inputmode="numeric" min="20" max="120" step="5" value="${TRIS.gphB}"></div>
       <div class="trf"><label for="tri-gphR">Glucides en course (g/h)</label><input id="tri-gphR" type="number" inputmode="numeric" min="0" max="100" step="5" value="${TRIS.gphR}"></div>
       <div class="trf"><label for="tri-mlh">Eau (ml/h)</label><input id="tri-mlh" type="number" inputmode="numeric" min="100" max="1500" step="50" value="${TRIS.mlh}"></div>
@@ -4275,14 +4442,14 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (v === 'add') { const L = items(), last = L.reduce((x, y) => Math.max(x, y.m), ri.B.bike[0]); L.push({ m: Math.min(ri.est, last + ri.every), type: 'gel' }); triSet(key, { items: L }); render(); return; }
     let m;
     if ((m = v.match(/^mv:(\d+):(-?\d+)$/))) { const L = items(); if (L[+m[1]]) L[+m[1]].m = Math.max(0, Math.min(ri.est, L[+m[1]].m + +m[2])); triSet(key, { items: L }); render(); return; }
-    if ((m = v.match(/^del:(\d+)$/))) { const L = items(); L.splice(+m[1], 1); triSet(key, { items: L }); render(); }
+    if ((m = v.match(/^del:(\d+)$/))) { const L = items(), was = JSON.stringify(TRIR[key] || {}), x = L[+m[1]]; L.splice(+m[1], 1); triSet(key, { items: L }); render(); if (DEV && x) toastU(`${TY[x.type][0].split(' :')[0]} supprimé.`.replace(/^(Demi-barre|Compote|Pâte|Pastille|Banane|Flasque)(.*)supprimé/, '$1$2supprimée'), () => { TRIR[key] = JSON.parse(was); saveTriR(); render(); }); }
   }
   function triField(t) {
     const parts = location.hash.slice(1).split('/'), key = parts[1] === 'c' ? decodeURIComponent(parts.slice(2).join('/')) : null, s = key ? S.find((x) => rk(x) === key) : null;
     if (!s) return;
     const ri = triInfo(s);
     if (t.dataset.tfi != null) { const L = (ri.R.items || ri.items).map((x) => ({ m: x.m, type: x.type })); if (L[+t.dataset.tfi]) L[+t.dataset.tfi].type = t.value; triSet(key, { items: L }); render(); return; }
-    const f = t.dataset.tf, v = t.value.trim(), n = numFr(v), P2 = {}, hmv = () => { const q = v.match(/^(\d{1,2})\s*[:h]\s*(\d{1,2})?$/); return q ? +q[1] * 60 + +(q[2] || 0) : /^\d+$/.test(v) ? +v : null; };
+    const f = t.dataset.tf, v = t.value.trim(), n = numFr(v), P2 = {}, hmv = () => { if (DEV) return hmIn(v); const q = v.match(/^(\d{1,2})\s*[:h]\s*(\d{1,2})?$/); return q ? +q[1] * 60 + +(q[2] || 0) : /^\d+$/.test(v) ? +v : null; };
     let reset = true;
     if (f === 'every' && n >= 5 && n <= 90) P2.every = Math.round(n);
     else if (f === 'gphB' && n >= 0 && n <= 150) { P2.gphB = Math.round(n); reset = false; }
@@ -4293,10 +4460,424 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     else if ((f === 'bk' || f === 'rn') && n > 0) P2[f] = n;
     else if (['tsw', 'tbk', 'trn', 't1', 't2'].includes(f) && hmv() > 0) P2[f] = hmv();
     else if (f === 'rav') P2.rav = (v.match(/\d+(?:[.,]\d+)?/g) || []).map((x) => +x.replace(',', '.')).filter((x) => x > 0).sort((a, b) => a - b);
-    else { render(); return; }
+    else { if (DEV && ['tsw', 'tbk', 'trn', 't1', 't2'].includes(f)) hmBad(); render(); return; }
     triSet(key, P2);
     if (reset) { delete TRIR[key].items; saveTriR(); }
     render();
+  }
+
+  // ==================== DÉVELOPPEUR : nouvelle version à l'essai (Fichier > Développeur) ====================
+  // Coche éteinte : DEV vaut false et rien de ce bloc ne sert, sauf devPanel(). La coche recharge l'app, les réglages
+  // enregistrés ne sont pas modifiés : l'éteindre rend exactement la version habituelle.
+  let DEVO = false;
+  try { DEVO = sessionStorage.getItem('mp.devopen') === '1'; sessionStorage.removeItem('mp.devopen'); } catch (e) {}
+  const DEVL = [
+    ['1', 'Messages d’erreur lisibles', 'rouges, sur toute la largeur'],
+    ['2', 'Plan sans dates', 'la date de début se choisit pendant l’import'],
+    ['3', 'Barre d’onglets', 'cinq onglets de même largeur, avec leur nom'],
+    ['4', 'Temps de course', '445 est compris comme 4:45, 130 comme 1:30'],
+    ['5', 'Import GPX', 'le bouton est dans la carte du parcours'],
+    ['6', 'Réglages de course', 'passer au champ suivant ne perd plus le curseur'],
+    ['7', 'Lignes ignorées', 'comptées et nommées avant l’import'],
+    ['8', '« C’est fait »', 'directement sur la carte du jour'],
+    ['9', 'Écran Bonjour', 'environ 1,5 s, affiché aussi souvent qu’avant'],
+    ['10', 'Réglages', 'l’onglet Fichier rangé : plan, connexions, course, app'],
+    ['11', 'Halos', 'réservés à la carte principale de chaque écran'],
+    ['12', 'Une seule police', 'chiffres de la séance plus lisibles, trois colonnes sur la page de course'],
+    ['13', 'Feuille de route', 'prises et ravitos dans une seule chronologie, juste après le parcours'],
+    ['14', 'Clavier et VoiceOver', 'la page derrière une fenêtre ouverte est inactive'],
+    ['15', 'Pastilles des jours', 'cercle vide à faire, plein si faite'],
+    ['16', 'Nuage de Santé', 'le centre est dégagé derrière le score'],
+    ['17', 'Déroulé', 'le texte d’origine est replié quand il dit la même chose'],
+    ['18', 'Régularité', 'cases à taille fixe, séances manquées en gris'],
+    ['19', 'Tutoiement', 'partout'],
+    ['20', 'Signaux', 'orange seulement pour un vrai écart, encadré orange pour une mauvaise nouvelle'],
+    ['21', 'Boutons des prises', 'plus grands, et « Annuler » après une suppression'],
+    ['A', 'Sauvegarde', 'Réglages > Sauvegarde : exporter et restaurer'],
+    ['B', 'Feuille de route en grand', 'page d’une course > Ouvrir en grand, écran gardé allumé'],
+    ['C', 'Trail et Triathlon ensemble', 'les onglets suivent les courses du plan'],
+    ['D', 'Aperçu avant import', 'et modèle Excel à télécharger'],
+    ['E', 'Déplacer', 'jusqu’à la fin de la semaine suivante'],
+    ['–', 'Anciens styles', 'standard et cyberpunk masqués tant que l’aperçu est activé'],
+  ];
+  function devPanel() {
+    return `<details class="pan devp" id="devp"${DEVO ? ' open' : ''}><summary><span class="st">Développeur<small>${DEV ? 'Aperçu activé' : 'Nouvelle version à l’essai'}</small></span></summary>
+      <label class="sw"><span><b>Activer la nouvelle version</b><span class="small">Pour l’essayer sur cet appareil avant de l’adopter. Ton plan, tes coches et tes réglages sont communs aux deux versions ; éteindre rend l’app comme avant.</span></span><input type="checkbox" role="switch" id="devsw"${DEV ? ' checked' : ''}></label>
+      ${DEV ? `<p class="small" style="margin:10px 0 0">Ce qui change. Pour demander une retouche, donne le numéro.</p><ul class="devl">${DEVL.map((x) => `<li><b>${x[0]}. ${x[1]}</b> : ${x[2]}.</li>`).join('')}</ul>` : ''}</details>`;
+  }
+  function devSwitch(on) {
+    LS.set('mp.dev', on);
+    try { localStorage.setItem('mp.seen', String(Date.now())); sessionStorage.setItem('mp.upd', '1'); sessionStorage.setItem('mp.devopen', '1'); } catch (e) {}
+    location.reload();
+  }
+
+  // ---------- tutoiement (19) : les textes communs aux deux versions sont convertis à l'affichage ----------
+  const TUV = { accédez: 'accède', acceptez: 'accepte', activez: 'active', ajoutez: 'ajoute', allégez: 'allège', choisissez: 'choisis', cochez: 'coche', collez: 'colle', connectez: 'connecte', copiez: 'copie', coupez: 'coupe', créez: 'crée', désactivez: 'désactive', décalez: 'décale', écoutez: 'écoute', enregistrez: 'enregistre', entrez: 'entre', évitez: 'évite', gardez: 'garde', glissez: 'glisse', importez: 'importe', indiquez: 'indique', installez: 'installe', lancez: 'lance', laissez: 'laisse', nommez: 'nomme', ouvrez: 'ouvre', partez: 'pars', pensez: 'pense', profitez: 'profite', raccourcissez: 'raccourcis', reconnectez: 'reconnecte', réessayez: 'réessaie', réexportez: 'réexporte', relancez: 'relance', remplacez: 'remplace', renvoyez: 'renvoie', ressaisissez: 'ressaisis', saisissez: 'saisis', surveillez: 'surveille', synchronisez: 'synchronise', touchez: 'touche', vérifiez: 'vérifie' };
+  const TUF = new Set(['clé', 'forme', 'séance', 'montre', 'semaine', 'course', 'sortie', 'moyenne']);
+  const TUP = [[/si vous en avez envie/g, 'si tu en as envie'], [/quand vous réimportez/g, 'quand tu réimportes'], [/Vous voyez/g, 'Tu vois'], [/Vous êtes/g, 'Tu es'], [/refaites le point/g, 'refais le point'], [/faites l(['’])import/g, 'fais l$1import'], [/(l['’])onglet Fichier/g, '$1onglet Réglages'], [/dans Fichier\b/g, 'dans Réglages'], [/\bFichier >/g, 'Réglages >']];
+  function tu(t) {
+    if (!/ez|vous|votre|vos |faites|Fichier/i.test(t)) return t;
+    TUP.forEach(([a, b]) => { t = t.replace(a, b); });
+    t = t.replace(/\b(v)otre (propre )?(\p{L}+)/giu, (m, v, p, n) => { const a = TUF.has(n.toLowerCase()) ? 'ta' : 'ton'; return (v === 'V' ? cap(a) : a) + ' ' + (p || '') + n; });
+    t = t.replace(/\b(v)os (?=\p{L}|\d)/giu, (m, v) => (v === 'V' ? 'Tes ' : 'tes '));
+    return t.replace(/(\p{L}+ez)(-vous|-en)?(?!\p{L})/giu, (m, w, c) => { const k = w.toLowerCase(), r = TUV[k]; if (!r) return m; const o = w[0] === k[0] ? r : cap(r); return o + (c === '-vous' ? '-toi' : c === '-en' ? 's-en' : ''); });
+  }
+  function tuWalk(root) {
+    if (!root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const a = n.nodeValue, b = tu(a); if (a !== b && !n.parentElement.closest('.det,.note,.xtra,.ex,.ivtxt,.rt,h2')) n.nodeValue = b; }
+  }
+
+  // ---------- Trail et Triathlon selon les courses du plan (C) ----------
+  let BOTH = false, CTAB = LS.get('mp.ctab') === 'tri' ? 'tri' : 'trail';
+  function devModes() {
+    const has = (re, s) => re.test(P.norm([s.type, s.title].join(' ')));
+    let tr = S.some((s) => isRaceS(s) || (isTrailS(s) && has(/trail|ultra/, s))), ti = S.some((s) => isTriRace(s) || ['swim', 'brick', 'tri'].includes(sportS(s)));
+    if (!tr && !ti) { const from = P.addD(TODAY, -90), A = allActs().filter((a) => aDay(a) >= from); ti = A.some((a) => sportA(a) === 'swim'); tr = A.some((a) => footA(a) && isTrailA(a)); }
+    if (!tr && !ti) { ti = !!LS.get('mp.tri') && !LS.get('mp.trail'); tr = !ti; }
+    TRAILM = tr; TRIM = ti; BOTH = tr && ti; TR = true; CY = false;
+  }
+  const TBT = {}; document.querySelectorAll('.tabs button').forEach((b) => { TBT[b.dataset.v] = b; });
+  if (DEV) {
+    TBT.fichier.querySelector('span').textContent = 'Réglages';
+    TBT.fichier.querySelector('svg').innerHTML = '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>';
+  }
+  function devTabs(v) {
+    if (v === 'trail' || v === 'tri') { if (BOTH && CTAB !== v) { CTAB = v; LS.set('mp.ctab', v); } }
+    TBT.tri.hidden = !TRIM || BOTH;
+    TBT.trail.hidden = !TRAILM;
+    TBT.trail.dataset.v = BOTH ? CTAB : 'trail';
+    TBT.trail.querySelector('span').textContent = BOTH ? 'Courses' : 'Trail';
+    const cur = v === 'a-venir' ? TBT.plan : v === 'tri' && BOTH ? TBT.trail : TBT[v];
+    Object.values(TBT).forEach((b) => { if (b === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  }
+  const devRaceHead = (v) => `<div class="in"><div class="dtop"><h1>${BOTH ? 'Courses' : v === 'tri' ? 'Triathlon' : 'Trail'}</h1>${BOTH ? `<div class="seg2" role="group" aria-label="Sport"><button data-v="trail" aria-pressed="${v === 'trail'}">Trail</button><button data-v="tri" aria-pressed="${v === 'tri'}">Triathlon</button></div>` : ''}</div></div>`;
+
+  // ---------- accueil : la date en titre, sans la pastille « Bonjour » ----------
+  function devHead(days, wi, inP) {
+    const on = (GK && !GK.stale) || (IVK && IVK.pull) || (SVK && SVK.rt && SVK.pull);
+    return `<div class="in"><div class="dtop"><h1>${esc(fLong(sel))}</h1>${on ? `<button id="hsync" class="${ghBusy ? 'busy' : ''}" aria-label="${ghBusy ? 'Synchro Garmin en cours' : 'Actualiser les données'}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.4M4 4v4h4M4 13a8 8 0 0 0 14.6 4.4M20 20v-4h-4"/></svg></button>` : ''}</div>
+      <div class="dsub"><p>${sel === TODAY ? 'Aujourd’hui' : `<button class="lnk" data-go="${TODAY}">Revenir à aujourd’hui</button>`}${inP ? `<br>Semaine ${wi + 1} sur ${weeks.length}${weeks[wi].ph ? ' · ' + esc(weeks[wi].ph) : ''}` : ''}</p><span class="nav2"><button class="ib" data-wk="-7" aria-label="Semaine précédente">${ARR('M15 5l-7 7 7 7')}</button><button class="ib" data-wk="7" aria-label="Semaine suivante">${ARR('M9 5l7 7-7 7')}</button></span></div>
+      <div class="week" role="group" aria-label="Jours de la semaine">${days.map((d) => { const l = byD[d] || []; return `<button class="day${d === sel ? ' on' : ''}${d === TODAY ? ' today' : ''}" data-day="${d}" aria-pressed="${d === sel}" aria-label="${esc(fLong(d))}${l.length ? ', ' + esc(l.map((s) => s.title + (s.cat !== 'rest' && isDone(s) ? ' (faite)' : '')).join(', ')) : ', repos'}"><span class="wd">${esc(cap(fWd(d).replace('.', '')).slice(0, 2))}</span><span class="dn">${+d.slice(8)}</span><span class="mk">${l.filter((s) => s.cat !== 'rest').slice(0, 3).map((s) => `<i class="${isDone(s) ? 'on' : ''}" style="--c:var(${catV(s)})"></i>`).join('')}</span></button>`; }).join('')}</div></div>`;
+  }
+  // écart à la moyenne : couleur seulement s'il compte (20)
+  const devGap = (d, good, bad) => (good(d) ? '#30D158' : bad(d) ? '#FF9F0A' : 'var(--mute)');
+
+  // ---------- temps tapé au pavé numérique, sans « : » (4) ----------
+  // 4:45, 4h45, 4.45 ou 445 = 4 h 45 ; un ou deux chiffres = « one » minutes chacun (60 pour des heures)
+  function hmIn(v, one) {
+    const q = v.match(/^(\d{1,2})\s*[:h.,]\s*(\d{1,2})?$/i) || v.match(/^(\d{1,2})(\d{2})$/);
+    if (q) return +(q[2] || 0) < 60 ? +q[1] * 60 + +(q[2] || 0) : null;
+    return /^\d{1,2}$/.test(v) ? +v * (one || 1) : null;
+  }
+  const hmBad = () => toast('Temps non compris. Tape par exemple 445 ou 4:45.', 1);
+
+  // ---------- message avec « Annuler » (21) ----------
+  let TUNDO = null;
+  function toastU(msg, fn) {
+    TUNDO = fn;
+    toastEl.setAttribute('role', 'status');
+    toastEl.innerHTML = `<span>${esc(msg)}</span><button type="button" id="tundo">Annuler</button>`;
+    toastEl.className = 'toast on act';
+    clearTimeout(tt);
+    tt = setTimeout(() => { toastEl.className = 'toast'; toastEl.textContent = ''; TUNDO = null; }, 5000);
+  }
+  toastEl.addEventListener('click', (e) => { if (!e.target.closest('#tundo')) return; const f = TUNDO; TUNDO = null; clearTimeout(tt); toastEl.className = 'toast'; toastEl.textContent = ''; if (f) f(); });
+
+  // ---------- focus gardé quand la page est redessinée (6, 14) ----------
+  let PDOWN = false, INCH = false, RKEEP = false;
+  if (DEV) {
+    window.addEventListener('pointerdown', () => { PDOWN = true; }, true);
+    ['pointerup', 'pointercancel'].forEach((n) => window.addEventListener(n, () => { PDOWN = false; }, true));
+    document.addEventListener('change', () => { INCH = true; setTimeout(() => { INCH = false; }, 0); }, true);
+  }
+  const FKD = ['rf', 'tf', 'ri', 'tfi', 'rb', 'tr', 'tri', 'done', 'day', 'wk', 'v', 'open', 'zopen', 'ate', 'tchk', 'road', 'rbadd', 'feel'];
+  function fKey(e) {
+    if (!e || e === document.body) return null;
+    const root = [zm, ov, main, hd].find((r) => r.contains(e));
+    if (!root) return null;
+    if (e.id) return [root, '#' + CSS.escape(e.id)];
+    const k = FKD.find((n) => e.dataset && e.dataset[n] != null);
+    return k ? [root, `[data-${k}="${CSS.escape(e.dataset[k])}"]`] : null;
+  }
+  function devRender() {
+    // un champ vient d'être quitté : on attend que le suivant ait reçu le curseur (et que l'appui soit fini) avant de redessiner
+    if (INCH || RKEEP) {
+      INCH = false;
+      if (RKEEP) return;
+      RKEEP = true;
+      const go2 = () => { if (PDOWN) { setTimeout(go2, 30); return; } RKEEP = false; devRender(); };
+      setTimeout(go2, 0);
+      return;
+    }
+    const k = fKey(document.activeElement);
+    if (RBUSY) { setTimeout(render, 0); return; }
+    RBUSY = true;
+    try { devModes(); renderNow(); devTabs(view()); main.querySelectorAll('.chart').forEach((c) => { c.tabIndex = 0; c.setAttribute('role', 'region'); c.setAttribute('aria-label', 'Graphique par semaine'); }); tuWalk(hd); tuWalk(main); if (!zm.hidden) tuWalk(zmc); if (!ov.hidden) tuWalk(shb); } finally { RBUSY = false; }
+    if (k && document.activeElement === document.body) { const n = k[0].querySelector(k[1]); if (n) n.focus({ preventScroll: true }); }
+  }
+  // fenêtre ouverte : la page derrière est inactive ; à la fermeture, le curseur revient d'où il venait
+  let INRT = false;
+  function devInert() {
+    const on = !zm.hidden || !ov.hidden || !!(RDB && !RDB.hidden);
+    if (on === INRT) return;
+    INRT = on;
+    [main, hd, document.querySelector('.tabs')].forEach((e) => { e.inert = on; });
+  }
+  const devBack = (q) => { const n = q && main.querySelector(q); if (n) n.focus({ preventScroll: true }); };
+
+  // ---------- feuille de route : une seule chronologie (13, B) ----------
+  // chaque ligne : { id, k (dep, prise, rav, seg, fin), m (minutes depuis le départ), km, n, sub, ic }
+  function roadTr(ri) {
+    const L = [], rav = ri.rbAll.filter((p) => p.i != null).map((p) => ({ k: 'rav', m: Math.round(p.t), km: p.km, n: p.n, ic: 'flasque', g: 0, p }));
+    ri.items.forEach((x) => {
+      const near = x.type === 'ravito' && rav.slice().sort((a, b) => Math.abs(a.m - x.m) - Math.abs(b.m - x.m))[0];
+      if (near && Math.abs(near.m - x.m) <= 10) { near.g += TY.ravito[1]; return; }
+      L.push({ k: 'prise', m: x.m, km: x.km, n: TY[x.type][0], ic: TY[x.type][2], g: TY[x.type][1] });
+    });
+    rav.forEach((r) => { r.sub = `Remplir les flasques · tronçon +${nf(r.p.dk, 1)} km, +${nf(Math.max(0, r.p.du))} m, ${hm(r.p.dt)}`; });
+    const f = ri.rbAll[ri.rbAll.length - 1];
+    return devRoadIds(L.concat(rav, [{ k: 'fin', m: ri.est, km: ri.km, n: 'Arrivée', ic: 'drapeau', g: 0, sub: ri.rbAll.length > 2 ? `Dernier tronçon +${nf(f.dk, 1)} km, +${nf(Math.max(0, f.du))} m, ${hm(f.dt)}` : '' }]));
+  }
+  function roadTri(ri) {
+    const L = [], B = ri.B, seg = (k, n, ic, sub) => L.push({ k: 'sgm', m: B[k][0], n, ic, sub, g: 0 });
+    seg('swim', 'Natation', 'nage', `${nf(ri.sw)} m · rien à prendre`);
+    seg('t1', 'Transition 1', 'casque', 'Combinaison, casque, vélo');
+    seg('bike', 'Vélo', 'velo', `${nf(ri.bk, 1)} km${ri.upB ? ' · ' + nf(ri.upB) + ' m D+' : ''}`);
+    seg('t2', 'Transition 2', 'chaussure', 'Vélo au rack, chaussures');
+    seg('run', 'Course à pied', 'chaussure', `${nf(ri.rn, 1)} km`);
+    const kmIn = (m, k, D) => (ri.tm[k] ? Math.max(0, Math.min(D, ((m - B[k][0]) / ri.tm[k]) * D)) : null);
+    ri.items.forEach((x) => { const D = x.seg === 'bike' ? ri.bk : x.seg === 'run' ? ri.rn : 0; L.push({ k: 'prise', m: x.m, km: D ? kmIn(x.m, x.seg, D) : null, n: TY[x.type][0], ic: TY[x.type][2], g: TY[x.type][1], pre: SEGN[x.seg] }); });
+    [[ri.rbAllB, 'bike', 'Vélo', 'bidon', 'Bidon ou à manger'], [ri.rbAllR, 'run', 'Course à pied', 'goutte', 'Un gobelet d’eau']].forEach(([A, k, pre, ic, act]) => A.filter((p) => p.i != null).forEach((p) => L.push({ k: 'rav', m: Math.round(B[k][0] + p.t), km: p.km, n: p.n, ic, g: 0, pre, sub: act })));
+    L.push({ k: 'fin', m: ri.est, n: 'Arrivée', ic: 'drapeau', g: 0, sub: '' });
+    return devRoadIds(L);
+  }
+  function devRoadIds(L) {
+    const rank = { sgm: 0, prise: 1, rav: 2, fin: 3 }, seen = {};
+    L.sort((a, b) => a.m - b.m || rank[a.k] - rank[b.k]);
+    L.forEach((x) => { const b = x.k + '|' + P.norm(x.n).slice(0, 18); seen[b] = (seen[b] || 0) + 1; x.id = b + '|' + seen[b]; });
+    return L;
+  }
+  const roadSub = (x) => [x.pre, x.km != null && x.k !== 'fin' ? 'km ' + nf(x.km, 1) : '', x.g ? x.g + ' g' : '', x.sub].filter(Boolean).join(' · ');
+  const roadList = (L, start) => `<div class="tflat" style="padding:0;overflow:hidden"><ul class="rdl">${L.map((x) => `<li class="${x.k}">${pic(x.ic, 34)}<div class="rn"><b>${esc(x.n)}</b><span class="tcap">${esc(roadSub(x))}</span></div><div class="rt2"><b>${hm(x.m)}</b><span class="tcap">${esc(hClock(start, x.m))}</span></div></li>`).join('')}</ul></div>`;
+  // bloc de la page de course ; « prises » et « ravitos » : formulaires existants, ouverts à la place de la liste
+  const roadSec = (scope, key, L, start, on, ed, prises, ravitos, warn) => `<div class="trh"><h3>Feuille de route</h3><button class="tpill" data-road="${scope}|${esc(key)}">Ouvrir en grand</button></div>
+    <div class="rdp"><button class="tpill${on ? ' on' : ''}" data-${scope === 'tri' ? 'tri' : 'tr'}="edit">${on ? 'Prises : terminé' : '✎ Prises'}</button><button class="tpill${ed ? ' on' : ''}" data-${scope === 'tri' ? 'tri' : 'tr'}="rbedit">${ed ? 'Ravitos : terminé' : '✎ Ravitos'}</button></div>
+    ${on ? prises : ''}${ed ? ravitos : ''}${!on && !ed ? roadList(L, start) + (warn || '') : ''}`;
+
+  let RDB = null, RDS = null, RDT = 0, WKL = null, WKO = null, RDF = null;
+  const rdStore = () => (RDS.scope === 'tri' ? TRIR[RDS.key] : RACES[RDS.key]) || {};
+  const rdSet = (p) => (RDS.scope === 'tri' ? triSet : raceSet)(RDS.key, p);
+  async function rdWake() {
+    if (!RDB || RDB.hidden) return;
+    try { WKL = await navigator.wakeLock.request('screen'); WKO = true; } catch (e) { WKO = false; }
+    if (RDB && !RDB.hidden) rdDraw(); else if (WKL) { WKL.release().catch(() => {}); WKL = null; }
+  }
+  function rdOpen(v) {
+    const [scope, ...r] = v.split('|'), key = r.join('|'), s = S.find((x) => rk(x) === key);
+    if (!s) return;
+    if (!RDB) { RDB = document.createElement('div'); RDB.className = 'rdb'; RDB.hidden = true; RDB.setAttribute('role', 'dialog'); RDB.setAttribute('aria-modal', 'true'); RDB.setAttribute('aria-label', 'Feuille de route'); document.body.insertBefore(RDB, toastEl); }
+    RDS = { scope, key }; RDF = `[data-road="${CSS.escape(v)}"]`;
+    RDB.hidden = false; document.body.classList.add('lock'); devInert(); rdDraw(); RDB.scrollTop = 0;
+    const x = RDB.querySelector('.rdx'); if (x) x.focus({ preventScroll: true });
+    clearInterval(RDT); RDT = setInterval(rdDraw, 15e3);
+    rdWake();
+  }
+  function rdClose() {
+    if (!RDB || RDB.hidden) return;
+    RDB.hidden = true; RDB.innerHTML = ''; clearInterval(RDT); document.body.classList.remove('lock');
+    if (WKL) { WKL.release().catch(() => {}); WKL = null; }
+    devInert(); render(); devBack(RDF);
+  }
+  function rdDraw() {
+    if (!RDB || RDB.hidden || !RDS) return;
+    const s = S.find((x) => rk(x) === RDS.key);
+    if (!s) { rdClose(); return; }
+    const ri = RDS.scope === 'tri' ? triInfo(s) : raceInfo(s), L = RDS.scope === 'tri' ? roadTri(ri) : roadTr(ri), R = rdStore(), ck = R.rdk || {}, n = new Date();
+    const day = s.d === localYmd(), t0 = R.t0 && Date.now() - R.t0 < 36 * 3600e3 ? R.t0 : null, st = ri.start.split(':').map(Number);
+    const el = t0 ? (Date.now() - t0) / 60e3 : day ? n.getHours() * 60 + n.getMinutes() - (st[0] * 60 + st[1]) : null;
+    const start = t0 ? pad(new Date(t0).getHours()) + ':' + pad(new Date(t0).getMinutes()) : ri.start, nx = L.find((x) => !ck[x.id]), top = RDB.scrollTop;
+    const fid = document.activeElement && RDB.contains(document.activeElement) ? document.activeElement.dataset.rd || 'x' : null;
+    let cd = '';
+    if (nx && el != null && el >= 0) { const d = Math.round(nx.m - el); cd = `<p class="c${d < -2 ? ' late' : ''}">${d > 0 ? `dans ${fDur(d)}` : d >= -2 ? 'maintenant' : `prévu il y a ${fDur(-d)}`}</p>`; }
+    RDB.innerHTML = `<div class="rdh"><p><b style="color:#fff;font-weight:600">${esc(s.title)}</b><br>${el != null && el >= 0 ? `En course depuis ${hm(el)}` : `Départ ${esc(hClock(start, 0))}${day ? '' : ', ' + esc(fLongL(s.d))}`}</p><button class="rdx" data-rd="x" aria-label="Fermer la feuille de route"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      ${nx ? `<section class="rdn" aria-live="polite"><p class="l">${nx.k === 'rav' ? 'Prochain ravito' : nx.k === 'fin' ? 'Dernière ligne droite' : 'À suivre'}</p><h2>${esc(nx.n)}</h2><p class="w">${hm(nx.m)} · ${esc(hClock(start, nx.m))}</p>${roadSub(nx) ? `<p class="l" style="margin-top:6px">${esc(roadSub(nx))}</p>` : ''}${cd}<button data-rd="ok|${esc(nx.id)}">${nx.k === 'prise' ? 'Pris, suivant' : nx.k === 'fin' ? 'Arrivé' : 'Passé, suivant'}</button></section>` : `<section class="rdn"><h2>Tout est coché</h2><p class="l">Bravo. Pense à boire et à manger dans les 30 minutes.</p></section>`}
+      <div class="rda">${day && !t0 ? '<button class="btn" data-rd="go">Départ maintenant</button>' : ''}${t0 ? '<button class="btn" data-rd="nogo">Revenir à l’heure prévue</button>' : ''}${Object.keys(ck).length ? '<button class="btn" data-rd="raz">Tout décocher</button>' : ''}<span>${WKO === false ? 'L’écran peut se mettre en veille sur cet appareil.' : WKO ? 'Écran gardé allumé.' : ''}</span></div>
+      <ul>${L.map((x) => `<li class="${x.k}${ck[x.id] ? ' on' : ''}"><button data-rd="tg|${esc(x.id)}" aria-pressed="${!!ck[x.id]}"><span class="h">${hm(x.m)}<small>${esc(hClock(start, x.m))}</small></span><span class="t">${esc(x.n)}<small>${esc(roadSub(x))}</small></span><span class="k">${ck[x.id] ? CHECK : ''}</span></button></li>`).join('')}</ul>`;
+    RDB.scrollTop = top;
+    if (fid) { const b = [...RDB.querySelectorAll('[data-rd]')].find((q) => q.dataset.rd === fid) || RDB.querySelector('.rdn button') || RDB.querySelector('.rdx'); if (b) b.focus({ preventScroll: true }); }
+  }
+  function rdAct(v) {
+    const [a, ...r] = v.split('|'), id = r.join('|'), ck = Object.assign({}, rdStore().rdk || {});
+    if (a === 'x') { rdClose(); return; }
+    if (a === 'go') rdSet({ t0: Date.now() });
+    else if (a === 'nogo') rdSet({ t0: null });
+    else if (a === 'raz') rdSet({ rdk: {} });
+    else { if (a === 'tg' && ck[id]) delete ck[id]; else ck[id] = 1; rdSet({ rdk: ck }); }
+    rdDraw();
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && RDB && !RDB.hidden) { rdDraw(); rdWake(); } });
+
+  // ---------- fichiers à enregistrer : feuille de partage sur téléphone, téléchargement sur ordinateur ----------
+  async function saveFile(name, blob) {
+    try {
+      const f = new File([blob], name, { type: blob.type });
+      if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return true; }
+    } catch (e) { if (e && e.name === 'AbortError') return false; }
+    const u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60e3);
+    return true;
+  }
+
+  // ---------- sauvegarde et restauration (A) ----------
+  // les mots de passe, clés et jetons n'y sont pas ; les activités se retéléchargent
+  const BKK = ['mp.plan', 'mp.done', 'mp.swaps', 'mp.swno', 'mp.feel', 'mp.form', 'mp.trs', 'mp.tris', 'mp.trir', 'mp.races', 'mp.ate', 'mp.gpx', 'mp.trail', 'mp.tri', 'mp.cy', 'mp.cybg', 'mp.trsel', 'mp.trisel', 'mp.ctab'];
+  async function bkSave() {
+    const data = {};
+    BKK.forEach((k) => { const v = LS.get(k); if (v != null) data[k] = v; });
+    const ok = await saveFile(`mon-plan-sauvegarde-${localYmd()}.json`, new Blob([JSON.stringify({ app: 'mon-plan', v: 1, at: Date.now(), data })], { type: 'application/json' }));
+    if (ok) { LS.set('mp.bkat', Date.now()); render(); toast('Sauvegarde prête. Garde-la dans Fichiers ou iCloud Drive.'); }
+  }
+  // contenu relu depuis un fichier : seules les clés connues, au bon format, sans balise
+  const bkTxt = (v) => (typeof v === 'string' ? v.replace(/[<>"]/g, '') : Array.isArray(v) ? v.map(bkTxt) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [String(k).replace(/[<>"]/g, ''), bkTxt(x)])) : typeof v === 'number' || typeof v === 'boolean' ? v : null);
+  const bkObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+  function bkCheck(j) {
+    if (!j || j.app !== 'mon-plan' || !bkObj(j.data)) throw new Error('Ce fichier n’est pas une sauvegarde de Mon plan.');
+    const o = {};
+    BKK.forEach((k) => {
+      const v = j.data[k];
+      if (v == null) return;
+      if (k === 'mp.plan') {
+        if (!bkObj(v) || !Array.isArray(v.sessions)) return;
+        const p = Object.assign({}, bkTxt(Object.assign({}, v, { sessions: null })), { name: String(v.name || 'Plan').slice(0, 200) });
+        p.sessions = v.sessions.filter(bkObj).map((s) => Object.assign({}, s, { cat: CAT[s.cat] ? s.cat : 'oth', d: /^\d{4}-\d\d-\d\d$/.test(s.d) ? s.d : null, w: typeof s.w === 'number' ? s.w : null, di: typeof s.di === 'number' ? s.di : null, dur: typeof s.dur === 'number' ? s.dur : null, dist: typeof s.dist === 'number' ? s.dist : null, x: Array.isArray(s.x) ? s.x : [], ex: Array.isArray(s.ex) ? s.ex : [], _up: undefined }));
+        o[k] = p; return;
+      }
+      if (/swaps$/.test(k) ? !Array.isArray(v) : /trail$|tri$|cy$|cybg$|form$/.test(k) ? typeof v !== 'boolean' : /sel$|ctab$/.test(k) ? typeof v !== 'string' : !bkObj(v)) return;
+      o[k] = k === 'mp.trsel' || k === 'mp.trisel' ? v : bkTxt(v);
+    });
+    ['mp.trs', 'mp.tris'].forEach((k) => { if (o[k]) Object.keys(o[k]).forEach((n) => { if (n !== 'name' && typeof o[k][n] !== 'number') delete o[k][n]; }); });
+    if (!Object.keys(o).length) throw new Error('Cette sauvegarde est vide.');
+    return o;
+  }
+  let BKD = null;
+  async function bkRead(file) {
+    if (!file) return;
+    try {
+      let j; try { j = JSON.parse(await file.text()); } catch (e) { throw new Error('Ce fichier n’est pas une sauvegarde de Mon plan.'); }
+      BKD = bkCheck(j);
+      const p = BKD['mp.plan'], n = (k) => Object.keys(BKD[k] || {}).length, L = [p ? `${plural(p.sessions.length, 'séance')} (${p.name})` : 'pas de plan importé', n('mp.done') ? plural(n('mp.done'), 'séance') + ' cochée' + (n('mp.done') > 1 ? 's' : '') : '', n('mp.races') + n('mp.trir') ? plural(n('mp.races') + n('mp.trir'), 'course') + ' réglée' + (n('mp.races') + n('mp.trir') > 1 ? 's' : '') : '', n('mp.gpx') ? plural(n('mp.gpx'), 'trace') + ' GPX' : '', n('mp.feel') ? plural(n('mp.feel'), 'ressenti') : ''].filter(Boolean);
+      devSheet('Restaurer une sauvegarde', `<h2>Restaurer cette sauvegarde ?</h2><p class="tsub">${j.at ? 'Faite le ' + esc(DF({ day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(j.at))) : 'Sans date'}</p><ul style="margin:16px 0;padding-left:20px;line-height:1.7">${L.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="bad"><b>Elle remplace ce qui est sur cet appareil</b> : plan, coches, temps, ravitos et ressentis. Tes connexions (Garmin, Intervals.icu, Strava) ne changent pas.</p><div class="bf"><button class="btn red" data-dev="bkgo">Restaurer</button><button class="btn" data-dev="close">Annuler</button></div>`);
+    } catch (e) { toast(e.message || 'Sauvegarde illisible.', 1); }
+  }
+  function bkGo() {
+    if (!BKD) return;
+    const old = BKK.map((k) => [k, localStorage.getItem(k)]), put = (k, v) => { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); };
+    try { BKK.forEach((k) => put(k, BKD[k] != null ? JSON.stringify(BKD[k]) : null)); }
+    catch (e) { old.forEach(([k]) => localStorage.removeItem(k)); old.forEach(([k, v]) => { try { put(k, v); } catch (x) {} }); toast('Pas assez de place sur cet appareil : rien n’a été changé.', 1); return; }
+    try { localStorage.setItem('mp.seen', String(Date.now())); sessionStorage.setItem('mp.upd', '1'); } catch (e) {}
+    location.hash = ''; location.reload();
+  }
+
+  // ---------- import : aperçu avant de remplacer le plan, modèle Excel (2, 7, D) ----------
+  function devSheet(label, html) {
+    openId = null; ov.querySelector('.sh').setAttribute('aria-label', label);
+    shb.innerHTML = `<div class="imp">${html}</div>`;
+    ov.hidden = false; document.body.classList.add('lock'); devInert(); ov.querySelector('.sh').scrollTop = 0; $('#shx').focus();
+  }
+  let IMP = null;
+  function impError(name, msg) {
+    toastEl.className = 'toast';
+    devSheet('Import impossible', `<h2>Import impossible</h2><p class="tsub">${esc(name)}</p><p class="bad" role="alert">${esc(tu(msg).replace(/ Voir « Format attendu ».$/, ''))}</p><p class="tsub" style="line-height:1.5">Ton plan actuel n’a pas changé. Le modèle montre la forme attendue : une ligne par séance, sous une ligne d’en-têtes.</p><div class="bf"><button class="btn red" data-dev="pick">Choisir un autre fichier</button><button class="btn" data-dev="model">Télécharger le modèle</button></div>`);
+  }
+  function impShow(file, r, commit) {
+    IMP = { r, commit };
+    toastEl.className = 'toast';
+    const D = r.sessions.filter((s) => s.d).map((s) => s.d).sort(), W = work(r.sessions), c = {}, bad = r.bad || [], other = r.warn.filter((w) => !/ignorées? dans «/.test(w));
+    W.forEach((s) => { c[s.cat] = (c[s.cat] || 0) + 1; });
+    const nw = D.length ? Math.round((P.toU(P.monday(D[D.length - 1])) - P.toU(P.monday(D[0]))) / 6048e5) + 1 : Math.max(0, ...r.sessions.map((s) => s.w || 0));
+    const up = (D.length ? r.sessions.filter((s) => s.d >= TODAY && s.cat !== 'rest').sort((a, b) => (a.d < b.d ? -1 : 1)) : W).slice(0, 3), same = plan.src === 'file' && plan.name === file.name, keep = same ? plan.start : null;
+    devSheet('Aperçu du plan', `<h2>${esc(file.name)}</h2><p class="tsub">${D.length ? `Du ${esc(fShort(D[0]))} ${D[0].slice(0, 4)} au ${esc(fShort(D[D.length - 1]))} ${D[D.length - 1].slice(0, 4)}` : 'Plan sans dates'}</p>
+      <div class="stx"><div><span>Séances</span><b>${W.length}</b></div><div><span>Semaines</span><b>${nw}</b></div><div><span>Volume</span><b>${sum(W, 'dur') ? fDurC(sum(W, 'dur')) : '–'}</b></div></div>
+      <ul class="leg">${Object.keys(CAT).filter((k) => c[k]).map((k) => `<li>${dotS(k)}${CAT[k][0]} (${c[k]})</li>`).join('')}</ul>
+      ${bad.length || other.length ? `<div class="bad">${bad.length ? `<b>${plural(bad.length, 'ligne')} ignorée${bad.length > 1 ? 's' : ''}</b>${bad.slice(0, 6).map((b) => `<br>Ligne ${b.n}${r.sheets.length > 1 ? ' de « ' + esc(b.sh) + ' »' : ''} : ${b.v ? `« ${esc(b.v.slice(0, 40))} » n’est pas ${b.k === 'day' ? 'un jour' : 'une date'}` : 'date manquante'}${b.t ? ` (${esc(b.t.slice(0, 40))})` : ''}`).join('')}${bad.length > 6 ? `<br>et ${bad.length - 6} autres` : ''}` : ''}${other.map((w) => `<br>${esc(w)}`).join('')}</div>` : ''}
+      ${r.needStart ? `<div class="fld"><label for="impstart">${r.startMode === 'day' ? 'Jour 1 du plan' : 'Début du plan (un jour de la semaine 1)'}</label><input type="date" id="impstart" value="${esc(keep || P.monday(TODAY))}"></div>` : ''}
+      ${up.length ? `<h3>${D.length ? 'Prochaines séances' : 'Premières séances'}</h3><ul class="tlist">${up.map((s) => `<li class="trow" style="cursor:default">${s.d ? `<span class="dt2"><span class="tcap">${esc(fWd(s.d))}</span><b>${+s.d.slice(8)}</b></span>` : ''}<span class="tb2"><span class="tcap">${dotS(s.cat)} ${esc(s.type || CAT[s.cat][0])}</span><span style="display:block">${esc(s.title)}</span>${meta(s) ? `<span class="tcap">${esc(meta(s))}</span>` : ''}</span></li>`).join('')}</ul>` : ''}
+      <p class="small">${plan.src === 'file' ? (same ? 'Remplace la version précédente du même fichier. Les séances cochées et déplacées sont gardées.' : `Remplace « ${esc(plan.name)} ». Les séances que tu avais déplacées reviennent à leur place.`) : 'Remplace le plan d’exemple.'}</p>
+      <div class="bf"><button class="btn red" data-dev="impgo">Utiliser ce plan</button><button class="btn" data-dev="close">Annuler</button></div>`);
+  }
+  function impGo() {
+    if (!IMP) return;
+    const i = $('#impstart'), st = i ? i.value : null;
+    if (i && !st) { toast('Choisis la date de début du plan.', 1); i.focus(); return; }
+    const f = IMP; IMP = null; f.commit(st);
+  }
+  async function xlModel() {
+    try {
+      const X = await loadX(), m = P.addD(P.monday(TODAY), 7), ser = (d) => P.toU(d) / 864e5 + 25569, D = (n) => P.addD(m, n);
+      const H = ['Date', 'Semaine', 'Phase', 'Type', 'Séance', 'Durée', 'Distance', 'D+', 'Intensité', 'Détails', 'Départ', 'Lieu', 'Ravitos', 'Natation', 'Vélo', 'Course', 'D+ vélo', 'Notes'];
+      const row = (n, w, o) => H.map((h) => (h === 'Date' ? { t: 'n', v: ser(D(n)), z: 'dd/mm/yyyy' } : h === 'Semaine' ? w : o[h] != null ? o[h] : ''));
+      const R = [row(1, 1, { Phase: 'Fondation', Type: 'Endurance', Séance: 'Footing', Durée: 45, Distance: 8, Intensité: 'EF', Détails: '45 min en aisance respiratoire.' }),
+        row(3, 1, { Type: 'Fractionné', Séance: 'VMA 8 × 400 m', Durée: 55, Distance: 10, Intensité: "4'10/km", Détails: "20' EF, 8 × 400 m récup 1'30, 10' EF", Notes: 'Sur piste si possible' }),
+        row(4, 1, { Type: 'Natation', Séance: 'Natation 10 × 100 m', Durée: 50, Distance: 2, Détails: 'Récupération 20 s entre les 100 m.' }),
+        row(5, 1, { Type: 'Renforcement', Séance: 'Renfo course à pied', Durée: 30, Détails: '3 tours : gainage, squats, fentes.' }),
+        row(6, 1, { Type: 'Trail', Séance: 'Sortie trail vallonnée', Durée: 120, Distance: 16, 'D+': 650, Intensité: 'EF' }),
+        row(8, 2, { Phase: 'Développement', Type: 'Vélo', Séance: 'Vélo en endurance', Durée: 90, Distance: 40, Intensité: 'Z2' }),
+        row(10, 2, { Type: 'Enchaînement', Séance: 'Vélo + course', Durée: 75, Détails: '1 h de vélo, puis 15 min de course à pied.' }),
+        row(11, 2, { Type: 'Repos', Séance: 'Repos' }),
+        row(41, 6, { Phase: 'Affûtage', Type: 'Compétition', Séance: 'Trail d’exemple', Distance: 32, 'D+': 1270, Départ: '8h30', Lieu: 'Vercors', Ravitos: '11 ; 22', Notes: 'Dossard 412' }),
+        row(90, 13, { Type: 'Compétition', Séance: 'Triathlon M d’exemple', Départ: '9h00', Lieu: 'Au bord du lac', Natation: 1500, Vélo: 40, Course: 10, 'D+ vélo': 450 })];
+      const ws = X.utils.aoa_to_sheet([H].concat(R)), wb = X.utils.book_new();
+      ws['!cols'] = [12, 9, 14, 14, 26, 8, 9, 7, 14, 40, 8, 16, 10, 9, 7, 8, 8, 24].map((wch) => ({ wch }));
+      X.utils.book_append_sheet(wb, ws, 'Plan');
+      await saveFile('modele-mon-plan.xlsx', new Blob([X.write(wb, { type: 'array', bookType: 'xlsx' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    } catch (e) { toast(e.message || 'Modèle indisponible pour l’instant.', 1); }
+  }
+
+  // ---------- Réglages : l'onglet Fichier rangé (10) ----------
+  const DOP = {}; // sections ouvertes, gardées quand la page est redessinée
+  document.addEventListener('toggle', (e) => { const d = e.target; if (d && d.dataset && d.dataset.k) DOP[d.dataset.k] = d.open; else if (d && d.id === 'devp') DEVO = d.open; }, true);
+  const ago = (t) => { const m = Math.round((Date.now() - new Date(t).getTime()) / 60e3); return !isFinite(m) ? '' : m < 2 ? 'à l’instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${plural(Math.round(m / 1440), 'jour')}`; };
+  const srow = (k, n, st, cls, body) => `<details class="srow" data-k="${k}"${DOP[k] ? ' open' : ''}><summary><span class="sn">${n}<small class="${cls || ''}">${st}</small></span></summary><div class="sbody">${body}</div></details>`;
+  function vFileDev() {
+    const isF = plan.src === 'file', S1 = S[0], S2 = S[S.length - 1];
+    if (SVCODE) DOP.strava = true;
+    hd.innerHTML = `<div class="in"><div class="dtop"><h1>Réglages</h1><span class="dchip">Aperçu</span></div></div>`;
+    const gst = GK && GK.stale ? ['Mot de passe à ressaisir', 'ko'] : GK && G ? [`Connecté · ${ago(G.updated)}`, 'on'] : ['Non connecté', ''];
+    const ist = IVK ? [`Connecté${IVK.last ? ' · séances envoyées ' + ago(IVK.last.at) : ''}`, 'on'] : ['Non connecté', ''];
+    const sst = SVK && SVK.rt ? [`Connecté${SVD ? ' · ' + ago(SVD.fetched) : ''}`, 'on'] : SVK && SVK.lost ? ['À reconnecter', 'ko'] : ['Non connecté', ''];
+    const bk = LS.get('mp.bkat'), warn = (plan.warn || []).length;
+    const fmtHelp = `<p>Une ligne par séance, avec une ligne d’en-têtes. Seule la date est indispensable ; l’ordre et les noms exacts des colonnes sont libres.</p>
+      <dl class="cl"><dt>Date</dt><dd>03/12/2026 ou date Excel</dd><dt>Séance</dt><dd>VMA 8 × 400 m</dd><dt>Type</dt><dd>Endurance, Fractionné, Seuil, Sortie longue, Trail, Renfo, Natation, Vélo, Repos, Compétition…</dd><dt>Durée</dt><dd>55, 1h30 ou 1:30</dd><dt>Distance</dt><dd>10 (km)</dd><dt>Intensité</dt><dd>Allure, zone, % VMA</dd><dt>Détails, Notes</dt><dd>Texte libre, retours à la ligne conservés</dd><dt>Semaine, Phase</dt><dd>Pour regrouper le plan</dd><dt>D+, Départ, Lieu, Ravitos</dt><dd>Pour une course trail</dd><dt>Natation, Vélo, Course</dt><dd>Distances d’un triathlon</dd></dl>
+      <div class="bf"><button class="btn" data-dev="model">Télécharger le modèle Excel</button></div>
+      <p class="small">Aussi reconnus : une grille avec une ligne par semaine et une colonne par jour, des colonnes Semaine + Jour sans dates, et un tableau de musculation (Exercice, Séries, Répétitions, Charge).</p>`;
+    const read = isF ? srow('lu', 'Ce que l’app a lu', warn ? plan.warn.map(esc).join(' ') : `${plural((plan.cols || []).length, 'colonne')} reconnue${(plan.cols || []).length > 1 ? 's' : ''}`, warn ? 'ko' : '', `${plan.cols && plan.cols.length ? `<p class="small">Colonnes reconnues</p><div class="tags">${plan.cols.map((c) => `<span>${FL[c[0]] || c[0]} : « ${esc(c[1])} »</span>`).join('')}</div>` : ''}${plan.extra && plan.extra.length ? `<p class="small">Affichées dans le détail des séances</p><div class="tags">${plan.extra.map((h) => `<span>${esc(h)}</span>`).join('')}</div>` : ''}${plan.sheets && plan.sheets.length > 1 ? `<p class="small">Feuilles utilisées</p>${plan.sheets.map((s) => `<label class="ck"><input type="checkbox" data-sh="${esc(s.name)}"${(plan.off || []).includes(s.name) ? '' : ' checked'}>${esc(s.name)} (${plural(s.n, 'séance')})</label>`).join('')}` : ''}`) : '';
+    const L = [TRAILM ? 'Trail' : '', TRIM ? 'Triathlon' : ''].filter(Boolean).join(' et ');
+    main.innerHTML = `<div class="in dset">
+      <h3>Mon plan</h3><div class="tflat"><p style="font-size:18px;overflow-wrap:anywhere">${isF ? esc(plan.name) : 'Plan d’exemple'}</p><p class="tsub" style="margin-top:4px">${S1 ? `${plural(work(S).length, 'séance')}, du ${esc(fShort(S1.d))} au ${esc(fShort(S2.d))} ${S2.d.slice(0, 4)}` : 'Aucune séance datée'}${isF && plan.at ? '<br>Importé le ' + esc(DF({ day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(plan.at))) : ''}</p>
+        ${isF && plan.needStart ? `<div class="fld"><label for="start">Début du plan</label><input type="date" id="start" value="${esc(plan.start || '')}"></div>` : ''}
+        <div class="bf"><button class="btn red" data-dev="pick">${isF ? 'Importer une nouvelle version' : 'Importer mon Excel'}</button><button class="btn" data-dev="model">Modèle Excel</button>${isF ? '<button class="btn" id="reset">Revenir à l’exemple</button>' : ''}</div>
+        <p class="small">Le fichier est lu sur cet appareil et n’est envoyé nulle part.</p></div>
+      ${read ? `<div class="dgrp" style="margin-top:12px">${read}</div>` : ''}
+      <h3>Connexions</h3><div class="dgrp">${srow('garmin', 'Garmin', gst[0], gst[1], gPanel())}${srow('iv', 'Intervals.icu et montre', ist[0], ist[1], ivPanel())}${srow('strava', 'Strava', sst[0], sst[1], svPanel())}</div>
+      <h3>Course</h3><div class="dgrp">${TRAILM ? srow('trail', 'Trail', `${TRS.gph} g/h, ${TRS.mlh} ml/h · ${upRaces().length ? plural(upRaces().length, 'course') + ' à venir' : 'aucune course à venir'}`, '', trPanel()) : ''}${TRIM ? srow('tri', 'Triathlon', `${TRIS.gphB} g/h à vélo, ${TRIS.gphR} en course · ${upTri().length ? plural(upTri().length, 'course') + ' à venir' : 'aucune course à venir'}`, '', triPanel()) : ''}</div>
+      <p class="tcap" style="margin:8px 4px 0">Affiché d’après ton plan : ${L}.</p>
+      <h3>Application</h3><div class="dgrp">
+        <div class="trf"><label for="trname">Prénom</label><input id="trname" class="wide" type="text" autocomplete="given-name" value="${esc(TRS.name)}"></div>
+        ${formPanel().split('</label>')[0]}</label>
+        ${srow('bk', 'Sauvegarde', bk ? 'Dernière ' + ago(bk) : 'Jamais faite', bk && Date.now() - bk < 30 * 864e5 ? '' : 'ko', `<p>Un fichier avec ton plan, tes séances cochées, tes temps, tes ravitos, tes GPX et tes ressentis. Sans lui, changer de téléphone ou supprimer l’app efface tout.</p><div class="bf"><button class="btn red" data-dev="bksave">Sauvegarder</button><button class="btn" data-dev="bkpick">Restaurer</button></div><p class="small">Tes mots de passe, clés et jetons n’y sont pas : tu les saisiras à nouveau sur un autre appareil.</p>`)}
+        ${srow('widget', 'Widget iPhone', 'Avec Scriptable, gratuit', '', wPanel())}
+        ${srow('fmt', 'Préparer mon fichier Excel', 'Colonnes reconnues et modèle', '', fmtHelp)}
+        ${srow('inst', 'Installer sur l’iPhone', 'Ajouter l’icône à l’écran d’accueil', '', `<ol class="steps"><li>Ouvre l’adresse de l’app dans Safari.</li><li>Touche Partager, puis « Sur l’écran d’accueil » et « Ajouter ».</li><li>Lance Mon plan depuis son icône, puis importe ton Excel ici.</li></ol><p class="small">L’app installée garde ses propres données, séparées de Safari.</p>`)}</div>
+      <div style="margin-top:30px">${devPanel()}</div></div>`;
+  }
+  function devAct(v) {
+    if (v === 'close') { closeSheet(); return; }
+    if (v === 'impgo') { impGo(); return; }
+    if (v === 'model') { xlModel(); return; }
+    if (v === 'bksave') { bkSave(); return; }
+    if (v === 'bkgo') bkGo();
   }
 
   const THEME = document.querySelector('meta[name=theme-color]');
@@ -4304,6 +4885,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   // un champ qui perd le focus pendant le rendu déclenche « change » : ce rendu imbriqué est remis à juste après
   let RBUSY = false;
   function render() {
+    if (DEV) { devRender(); return; }
     if (RBUSY) { setTimeout(render, 0); return; }
     RBUSY = true;
     try { renderNow(); } finally { RBUSY = false; }
@@ -4355,6 +4937,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     zClear();
     zm.hidden = false; document.body.classList.add('lock'); zms.scrollTop = 0;
     if (!zoomFill()) return;
+    if (DEV) { tuWalk(zmc); devInert(); }
     const c = zmc.firstElementChild, r0 = card.getBoundingClientRect();
     zmx.focus({ preventScroll: true });
     if (zRM() || !c.animate) return;
@@ -4368,8 +4951,8 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   function closeZoom(now, fromT) {
     if (!ZID) return;
     if (zBusy && !now) return;
-    const c = zmc.firstElementChild, src = zSrc(), bg = zm.querySelector('.zmbg');
-    const end = () => { zm.hidden = true; zmc.innerHTML = ''; if (src) src.style.visibility = ''; ZID = null; zBusy = false; zClear(); if (ov.hidden) document.body.classList.remove('lock'); };
+    const c = zmc.firstElementChild, src = zSrc(), bg = zm.querySelector('.zmbg'), zid0 = ZID;
+    const end = () => { zm.hidden = true; zmc.innerHTML = ''; if (src) src.style.visibility = ''; ZID = null; zBusy = false; zClear(); if (ov.hidden) document.body.classList.remove('lock'); if (DEV) { devInert(); devBack(`.bib[data-zoom="${CSS.escape(zid0)}"] .czb`); } };
     if (now || zRM() || !c || !src || !c.animate) { end(); return; }
     const o0 = parseFloat(getComputedStyle(bg).opacity), x0 = parseFloat(getComputedStyle(zmx).opacity);
     c.style.transform = ''; // mesure sans le déplacement du doigt
@@ -4487,12 +5070,13 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     openId = id;
     INSHEET = true; shb.innerHTML = bib(s, fLong(s.d)) + `<div class="bf"><button class="btn" data-go="${s.d}">Voir ce jour</button></div>`; INSHEET = false;
     ov.hidden = false; document.body.classList.add('lock');
+    if (DEV) { ov.querySelector('.sh').setAttribute('aria-label', 'Détail de la séance'); tuWalk(shb); devInert(); }
     if (!wasOpen) $('#shx').focus();
   }
-  function closeSheet() { openId = null; ov.hidden = true; document.body.classList.remove('lock'); }
+  function closeSheet() { const id0 = openId, was = !ov.hidden; openId = null; ov.hidden = true; document.body.classList.remove('lock'); if (DEV && was) { devInert(); if (id0) devBack(`[data-open="${CSS.escape(id0)}"]`); } }
 
   let tt = 0;
-  function toast(msg, err) { toastEl.textContent = msg; toastEl.className = 'toast on' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => { toastEl.className = 'toast'; }, err ? 6000 : 3200); }
+  function toast(msg, err) { if (DEV) { msg = tu(String(msg)); TUNDO = null; toastEl.setAttribute('role', err ? 'alert' : 'status'); } toastEl.textContent = msg; toastEl.className = 'toast on' + (err ? ' err' : ''); clearTimeout(tt); tt = setTimeout(() => { toastEl.className = 'toast'; }, err ? 6000 : 3200); }
 
   // ---------- import ----------
   let xP = null;
@@ -4521,15 +5105,18 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
         r.sessions = r.sessions.filter((s) => !s.d || (s.d >= lo && s.d <= hi));
         if (r.sessions.length < before) r.warn.push(plural(before - r.sessions.length, 'ligne') + ' avec une date incohérente (à plus de 3 ans du reste) ignorée(s).');
       }
+      const commit = (st) => {
       const keepStart = plan.src === 'file' && plan.name === file.name ? plan.start : null;
       if (!(plan.src === 'file' && plan.name === file.name)) { SW = []; SWNO = {}; LS.set('mp.swaps', SW); LS.set('mp.swno', SWNO); } // autre plan : les inversions de l'ancien ne s'appliquent plus
-      plan = { src: 'file', name: file.name, at: Date.now(), start: r.needStart ? keepStart : null, startMode: r.startMode || 'monday', needStart: r.needStart, sessions: r.sessions, sheets: r.sheets, off: [], cols: r.cols, extra: r.extra, warn: r.warn, mode: r.mode };
+      plan = { src: 'file', name: file.name, at: Date.now(), start: r.needStart ? st || keepStart : null, startMode: r.startMode || 'monday', needStart: r.needStart, sessions: r.sessions, sheets: r.sheets, off: [], cols: r.cols, extra: r.extra, warn: r.warn, mode: r.mode };
       const saved = LS.set('mp.plan', plan);
       resolve(); sel = TODAY; closeSheet();
       go(plan.needStart && !plan.start ? 'fichier' : 'aujourdhui');
       window.scrollTo(0, 0);
       toast(plural(r.sessions.length, 'séance') + (r.sessions.length > 1 ? ' importées' : ' importée') + (saved ? '' : ' (non enregistrées sur l\u2019appareil)') + (plan.needStart && !plan.start ? '. Indiquez la date de début.' : ''));
-    } catch (e) { toast(e.message || 'Fichier illisible.', 1); }
+      };
+      if (DEV) impShow(file, r, commit); else commit();
+    } catch (e) { if (DEV) impError(file.name, e.message || 'Fichier illisible.'); else toast(e.message || 'Fichier illisible.', 1); }
   }
 
   // ---------- événements ----------
@@ -4544,14 +5131,17 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (e.target === ov) { closeSheet(); return; }
     if (!t) return;
     const ds = t.dataset;
+    if (ds.dev) { if (ds.dev === 'pick') { fi.value = ''; fi.click(); } else if (ds.dev === 'bkpick') { $('#bkfi').click(); } else devAct(ds.dev); return; }
+    if (ds.road) { rdOpen(ds.road); return; }
+    if (ds.rd) { rdAct(ds.rd); return; }
     if (t.id === 'shx') { closeSheet(); return; }
     if (ds.tr) { if (ds.tr.startsWith('mkrace')) closeSheet(); trAction(ds.tr); return; }
     if (ds.tri) { if (ds.tri.startsWith('mkrace')) closeSheet(); triAction(ds.tri); return; }
     if (ds.gpx) { GPXT = ds.gpx; const g = $('#gpxfi'); g.value = ''; g.click(); return; }
     if (ds.dot != null) { const c = t.parentElement.previousElementSibling, ch = c && c.children[+ds.dot]; if (ch) c.scrollTo({ left: carCenter(c, ch), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
     if (ds.rbadd) { const g = rbGet(ds.rbadd); if (g) { const last = g.rows.reduce((x, r) => Math.max(x, +r.km || 0), 0), tot = g.tot || last + 10; g.rows.push({ n: 'Ravito ' + (g.rows.length + 1), km: Math.round(((last + tot) / 2) * 10) / 10, up: null, t: null }); g.save(g.rows); render(); } return; }
-    if (ds.rbdel) { const [sc, i] = ds.rbdel.split('|'), g = rbGet(sc); if (g) { g.rows.splice(+i, 1); g.save(g.rows); render(); } return; }
-    if (ds.gpxdel) { delete GPX[ds.gpxdel]; saveGpx(); render(); toast('GPX retiré.'); return; }
+    if (ds.rbdel) { const [sc, i] = ds.rbdel.split('|'), g = rbGet(sc); if (g) { const was = JSON.stringify([RACES, TRIR]), nm = (g.rows[+i] || {}).n || 'Ravito'; g.rows.splice(+i, 1); g.save(g.rows); render(); if (DEV) toastU(`${nm} supprimé.`, () => { [RACES, TRIR] = JSON.parse(was); saveRaces(); saveTriR(); render(); }); } return; }
+    if (ds.gpxdel) { const was = GPX[ds.gpxdel], gk = ds.gpxdel; delete GPX[ds.gpxdel]; saveGpx(); render(); if (DEV) toastU('GPX retiré.', () => { GPX[gk] = was; saveGpx(); render(); }); else toast('GPX retiré.'); return; }
     if (ds.v) { closeSheet(); go(ds.v); window.scrollTo(0, 0); return; }
     if (ds.go) { sel = ds.go; closeSheet(); go('aujourdhui'); window.scrollTo(0, 0); return; }
     if (ds.day) { sel = ds.day; render(); return; }
@@ -4657,6 +5247,8 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     if (e.target.dataset && e.target.dataset.move) { const sm = S.find((x) => x.id === e.target.dataset.move); if (sm && e.target.value) moveTo(sm, e.target.value); return; }
     const t = e.target;
     if (t === fi) { importFile(fi.files && fi.files[0]); fi.value = ''; return; }
+    if (t.id === 'devsw') { devSwitch(t.checked); return; }
+    if (t.id === 'bkfi') { bkRead(t.files && t.files[0]); t.value = ''; return; }
     if (t.id === 'gpxfi') { gpxImport(t.files && t.files[0], GPXT); return; }
     if (t.dataset && t.dataset.ate) { const [id, i] = t.dataset.ate.split('|'); const o = ATE[id] = ATE[id] || {}; if (t.checked) o[i] = 1; else delete o[i]; if (!Object.keys(o).length) delete ATE[id]; LS.set('mp.ate', ATE); render(); return; }
     if (t.dataset && (t.dataset.rf != null || t.dataset.ri != null)) { trField(t); return; }
@@ -4687,6 +5279,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   });
   document.addEventListener('keydown', (e) => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-feelopen]')) { e.preventDefault(); e.target.click(); return; }
+    if (e.key === 'Escape' && RDB && !RDB.hidden) { rdClose(); return; }
     if (e.key === 'Escape' && FEELED) { FEELED = false; render(); return; }
     if (e.key === 'Escape' && !zm.hidden) { closeZoom(); return; }
     if (e.key === 'Escape' && !ov.hidden) { closeSheet(); return; }
@@ -4717,6 +5310,11 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
   document.addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drop'); });
   document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
   document.addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) importFile(f); });
+  if (DEV) {
+    const b = document.createElement('input'); b.type = 'file'; b.id = 'bkfi'; b.className = 'vh'; b.accept = '.json,application/json'; document.body.insertBefore(b, fi);
+    [b, fi, $('#gpxfi')].forEach((x) => { x.tabIndex = -1; x.setAttribute('aria-hidden', 'true'); });
+    window.addEventListener('hashchange', () => { if (RDB && !RDB.hidden) rdClose(); });
+  }
   window.addEventListener('hashchange', render);
 
   // ---------- écran d'accueil : « Bonjour … » écrit à la main, puis l'écran glisse vers l'app ----------
@@ -4747,13 +5345,13 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const L = ps.map((p) => { try { return p.getTotalLength(); } catch (e) { return 300; } });
     ps.forEach((p, i) => { p.style.strokeDasharray = `${L[i] + 2} ${L[i] + 2}`; p.style.strokeDashoffset = still ? '0' : String(L[i] + 2); });
     if (still || !ps[0].animate) { ps.forEach((p) => { p.style.strokeDashoffset = '0'; }); return 0; }
-    const letters = new Set(ps.map((p) => p.parentNode)).size, tot = L.reduce((a, b) => a + b, 0);
-    const pauses = (ps.length - letters) * 70 + (letters - 1) * 120, D = Math.min(3400, Math.max(2000, 900 + letters * 170));
-    const v = tot / Math.max(800, D - pauses);
-    let t = 380, prev = null;
+    const letters = new Set(ps.map((p) => p.parentNode)).size, tot = L.reduce((a, b) => a + b, 0), g1 = DEV ? 8 : 70, g2 = DEV ? 14 : 120;
+    const pauses = (ps.length - letters) * g1 + (letters - 1) * g2, D = DEV ? 750 : Math.min(3400, Math.max(2000, 900 + letters * 170));
+    const v = tot / Math.max(DEV ? 400 : 800, D - pauses);
+    let t = DEV ? 80 : 380, prev = null;
     ps.forEach((p, i) => {
-      if (prev) t += p.parentNode === prev ? 70 : 120;
-      const dur = Math.max(70, L[i] / v);
+      if (prev) t += p.parentNode === prev ? g1 : g2;
+      const dur = Math.max(DEV ? 12 : 70, L[i] / v);
       p.animate([{ strokeDashoffset: L[i] + 2 }, { strokeDashoffset: 0 }], { duration: dur, delay: t, easing: 'cubic-bezier(.4,.1,.45,1)', fill: 'forwards' });
       t += dur; prev = p.parentNode;
     });
@@ -4766,7 +5364,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.classList.add(rm || fast === 'fade' ? 'fade' : 'out');
     if (!rm) { document.body.classList.add('splin'); setTimeout(() => document.body.classList.remove('splin'), 700); }
-    setTimeout(() => { el.hidden = true; el.classList.remove('out', 'fade'); el.innerHTML = ''; if (PLAN_PEND) { PLAN_PEND = false; if (view() === 'plan') planAnim(); } }, rm ? 420 : 640);
+    setTimeout(() => { el.hidden = true; el.classList.remove('out', 'fade'); el.innerHTML = ''; if (PLAN_PEND) { PLAN_PEND = false; if (view() === 'plan') planAnim(); } }, rm ? 420 : DEV ? 360 : 640);
   }
   function splShow() {
     const el = $('#spl');
@@ -4780,7 +5378,7 @@ let FEELED = false; // tuile « Ton ressenti » ouverte sur le choix
     clearTimeout(splT);
     const rm = matchMedia('(prefers-reduced-motion: reduce)').matches, tEnd = hwPlay(el.querySelector('svg'), rm);
     setTimeout(() => { const d = el.querySelector('.spls'); if (d) d.classList.add('on'); }, rm ? 0 : Math.max(0, tEnd - 250));
-    splT = setTimeout(() => splHide(), rm ? 1400 : tEnd + 1000);
+    splT = setTimeout(() => splHide(), DEV ? (rm ? 800 : tEnd + 350) : rm ? 1400 : tEnd + 1000);
   }
   $('#spl').addEventListener('click', () => splHide());
   {
